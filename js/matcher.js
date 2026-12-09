@@ -84,7 +84,11 @@
         maxLen = Math.max(maxLen, toks.length);
       }
     }
-    return { index, keys, maxLen: Math.min(maxLen, 6), size: entries.length };
+    return { index, keys, maxLen: Math.min(maxLen, 12), size: entries.length };
+  }
+
+  function lookupExact(idx, toks) {
+    return idx.index.get(phraseKey(toks)) || null;
   }
 
   function lookup(idx, toks) {
@@ -125,10 +129,10 @@
       let found = null, n = Math.min(idx.maxLen, raw.length - i);
       for (; n >= 1; n--) {
         const toks = raw.slice(i, i + n);
-        // une expression ne commence ni ne finit par un mot de liaison
-        if (n > 1 && (STOPWORDS.has(toks[0]) || STOPWORDS.has(toks[n - 1]))) continue;
-        if (n === 1 && STOPWORDS.has(toks[0])) break;
-        found = lookup(idx, toks);
+        // expression qui commence ou finit par un mot de liaison (« le soldat de l'hiver », « jessie j ») :
+        // acceptée uniquement si elle est écrite telle quelle dans le dictionnaire (pas de tolérance aux fautes)
+        const edgeStop = STOPWORDS.has(toks[0]) || STOPWORDS.has(toks[n - 1]);
+        found = edgeStop ? lookupExact(idx, toks) : lookup(idx, toks);
         if (found) break;
       }
       if (found) {

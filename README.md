@@ -88,8 +88,27 @@ C'est tout : le QR code et le lien générés par l'écran hôte pointeront auto
 
 ## 📚 Catégories
 
-Pour l'instant, une seule catégorie est fournie : **🎨 Couleurs** (≈ 140 mots et variantes) — c'est toi qui
-fourniras les suivantes.
+14 catégories sont fournies (nombre de réponses acceptées, variantes non comptées) :
+
+| Catégorie | Réponses | Remarques |
+|---|---|---|
+| 🎨 Couleurs | 136 | « bleu » et « bleu marine » sont deux réponses différentes |
+| 💧 Marques d'eau | 85 | eaux plates **et** pétillantes |
+| 🥤 Sodas | 89 | marques + types (limonade, tonic…). Zero / Light / Max = même marque. Pas d'Oasis/Ice Tea (non gazeux) ni Red Bull/Monster |
+| 🥐 Viennoiseries | 50 | pain au chocolat = chocolatine (compté une fois) |
+| 🚗 Marques de voiture | 122 | |
+| 👩‍🎤 Chanteuses internationales | ≈145 | |
+| 👨‍🎤 Chanteurs internationaux | ≈208 | |
+| 🎙️ Chanteurs francophones | ≈160 | France, Belgique, Suisse, Québec, Afrique |
+| 🎤 Chanteuses francophones | ≈125 | |
+| 🕷️ Films Marvel | 79 | MCU + X-Men, Spider-Man Sony, Venom, Blade, 4 Fantastiques… |
+| 🦇 Films DC Comics | 48 | |
+| 🦸 Super-héros & super-héroïnes | ≈190 | Marvel, DC et autres ; anti-héros acceptés (Deadpool, Venom…) |
+| 💡 Films Pixar | 31 | |
+| 🏰 Films Disney (hors Pixar) | 116 | animation + suites + prises de vues réelles ; un remake = même titre = 1 seule réponse |
+
+Pour les films : titres **français et anglais** acceptés, sous-titre seul accepté (« Le Soldat de l'hiver »),
+et les suites se disent avec le numéro, en chiffre ou en lettres (« Iron Man 2 » / « Iron Man deux »).
 
 ### Ajouter une catégorie sans toucher au code
 Dans le salon de l'écran hôte → **➕ Créer une catégorie perso** : nom, emoji et liste de mots.
@@ -190,7 +209,7 @@ qui-a-la-plus-grosse/
 
 ## 🗺️ Idées pour la suite
 
-- [ ] Ajouter les catégories que tu fourniras
+- [ ] Continuer à enrichir les catégories
 - [ ] Annoncer les enchères **à la voix** (« 7 ! », « stop ! »)
 - [ ] Mode overlay transparent pour OBS (fond chroma / transparent)
 - [ ] Historique des manches et statistiques en fin de partie
