@@ -181,7 +181,8 @@
         const toks = raw.slice(i, i + n);
         // expression qui commence ou finit par un mot de liaison (« le soldat de l'hiver », « jessie j ») :
         // acceptée uniquement si elle est écrite telle quelle dans le dictionnaire (pas de tolérance aux fautes)
-        const edgeStop = STOPWORDS.has(toks[0]) || STOPWORDS.has(toks[n - 1]);
+        const isStop = (t) => STOPWORDS.has(t) || (idx.ignore && idx.ignore.has(t));
+        const edgeStop = isStop(toks[0]) || isStop(toks[n - 1]);
         found = edgeStop ? lookupExact(idx, toks) : lookup(idx, toks);
         if (found) break;
       }

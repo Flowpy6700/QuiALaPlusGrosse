@@ -88,7 +88,7 @@ C'est tout : le QR code et le lien générés par l'écran hôte pointeront auto
 
 ## 📚 Catégories
 
-28 catégories sont fournies, rangées en **packs** (nombre de réponses acceptées, variantes non comptées).
+45 catégories sont fournies, rangées en **packs** (nombre de réponses acceptées, variantes non comptées).
 
 ### 📦 Packs
 Dans le salon, les catégories sont regroupées par thème. Chaque pack a une case pour **tout cocher / tout décocher**,
@@ -97,14 +97,16 @@ d'une partie à l'autre. Une partie ne tire que parmi les catégories cochées.
 
 | Pack | Catégories |
 |---|---|
-| 🎮 Jeux vidéo | Ubisoft, Rockstar, Call of Duty |
-| 🎬 Films & séries | Marvel, DC, Pixar, Disney, Netflix |
-| 🦸 Personnages | Super-héros, Harry Potter |
+| 🎮 Jeux vidéo | Ubisoft, Rockstar, Call of Duty, Protagonistes de jeux vidéo |
+| 🎬 Films & séries | Marvel, DC, Pixar, Disney, Films d'animation, Netflix |
+| 🎌 Animés | Animés, Personnages de One Piece, de Naruto, de Dragon Ball |
+| 🦸 Personnages | Super-héros, Méchants, Harry Potter |
 | 🎵 Musique | 4 catégories de chanteurs/chanteuses, Genres musicaux |
 | 📱 Internet & créateurs | Streamers, Streameuses |
-| 🍔 Manger & boire | Viennoiseries, Fast-foods, Sodas, Marques d'eau |
-| 🌍 Géographie | *(à venir : Villes de France, Pays, Capitales)* — un pack vide est masqué |
-| 🎲 Divers | Couleurs, Voitures, Prénoms masculins/féminins |
+| 🍔 Manger & boire | Fruits, Viennoiseries, Fast-foods, Sodas, Marques d'eau |
+| 🌍 Géographie | Pays du monde, Capitales du monde, Villes de France |
+| 🧠 Culture générale | Personnages historiques, Animaux, Matières scolaires, Maladies |
+| 🎲 Divers | Couleurs, Voitures, Vêtements, Fêtes, Prénoms masculins/féminins |
 | 🔞 Adulte | Alcools, Actrices X, Insultes — **décoché par défaut**, « Tout cocher » ne le coche pas : il faut le cocher volontairement |
 | ⭐ Mes catégories | tes catégories perso créées depuis l'écran |
 
@@ -140,6 +142,23 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🎙️ Streameuses & youtubeuses | 87 | à enrichir avec tes propositions (catégorie la plus difficile à compléter de mémoire) |
 | 💋 Actrices X | 86 | pack 🔞 ; noms de scène connus, France et international |
 | 🤬 Insultes | 167 | pack 🔞 ; insultes courantes + insultes « à l'ancienne » (Haddock : bachi-bouzouk, moule à gaufres…). Masculin/féminin = 1 réponse. « espèce de », « sale », « gros »… ignorés. **Pas** d'insultes visant une origine, une religion, une orientation ou un handicap |
+| 🍓 Fruits | 136 | fruits à coque et tomate/rhubarbe inclus ; quelques variétés connues (Granny, Golden, Pink Lady…) |
+| 🏙️ Villes de France | 367 | métropole, Corse et outre-mer ; « ville de » ignoré |
+| 🗺️ Pays du monde | 197 | 193 pays de l'ONU + Vatican, Palestine, Kosovo, Taïwan ; Angleterre/Écosse/Pays de Galles = Royaume-Uni (1 réponse) |
+| 🏛️ Capitales du monde | 196 | noms français (Pékin = Beijing) ; Bolivie : Sucre **et** La Paz comptent |
+| 📜 Personnages historiques | 254 | de l'Antiquité au XXᵉ siècle, plus quelques icônes (Elvis, Coco Chanel) ; Louis XIV = Louis 14 = Louis quatorze |
+| 🎌 Animés | 244 | séries et films japonais (Ghibli inclus) ; titre français, japonais ou anglais |
+| 🏴‍☠️ Personnages de One Piece | 235 | noms courts acceptés (Luffy = Monkey D. Luffy) ; Baggy = Buggy |
+| 🍥 Personnages de Naruto | 175 | Naruto, Shippuden et Boruto ; bijū inclus |
+| 🐉 Personnages de Dragon Ball | 139 | toute la saga (DB, Z, GT, Super, films) ; Sangoku = Goku = Kakarot |
+| 🐾 Animaux | 327 | mammifères, oiseaux, poissons, reptiles, insectes… ; mâle/femelle/petit comptent à part (vache, taureau, veau) |
+| 📚 Matières scolaires | 109 | collège, lycée (spécialités), études sup., langues |
+| 😈 Méchants | 230 | films, séries, dessins animés, jeux vidéo, mangas, contes |
+| 🎉 Fêtes | 113 | fêtes de calendrier, religieuses (toutes religions), familiales (anniversaire, mariage…) et soirées |
+| 👕 Vêtements | 190 | chaussures et couvre-chefs inclus ; pas les bijoux ni les sacs |
+| 🦠 Maladies | 172 | infections, maladies chroniques, maladies mentales reconnues ; pas les blessures (entorse) |
+| 🎞️ Films d'animation | 264 | toutes origines (Disney, Pixar, DreamWorks, Ghibli, français…) ; chaque suite compte |
+| 🕹️ Protagonistes de jeux vidéo | 227 | personnages jouables principaux (Mario, Kratos, Lara Croft…) |
 | 👦 Prénoms masculins | ≈2 760 | fichier à part `js/categories-prenoms.js` ; **chaque orthographe = 1 point**, toutes débloquées d'un coup (voir plus bas) |
 | 👧 Prénoms féminins | ≈2 755 | prénoms mixtes (Camille, Charlie…) dans les deux |
 
@@ -273,12 +292,13 @@ qui-a-la-plus-grosse/
   - Les prénoms composés courants (Jean-Pierre, Marie-Claire…) comptent pour **un seul** prénom. Dire « Jean » puis « Pierre » avec une pause = 2 prénoms ; « Jean Pierre » d'un trait = Jean-Pierre.
 - **iPhone** : Safari n'accepte de lancer la reconnaissance vocale que **directement** dans un toucher de l'écran. Le micro ne démarre donc pas tout seul au décompte sur iPhone : le joueur appuie sur « 🎤 Activer le micro ». (Bug corrigé en version 5 : le bouton faisait une attente avant de lancer le micro, ce que Safari refusait → « Micro refusé ».)
 - **Numéro de version** : `APP_VERSION` dans `js/common.js` est affiché en haut à droite. À chaque mise en ligne, l'augmenter **et** remplacer `?v=N` dans les balises `<script>`/`<link>` des pages HTML, pour que les téléphones chargent les nouveaux fichiers au lieu de l'ancienne version en cache.
+- **Mots de remplissage par catégorie** (`ignore`) : ils ne sont jamais reconnus comme réponse, même approximativement (« la ville de Brest » ne valide plus « Lille »).
+- **Pack 🎌 Animés à part** (décision de l'auteur), avec les personnages de One Piece, Naruto et Dragon Ball.
 - **Pack 🔞 Adulte** : décoché par défaut (le jeu passe en stream), y compris pour les sélections déjà mémorisées.
 - **Insultes** : pas d'insultes visant un groupe (origine, religion, orientation, handicap).
 - **Classements à valider** : Christine and the Queens rangé chez les chanteurs (l'artiste se présente comme un homme) ; Céline Dion dans les francophones.
 
 ### À faire (demandé, pas encore développé)
-- [ ] Nouvelles catégories : **Fruits** (→ Manger & boire), **Villes de France**, **Pays du monde**, **Capitales du monde** (→ Géographie), **Personnages historiques**, **Personnages de One Piece**, **Personnages de Naruto**, **Personnages de Dragon Ball Z** (→ Personnages), **Animés** (pack à décider).
 - [ ] Micro iPhone : résoudre le `service-not-allowed` (voir Dépannage) ; sinon développer l'option de secours « ce joueur parle dans le micro de l'écran principal »
 - [ ] Tester en conditions réelles (micro + téléphones) et ajouter les variantes mal reconnues (voir « 👂 Ce que le micro a entendu » en fin de manche).
 
@@ -293,6 +313,7 @@ qui-a-la-plus-grosse/
 | 6 | Diagnostic micro détaillé (« Tester mon micro », aussi avant de rejoindre), numéro de version affiché en haut à droite, chargement forcé des nouveaux fichiers (`?v=6`) |
 | 7 | Streamers & youtubeurs, Streameuses & youtubeuses |
 | 8 | **Packs** de catégories (accordéon, tout cocher/décocher, mémorisé) ; pack 🔞 Adulte décoché par défaut ; Actrices X, Insultes ; prénoms : chaque orthographe = 1 point, débloquées d'un coup |
+| 9 | 17 catégories : Fruits, Villes de France, Pays, Capitales, Personnages historiques, Animés, One Piece, Naruto, Dragon Ball, Animaux, Matières scolaires, Méchants, Fêtes, Vêtements, Maladies, Films d'animation, Protagonistes de jeux vidéo ; packs 🎌 Animés, 🌍 Géographie, 🧠 Culture générale |
 
 ---
 
