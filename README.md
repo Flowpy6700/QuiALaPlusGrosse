@@ -123,7 +123,7 @@ C'est tout : le QR code et le lien générés par l'écran hôte pointeront auto
 
 ## 📚 Catégories
 
-82 catégories sont fournies, rangées en **packs** (nombre de réponses acceptées, variantes non comptées).
+92 catégories sont fournies, rangées en **packs** (nombre de réponses acceptées, variantes non comptées).
 
 ### 📦 Packs
 Dans le salon, les catégories sont regroupées par thème. Chaque pack a une case pour **tout cocher / tout décocher**,
@@ -133,18 +133,18 @@ d'une partie à l'autre. Une partie ne tire que parmi les catégories cochées.
 | Pack | Catégories |
 |---|---|
 | 🎮 Jeux vidéo | Ubisoft, Rockstar, Call of Duty, Jeux Nintendo, Pokémon, Protagonistes de jeux vidéo, Champions de LoL, Agents de Valorant, Consoles |
-| 🎬 Films & séries | Marvel, DC, Pixar, Disney, Films d'animation, Séries d'animation, Dessins animés de notre enfance, Netflix, Séries TV, Star Wars |
+| 🎬 Films & séries | Marvel, DC, Pixar, Disney, Films d'animation, Séries d'animation, Dessins animés de notre enfance, Netflix, Séries TV, Star Wars, Films d'horreur, Comédies françaises, Chaînes de télé |
 | 🎌 Animés | Animés, Personnages de One Piece, de Naruto, de Dragon Ball |
 | 🦸 Personnages | Super-héros, Méchants, Harry Potter, Simpson, Personnages Disney, Contes & légendes |
 | 🎵 Musique | 4 catégories de chanteurs/chanteuses, Genres musicaux, Rappeurs français, Rappeurs US |
 | 📱 Internet & créateurs | Streamers, Streameuses, Réseaux sociaux & applis |
-| 🍔 Manger & boire | Fruits, Viennoiseries, Fast-foods, Sodas, Marques d'eau, Légumes, Épices & herbes |
+| 🍔 Manger & boire | Fruits, Viennoiseries, Fast-foods, Sodas, Marques d'eau, Légumes, Épices & herbes, Sauces |
 | 🌍 Géographie | Pays du monde, Capitales du monde, Villes de France, Régions, Départements |
-| 🧠 Culture générale | Personnages historiques, Animaux, Matières scolaires, Maladies, Métiers, Planètes & astres, Instruments de musique, Races de chiens, Langues du monde, Dieux & créatures mythologiques |
+| 🧠 Culture générale | Personnages historiques, Animaux, Matières scolaires, Maladies, Métiers, Planètes & astres, Instruments de musique, Races de chiens, Langues du monde, Dieux & créatures mythologiques, Philosophes, Peintres, Présidents français, Théories du complot |
 | ⚽ Sport | Sports, Footballeurs, Clubs de foot, Marques de sport |
 | 🛍️ Marques | Marques de vêtements, Marques de jouets, Marques High-Tech |
 | 🎲 Divers | Couleurs, Voitures, Vêtements, Fêtes, Moyens de transport, Mots anglais utilisés en français, Prénoms masculins/féminins |
-| 🔞 Adulte | Alcools, Actrices X, Insultes, Sites pornographiques, Catégories pornographiques, Positions sexuelles — **décoché par défaut**, « Tout cocher » ne le coche pas : il faut le cocher volontairement |
+| 🔞 Adulte | Alcools, Actrices X, Insultes, Sites pornographiques, Catégories pornographiques, Positions sexuelles, Sextoys, Bières — **décoché par défaut**, « Tout cocher » ne le coche pas : il faut le cocher volontairement |
 | ⭐ Mes catégories | tes catégories perso créées depuis l'écran |
 
 Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit dans 🎲 Divers).
@@ -181,6 +181,16 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🤬 Insultes | 167 | pack 🔞 ; insultes courantes + insultes « à l'ancienne » (Haddock : bachi-bouzouk, moule à gaufres…). Masculin/féminin = 1 réponse. « espèce de », « sale », « gros »… ignorés. **Pas** d'insultes visant une origine, une religion, une orientation ou un handicap |
 | 🔞 Sites pornographiques | 127 | pack 🔞 ; sites gratuits, payants, studios, plateformes de créateurs et de cams |
 | 🔞 Catégories pornographiques | 146 | pack 🔞 ; mots français **ou** anglais = 1 réponse (fellation = blowjob). **Exclu** : tout ce qui évoque des mineurs, l'inceste, l'absence de consentement (caméra cachée, fuites, faux de célébrités) |
+| 🔪 Films d'horreur | 221 | titres français ou anglais ; chaque suite compte (Saw 2, Scream 3) |
+| 😂 Comédies françaises | 194 | chaque suite compte (Les Tuche 2, Taxi 3) |
+| 📡 Chaînes de télé | 190 | françaises, belges, suisses, maghrébines et étrangères, actuelles et disparues (La Cinq, NT1) |
+| 🤔 Philosophes | 215 | de l'Antiquité à aujourd'hui, nom seul accepté (Sartre = Jean-Paul Sartre) |
+| 🎨 Peintres | 227 | des primitifs flamands au street art (Banksy, Invader) |
+| 🇫🇷 Présidents français | 26 | présidents de la République (IIe à Ve) + Alain Poher (intérim) ; « Sarko », « VGE » acceptés. Petite catégorie : les enchères montent vite |
+| 🛸 Théories du complot | 137 | noms courts acceptés (« terre plate », « reptiliens », « zone 51 ») ; les théories à caractère antisémite ou haineux ne sont **pas** dans la liste |
+| 🥫 Sauces | 158 | « sauce » facultatif (« samouraï » = sauce samouraï) ; sauces sucrées comprises |
+| 🔞 Sextoys | 78 | pack 🔞 ; noms génériques et grandes marques |
+| 🍺 Bières | 240 | pack 🔞 ; marques **et** styles (IPA, blanche, stout…) |
 | 🔥 Positions sexuelles | 113 | pack 🔞 ; nom français **ou** anglais = 1 réponse (levrette = doggy style, andromaque = cowgirl) |
 | 🍓 Fruits | 136 | fruits à coque et tomate/rhubarbe inclus ; quelques variétés connues (Granny, Golden, Pink Lady…) |
 | 🏙️ Villes de France | 367 | métropole, Corse et outre-mer ; « ville de » ignoré |
@@ -411,6 +421,7 @@ qui-a-la-plus-grosse/
 | 14 | **Jokers** : 18 jokers (un par joueur, tiré au hasard), phase d'activation au début de chaque manche, annonces, effets sur le défi et les scores |
 | 15 | 21 catégories : Légumes, Épices & herbes, Régions, Départements, Races de chiens, Langues, Mythologie, Footballeurs, Clubs de foot, Marques de sport, de vêtements, de jouets, High-Tech, Séries TV, Star Wars, Personnages Disney, Contes & légendes, Rappeurs français, Rappeurs US, Moyens de transport, Mots anglais ; pack 🛍️ Marques |
 | 16 | **Correspondance phonétique** automatique (mot mal écrit par le micro → bonne orthographe) pour toutes les catégories ; Sites pornographiques, Catégories pornographiques, Positions sexuelles (pack 🔞) |
+| 17 | Films d'horreur, Comédies françaises, Chaînes de télé, Philosophes, Peintres, Présidents français, Théories du complot, Sauces, Sextoys, Bières |
 
 ---
 

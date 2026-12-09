@@ -5,17 +5,17 @@
  */
 window.QALPG_PACKS = [
   { id: "jeux-video", name: "Jeux vidéo", emoji: "🎮", cats: ["ubisoft", "rockstar", "call-of-duty", "jeux-nintendo", "pokemon", "heros-jeux-video", "lol", "valorant", "consoles"] },
-  { id: "films-series", name: "Films & séries", emoji: "🎬", cats: ["films-marvel", "films-dc", "films-pixar", "films-disney", "films-animation", "series-animation", "dessins-animes-enfance", "netflix", "series-tv", "star-wars"] },
+  { id: "films-series", name: "Films & séries", emoji: "🎬", cats: ["films-marvel", "films-dc", "films-pixar", "films-disney", "films-animation", "series-animation", "dessins-animes-enfance", "netflix", "series-tv", "star-wars", "films-horreur", "comedies-fr", "chaines-tv"] },
   { id: "animes", name: "Animés", emoji: "🎌", cats: ["animes", "one-piece", "naruto", "dragon-ball"] },
   { id: "personnages", name: "Personnages", emoji: "🦸", cats: ["super-heros", "mechants", "harry-potter", "simpson", "personnages-disney", "contes"] },
   { id: "musique", name: "Musique", emoji: "🎵", cats: ["chanteuses-inter", "chanteurs-inter", "chanteuses-franco", "chanteurs-franco", "genres-musicaux", "rappeurs-fr", "rappeurs-us"] },
   { id: "internet", name: "Internet & créateurs", emoji: "📱", cats: ["streamers", "streameuses", "reseaux-sociaux"] },
-  { id: "manger-boire", name: "Manger & boire", emoji: "🍔", cats: ["fruits", "viennoiseries", "fast-food", "sodas", "eaux", "legumes", "epices"] },
+  { id: "manger-boire", name: "Manger & boire", emoji: "🍔", cats: ["fruits", "viennoiseries", "fast-food", "sodas", "eaux", "legumes", "epices", "sauces"] },
   { id: "geographie", name: "Géographie", emoji: "🌍", cats: ["pays", "capitales", "villes-france", "regions", "departements"] },
-  { id: "culture-g", name: "Culture générale", emoji: "🧠", cats: ["historiques", "animaux", "matieres", "maladies", "metiers", "planetes", "instruments", "chiens", "langues", "mythologie"] },
+  { id: "culture-g", name: "Culture générale", emoji: "🧠", cats: ["historiques", "animaux", "matieres", "maladies", "metiers", "planetes", "instruments", "chiens", "langues", "mythologie", "philosophes", "peintres", "presidents-fr", "complots"] },
   { id: "sport", name: "Sport", emoji: "⚽", cats: ["sports", "footballeurs", "clubs-foot", "marques-sport"] },
   { id: "marques", name: "Marques", emoji: "🛍️", cats: ["marques-vetements", "marques-jouets", "marques-hightech"] },
   { id: "divers", name: "Divers", emoji: "🎲", cats: ["couleurs", "voitures", "vetements", "fetes", "transports", "mots-anglais", "prenoms-masculins", "prenoms-feminins"] },
-  { id: "adulte", name: "Adulte", emoji: "🔞", cats: ["alcools", "actrices-x", "insultes", "sites-x", "categories-x", "positions-sexuelles"] },
+  { id: "adulte", name: "Adulte", emoji: "🔞", cats: ["alcools", "actrices-x", "insultes", "sites-x", "categories-x", "positions-sexuelles", "sextoys", "bieres"] },
   { id: "mes-categories", name: "Mes catégories", emoji: "⭐", cats: [], custom: true },
 ];
