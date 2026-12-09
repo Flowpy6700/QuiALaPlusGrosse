@@ -88,7 +88,7 @@ C'est tout : le QR code et le lien générés par l'écran hôte pointeront auto
 
 ## 📚 Catégories
 
-45 catégories sont fournies, rangées en **packs** (nombre de réponses acceptées, variantes non comptées).
+58 catégories sont fournies, rangées en **packs** (nombre de réponses acceptées, variantes non comptées).
 
 ### 📦 Packs
 Dans le salon, les catégories sont regroupées par thème. Chaque pack a une case pour **tout cocher / tout décocher**,
@@ -97,15 +97,16 @@ d'une partie à l'autre. Une partie ne tire que parmi les catégories cochées.
 
 | Pack | Catégories |
 |---|---|
-| 🎮 Jeux vidéo | Ubisoft, Rockstar, Call of Duty, Protagonistes de jeux vidéo |
-| 🎬 Films & séries | Marvel, DC, Pixar, Disney, Films d'animation, Netflix |
+| 🎮 Jeux vidéo | Ubisoft, Rockstar, Call of Duty, Jeux Nintendo, Pokémon, Protagonistes de jeux vidéo, Champions de LoL, Agents de Valorant, Consoles |
+| 🎬 Films & séries | Marvel, DC, Pixar, Disney, Films d'animation, Séries d'animation, Dessins animés de notre enfance, Netflix |
 | 🎌 Animés | Animés, Personnages de One Piece, de Naruto, de Dragon Ball |
-| 🦸 Personnages | Super-héros, Méchants, Harry Potter |
+| 🦸 Personnages | Super-héros, Méchants, Harry Potter, Simpson |
 | 🎵 Musique | 4 catégories de chanteurs/chanteuses, Genres musicaux |
-| 📱 Internet & créateurs | Streamers, Streameuses |
+| 📱 Internet & créateurs | Streamers, Streameuses, Réseaux sociaux & applis |
 | 🍔 Manger & boire | Fruits, Viennoiseries, Fast-foods, Sodas, Marques d'eau |
 | 🌍 Géographie | Pays du monde, Capitales du monde, Villes de France |
-| 🧠 Culture générale | Personnages historiques, Animaux, Matières scolaires, Maladies |
+| 🧠 Culture générale | Personnages historiques, Animaux, Matières scolaires, Maladies, Métiers, Planètes & astres, Instruments de musique |
+| ⚽ Sport | Sports |
 | 🎲 Divers | Couleurs, Voitures, Vêtements, Fêtes, Prénoms masculins/féminins |
 | 🔞 Adulte | Alcools, Actrices X, Insultes — **décoché par défaut**, « Tout cocher » ne le coche pas : il faut le cocher volontairement |
 | ⭐ Mes catégories | tes catégories perso créées depuis l'écran |
@@ -159,6 +160,19 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🦠 Maladies | 172 | infections, maladies chroniques, maladies mentales reconnues ; pas les blessures (entorse) |
 | 🎞️ Films d'animation | 264 | toutes origines (Disney, Pixar, DreamWorks, Ghibli, français…) ; chaque suite compte |
 | 🕹️ Protagonistes de jeux vidéo | 227 | personnages jouables principaux (Mario, Kratos, Lara Croft…) |
+| ⚡ Pokémon | 1 025 | liste officielle (PokéAPI) : nom français **ou** anglais (Dracaufeu = Charizard), toutes générations |
+| 🍄 Jeux Nintendo | 239 | jeux édités par Nintendo (Mario, Zelda, Pokémon, Kirby…) ; « Zelda Breath of the Wild » = 1 jeu ; chaque épisode compte |
+| ⚔️ Champions de League of Legends | 171 | |
+| 🎯 Agents de Valorant | 27 | petite catégorie : les enchères montent vite au maximum |
+| 🕹️ Consoles de jeux | 112 | PS5 = PlayStation 5 ; les modèles (Slim, Pro, Lite, XL) comptent à part |
+| 📺 Séries d'animation | 209 | séries TV de dessins animés, enfants **et** adultes (Simpson, South Park, Arcane…) |
+| 🧸 Dessins animés de notre enfance | 182 | années 80 à 2010 diffusés en France (Club Dorothée, Canal J, Fox Kids…) |
+| 🍩 Personnages des Simpson | 151 | noms français (Tahiti Bob, Edna Krapabelle) et anglais |
+| 👷 Métiers | 401 | masculin/féminin = 1 réponse ; spécialités médicales comptent à part |
+| 🪐 Planètes & astres | 96 | « Planètes » seules ne font que 8 réponses : planètes naines, lunes, astéroïdes, comètes, étoiles connues et constellations ajoutées |
+| 🎸 Instruments de musique | 149 | les variantes (guitare électrique, saxophone ténor) comptent à part |
+| 📲 Réseaux sociaux & applis | 134 | réseaux actuels et anciens (MSN, Skyblog), messageries, applis de rencontre, plateformes vidéo |
+| 🏅 Sports | 214 | disciplines (saut en hauteur, ski de fond…) comptent à part |
 | 👦 Prénoms masculins | ≈2 760 | fichier à part `js/categories-prenoms.js` ; **chaque orthographe = 1 point**, toutes débloquées d'un coup (voir plus bas) |
 | 👧 Prénoms féminins | ≈2 755 | prénoms mixtes (Camille, Charlie…) dans les deux |
 
@@ -314,6 +328,7 @@ qui-a-la-plus-grosse/
 | 7 | Streamers & youtubeurs, Streameuses & youtubeuses |
 | 8 | **Packs** de catégories (accordéon, tout cocher/décocher, mémorisé) ; pack 🔞 Adulte décoché par défaut ; Actrices X, Insultes ; prénoms : chaque orthographe = 1 point, débloquées d'un coup |
 | 9 | 17 catégories : Fruits, Villes de France, Pays, Capitales, Personnages historiques, Animés, One Piece, Naruto, Dragon Ball, Animaux, Matières scolaires, Méchants, Fêtes, Vêtements, Maladies, Films d'animation, Protagonistes de jeux vidéo ; packs 🎌 Animés, 🌍 Géographie, 🧠 Culture générale |
+| 10 | 13 catégories : Pokémon, Jeux Nintendo, LoL, Valorant, Consoles, Séries d'animation, Dessins animés de notre enfance, Simpson, Métiers, Planètes & astres, Instruments, Réseaux sociaux, Sports ; pack ⚽ Sport |
 
 ---
 
@@ -335,3 +350,5 @@ qui-a-la-plus-grosse/
 - [PeerJS](https://github.com/peers/peerjs) — MIT.
 - [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) — MIT, Kazuhiko Arase.
   « QR Code » est une marque déposée de DENSO WAVE INCORPORATED.
+- Noms des Pokémon : liste tirée des données de [PokéAPI](https://github.com/PokeAPI/pokeapi) (BSD-3-Clause). Pokémon et les noms de personnages appartiennent à Nintendo / Game Freak / The Pokémon Company ; les autres noms de marques, œuvres et personnages cités dans les catégories appartiennent à leurs propriétaires respectifs. Le jeu n'utilise que leurs noms, sans image ni logo.
+- Prénoms : générés à partir des listes de [faker-js](https://github.com/faker-js/faker) (MIT).
