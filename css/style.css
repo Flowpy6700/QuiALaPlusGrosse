@@ -255,3 +255,21 @@ body.player .center-stack { gap: 12px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
 .flash.finishing { padding: 10px 14px; border-radius: 12px; background: rgba(255, 200, 60, 0.15); border: 1px solid rgba(255, 200, 60, 0.5); color: #ffd36b; }
+
+/* ----- Jokers ----- */
+.check-label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.check-label input { width: auto; }
+.jk-cards { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.jk-card { background: rgba(160, 90, 255, 0.12); border: 1px solid rgba(160, 90, 255, 0.5); border-radius: 16px; padding: 14px; max-width: 340px; display: flex; flex-direction: column; gap: 8px; text-align: center; }
+.jk-card.done { opacity: 0.55; }
+.jk-owner { font-size: 0.85em; color: var(--muted); }
+.jk-name { font-size: 1.4em; font-weight: 800; }
+.jk-desc { font-size: 0.92em; }
+.jk-targets { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.jk-announce, .jk-result, .jk-notes { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.jk-line { background: rgba(160, 90, 255, 0.15); border: 1px solid rgba(160, 90, 255, 0.45); border-radius: 12px; padding: 8px 14px; font-size: 1.15em; animation: pop 0.4s; }
+.jk-line.other { background: rgba(62, 224, 143, 0.12); border-color: rgba(62, 224, 143, 0.4); }
+.jk-notes > div { background: rgba(255, 200, 60, 0.15); border: 1px solid rgba(255, 200, 60, 0.5); color: #ffd36b; border-radius: 12px; padding: 6px 12px; }
+.jk-notes.compact { font-size: 0.9em; }
+.pick-options { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.my-joker { margin-top: 6px; font-size: 0.9em; }

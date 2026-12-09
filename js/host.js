@@ -12,7 +12,7 @@
   const SS_STATE = "qalpg-host-state";
 
   /* ===================== État ===================== */
-  const defaults = { rounds: 5, duration: 60, bidTime: 20, disabled: [], adultOn: [] };
+  const defaults = { rounds: 5, duration: 60, bidTime: 20, disabled: [], adultOn: [], jokers: true };
   const settings = Object.assign({}, defaults, safeJSON(localStorage.getItem(LS_SETTINGS)) || {});
   // Migration (v8) : on mémorise désormais les catégories DÉCOCHÉES, pour que les nouvelles
   // catégories ajoutées dans une mise à jour soient cochées d'office.
@@ -48,6 +48,18 @@
     micState: "",
     lastEvent: null,      // {type, word, at} pour les animations
     result: null,
+    // jokers (informations publiques ; la main de chacun reste privée, voir `hand`)
+    jkHolders: [],        // joueurs qui ont encore un joker
+    jkDeciders: [],       // joueurs qui doivent décider pendant la phase jokers
+    jkDecided: [],
+    jkRemaining: 0,
+    announce: [],         // annonces de jokers de la manche
+    notes: [],            // effets révélés au début du défi (chrono, lettre…)
+    banned: [],
+    letter: null,         // lettre interdite (révélée au début du défi)
+    letterHits: [],
+    curDuration: 60,      // durée du défi de cette manche (après jokers)
+    pickBy: null, pickOptions: [], pickRemaining: 0,
   };
 
   let index = null;             // index du dictionnaire de la catégorie en cours
@@ -56,6 +68,32 @@
   const conns = new Map();      // playerId -> connexion
   let listener = null;
   let timers = [];
+
+  /* ===================== Jokers (état privé) ===================== */
+  const JK = window.QALPG_JOKER;
+  let hand = {};                // pid -> id du joker encore en main (privé : chacun ne voit que le sien)
+  let jkActs = [];              // jokers activés pendant la phase en cours, dans l'ordre
+  let mods = null;              // effets de la manche
+  let jkEndAt = 0, pickEndAt = 0;
+  let currentCat = null;
+  const JOKER_PHASE_MS = 15000;
+  function newMods() {
+    return { double: [], dupe: [], thief: [], freeze: [], insurance: [], allin: [], bet: [], chrono: [], bonus: [], letter: [], forced: null };
+  }
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function jokerPool() { return window.QALPG_JOKERS.filter(j => !j.minRounds || S.totalRounds >= j.minRounds).map(j => j.id); }
+  function dealJokers() {
+    hand = {};
+    if (!settings.jokers) return;
+    let bag = [];
+    for (const p of S.players) { if (!bag.length) bag = shuffle(jokerPool()); hand[p.id] = bag.pop(); }
+  }
+  /** Joueur arrivé en cours de partie : il reçoit aussi un joker. */
+  function giveJoker(pid) {
+    if (!settings.jokers || S.phase === "lobby" || pid in hand) return;
+    const pool = jokerPool(); hand[pid] = pool[Math.floor(Math.random() * pool.length)];
+  }
+  const isPassive = (id) => (JK(id) || {}).reveal === "passive";
 
   function safeJSON(s) { try { return JSON.parse(s); } catch (_) { return null; } }
   function allCats() { return window.QALPG_CATEGORIES.concat(customCats); }
@@ -112,6 +150,7 @@
   function publicState() {
     const s = Object.assign({}, S);
     if (S.phase === "draw") s.category = null; // suspense
+    s.jkHolders = Object.keys(hand).filter(id => hand[id]);
     return s;
   }
   let broadcastQueued = false;
@@ -122,7 +161,7 @@
       broadcastQueued = false;
       const s = publicState();
       for (const [pid, c] of conns) {
-        if (c.open) { try { c.send({ t: "state", s, you: pid }); } catch (_) {} }
+        if (c.open) { try { c.send({ t: "state", s, you: pid, joker: hand[pid] || null }); } catch (_) {} }
       }
       render();
       persist();
@@ -131,7 +170,7 @@
   function persist() {
     try {
       sessionStorage.setItem(SS_STATE, JSON.stringify({
-        code: S.code, players: S.players, round: S.round, totalRounds: S.totalRounds, usedCats: S.usedCats,
+        code: S.code, players: S.players, round: S.round, totalRounds: S.totalRounds, usedCats: S.usedCats, hand,
       }));
     } catch (_) {}
   }
@@ -143,6 +182,7 @@
     S.round = saved.round || 0;
     S.totalRounds = saved.totalRounds || settings.rounds;
     S.usedCats = saved.usedCats || [];
+    hand = saved.hand || {};
   }
 
   /* ===================== Réseau ===================== */
@@ -196,6 +236,7 @@
       } else {
         p = { id: uid(), name: uniqueName(msg.name), score: 0, local: false, connected: true };
         S.players.push(p);
+        giveJoker(p.id);
         Sound.play("join");
       }
       const old = conns.get(p.id);
@@ -229,13 +270,17 @@
       case "vote": vote(pid, msg.w, msg.yes); break;
       case "done": if (pid === S.challenger && S.phase === "challenge") endChallenge(); break;
       case "flushed": if (pid === S.challenger) finishReview(); break;
+      case "joker": onJoker(pid, !!msg.use, msg.target, !!msg.announce); break;
+      case "pickCat": onPick(pid, msg.id); break;
     }
   }
 
   /* ===================== Joueurs ===================== */
   function addLocal(name) {
     if (!name.trim()) return;
-    S.players.push({ id: uid(), name: uniqueName(name), score: 0, local: true, connected: true });
+    const np = { id: uid(), name: uniqueName(name), score: 0, local: true, connected: true };
+    S.players.push(np);
+    giveJoker(np.id);
     Sound.play("join");
     update();
   }
@@ -258,6 +303,9 @@
     }
     S.totalRounds = settings.rounds;
     S.duration = settings.duration;
+    if (!resume) dealJokers();
+    else if (settings.jokers) S.players.forEach(p => { if (!(p.id in hand)) { const pool = jokerPool(); hand[p.id] = pool[Math.floor(Math.random() * pool.length)]; } });
+    else hand = {};
     nextRound();
   }
 
@@ -275,21 +323,192 @@
     const active = S.players.filter(isActive);
     if (active.length < 2) { alert("Plus assez de joueurs connectés. Retour au salon."); goLobby(); return; }
     S.round++;
-    const cat = pickCategory();
-    index = M.buildIndex(cat);
-    S.category = { id: cat.id, name: cat.name, emoji: cat.emoji || "🎯", size: index.size };
+    setCategory(pickCategory());
     // ordre de parole : on décale le premier joueur à chaque manche
     const start = (S.round - 1) % active.length;
     S.order = active.slice(start).concat(active.slice(0, start)).map(p => p.id);
     S.passed = []; S.highestBid = 0; S.highestBidder = null; S.currentBidder = null;
     S.challenger = null; S.target = 0; S.found = []; S.rejected = []; S.dupes = 0;
     S.interim = ""; S.heard = []; S.result = null; S.lastEvent = null; S.micState = "";
+    S.announce = []; S.notes = []; S.banned = []; S.letter = null; S.letterHits = [];
+    S.jkDeciders = []; S.jkDecided = []; S.pickBy = null; S.pickOptions = [];
+    S.curDuration = S.duration;
+    mods = newMods(); jkActs = [];
     S.phase = "draw";
     update();
-    later(() => {
-      S.phase = "bidding";
-      setBidder(S.order[0]);
-    }, 2600);
+    later(afterDraw, 2600);
+  }
+
+  function setCategory(cat) {
+    currentCat = cat;
+    index = M.buildIndex(cat);
+    S.category = { id: cat.id, name: cat.name, emoji: cat.emoji || "🎯", size: index.size };
+    if (!S.usedCats.includes(cat.id)) S.usedCats.push(cat.id);
+  }
+
+  /* ===================== Phase jokers ===================== */
+  function afterDraw() {
+    const deciders = settings.jokers ? S.order.filter(id => hand[id] && !isPassive(hand[id])) : [];
+    if (!deciders.length) { startBidding(); return; }
+    S.phase = "jokers";
+    S.jkDeciders = deciders; S.jkDecided = [];
+    jkEndAt = Date.now() + JOKER_PHASE_MS; S.jkRemaining = JOKER_PHASE_MS / 1000;
+    Sound.play("bid");
+    update();
+  }
+
+  function onJoker(pid, use, target, announce) {
+    if (S.phase !== "jokers" || !S.jkDeciders.includes(pid) || S.jkDecided.includes(pid)) return;
+    const id = hand[pid];
+    if (!id || isPassive(id)) return;
+    if (use) {
+      const def = JK(id);
+      if (def.target) {
+        const t = P(target);
+        if (!t || target === pid) return;
+        if ((id === "ban" || id === "forced" || id === "freeze") && !S.order.includes(target)) return;
+      }
+      jkActs.push({ by: pid, id, target: def.target ? target : null, announce: def.reveal === "choice" ? !!announce : def.reveal === "now" });
+      hand[pid] = null;  // joker consommé
+      Sound.play("join");
+    }
+    S.jkDecided.push(pid);
+    update();
+    if (S.jkDeciders.every(id => S.jkDecided.includes(id))) later(resolveJokers, 700);
+  }
+
+  function resolveJokers() {
+    if (S.phase !== "jokers") return;
+    const n = (id) => nameOf(id);
+    const ann = S.announce;
+    const refund = (a) => { if (!hand[a.by]) hand[a.by] = a.id; };
+    let catChanged = false, picker = null;
+    for (const a of jkActs) {
+      const def = JK(a.id);
+      let by = a.by, target = a.target, mirrored = false;
+      if (def.target) {
+        const th = hand[target];
+        if (th === "shield") {
+          hand[target] = null;
+          ann.push(`🛡️ ${n(target)} avait un Bouclier : le joker « ${def.emoji} ${def.name} » de ${n(by)} est annulé !`);
+          continue;
+        }
+        if (th === "mirror") {
+          hand[target] = null; mirrored = true;
+          ann.push(`🪞 ${n(target)} avait un Miroir : le joker « ${def.emoji} ${def.name} » se retourne contre ${n(by)} !`);
+          [by, target] = [target, by];
+        }
+      }
+      switch (a.id) {
+        case "ban":
+          if (!S.banned.includes(target)) S.banned.push(target);
+          ann.push(`⛔ ${n(target)} est banni(e) de cette manche${mirrored ? "" : ` par ${n(by)}`} !`);
+          break;
+        case "forced":
+          if (mods.forced) { refund(a); break; }
+          mods.forced = { by, target };
+          ann.push(`👉 Ce sera toi ! ${n(target)} doit faire le défi${mirrored ? "" : ` (désigné par ${n(by)})`}`);
+          break;
+        case "theme": {
+          if (catChanged) { refund(a); break; }
+          catChanged = true;
+          setCategory(pickCategory());
+          ann.push(`🌀 ${n(by)} change de thème ! Nouvelle catégorie : ${S.category.emoji} ${S.category.name}`);
+          break;
+        }
+        case "pick":
+          if (picker) { refund(a); break; }
+          picker = by;
+          ann.push(`🎯 ${n(by)} choisit la catégorie de la manche !`);
+          break;
+        case "swap": {
+          if (mirrored) { ann.push(`🔀 L'échange de scores n'a pas lieu.`); break; }
+          const A = P(by), B = P(target); if (!A || !B) break;
+          ann.push(`🔀 ${n(by)} échange son score avec ${n(target)} ! (${A.score} ↔ ${B.score})`);
+          [A.score, B.score] = [B.score, A.score];
+          break;
+        }
+        case "steal":
+          if (hand[target]) { hand[by] = hand[target]; hand[target] = null; ann.push(`🃏 ${n(by)} vole le joker de ${n(target)} !`); }
+          else ann.push(`🃏 ${n(by)} veut voler le joker de ${n(target)}… mais il n'en a plus !`);
+          break;
+        case "chrono": case "bonus": case "letter":
+          mods[a.id].push(by);
+          break;
+        case "freeze":
+          mods.freeze.push({ by, target });
+          break;
+        default: // double, dupe, thief, insurance, allin, bet
+          mods[a.id].push(by);
+          if (a.announce) ann.push(`${def.emoji} ${n(by)} active « ${def.name} » !`);
+      }
+    }
+    if (mods.forced) S.banned = S.banned.filter(id => id !== mods.forced.target);
+    if (!mods.forced && S.order.every(id => S.banned.includes(id))) {
+      S.banned = [];
+      ann.push("😅 Tout le monde est banni… donc personne ne l'est !");
+    }
+    if (picker) startPick(picker);
+    else showReveal();
+  }
+
+  function startPick(pid) {
+    const pool = shuffle(enabledCats().filter(c => !S.usedCats.includes(c.id) || c.id === S.category.id));
+    const opts = (pool.length >= 3 ? pool : shuffle(enabledCats())).slice(0, 3);
+    S.phase = "pick"; S.pickBy = pid;
+    S.pickOptions = opts.map(c => ({ id: c.id, name: c.name, emoji: c.emoji || "🎯" }));
+    pickEndAt = Date.now() + 15000; S.pickRemaining = 15;
+    update();
+  }
+  function onPick(pid, catId) {
+    if (S.phase !== "pick" || (pid !== S.pickBy && pid !== "host")) return;
+    const opt = S.pickOptions.find(o => o.id === catId);
+    const cat = opt && allCats().find(c => c.id === opt.id);
+    if (!cat) return;
+    setCategory(cat);
+    const line = `🎯 ${nameOf(S.pickBy)} choisit la catégorie : ${S.category.emoji} ${S.category.name}`;
+    const i = S.announce.indexOf(`🎯 ${nameOf(S.pickBy)} choisit la catégorie de la manche !`);
+    if (i >= 0) S.announce[i] = line; else S.announce.push(line);
+    showReveal();
+  }
+
+  function showReveal() {
+    if (!S.announce.length) { proceedRound(); return; }
+    S.phase = "jokerReveal";
+    Sound.play("joker");
+    update();
+    later(proceedRound, Math.min(10000, 3000 + 1800 * S.announce.length));
+  }
+
+  function proceedRound() {
+    if (!["jokers", "pick", "jokerReveal"].includes(S.phase)) return;
+    clearTimers();
+    if (mods.forced && P(mods.forced.target)) {
+      // « Ce sera toi » : pas d'enchères, objectif imposé
+      S.highestBid = Math.max(1, Math.min(30, Math.ceil((S.category.size || 40) * 0.75)));
+      S.highestBidder = mods.forced.target;
+      startCountdown(mods.forced.target);
+      return;
+    }
+    startBidding();
+  }
+
+  function startBidding() {
+    S.order = S.order.filter(id => !S.banned.includes(id));
+    S.phase = "bidding";
+    setBidder(S.order[0]);
+  }
+
+  /** Lettre interdite : une lettre fréquente dans la catégorie (pour que le joker ait un vrai effet). */
+  function pickLetter() {
+    const counts = {}; let total = 0;
+    for (const e of String((currentCat && currentCat.words) || "").split(/[,\n]+/)) {
+      const w = M.normalize(e.split("/")[0]);
+      if (w && /[a-z]/.test(w[0])) { counts[w[0]] = (counts[w[0]] || 0) + 1; total++; }
+    }
+    const ok = Object.keys(counts).filter(l => counts[l] >= Math.max(2, total * 0.04));
+    const list = ok.length ? ok : Object.keys(counts);
+    return list.length ? list[Math.floor(Math.random() * list.length)] : "e";
   }
 
   function setBidder(pid) {
@@ -339,7 +558,20 @@
 
   function startCountdown(pid) {
     S.challenger = pid; S.target = S.highestBid; S.currentBidder = null; S.bidRemaining = null;
-    S.phase = "countdown"; S.countdown = 3; S.remaining = S.duration;
+    // jokers révélés au début du défi
+    const m = mods || newMods();
+    const factor = Math.pow(0.5, m.chrono.length) * Math.pow(2, m.bonus.length);
+    S.curDuration = Math.max(5, Math.round(S.duration * factor));
+    S.notes = [];
+    m.chrono.forEach(by => S.notes.push(`⏱️ Chrono raccourci (joker de ${nameOf(by)}) : temps ÷ 2`));
+    m.bonus.forEach(by => S.notes.push(`⏳ Temps bonus (joker de ${nameOf(by)}) : temps × 2`));
+    if (factor !== 1) S.notes.push(`👉 ${S.curDuration} secondes au lieu de ${S.duration}`);
+    if (m.letter.length) {
+      S.letter = pickLetter();
+      S.notes.push(`🔤 Lettre interdite (joker de ${m.letter.map(nameOf).join(", ")}) : les mots en « ${S.letter.toUpperCase()} » ne comptent pas !`);
+    }
+    if (mods && mods.forced && mods.forced.target === pid) S.notes.unshift(`👉 Ce sera toi : objectif imposé de ${S.target} mots`);
+    S.phase = "countdown"; S.countdown = 3; S.remaining = S.curDuration;
     Sound.play("tick");
     update();
     const p = P(pid);
@@ -354,8 +586,8 @@
 
   function startChallenge() {
     S.phase = "challenge"; S.countdown = 0;
-    endAt = Date.now() + S.duration * 1000;
-    S.remaining = S.duration;
+    endAt = Date.now() + S.curDuration * 1000;
+    S.remaining = S.curDuration;
     Sound.play("go");
     update();
   }
@@ -424,6 +656,12 @@
   function similar(a, b) { return a === b || a.startsWith(b.slice(0, 3)); }
 
   function addFound(word, said, by, added) {
+    if (S.letter && M.normalize(word).startsWith(S.letter)) {
+      if (!S.letterHits.includes(word)) S.letterHits.push(word);
+      S.lastEvent = { type: "letter", word, at: Date.now() };
+      Sound.play("dupe");
+      return;
+    }
     const f = S.found.find(x => x.word === word);
     if (f) {
       if (f.removed) { f.removed = false; added.push(word); Sound.play("word"); return; }
@@ -450,7 +688,8 @@
   }
 
   function validCount() {
-    return S.found.filter(f => !f.removed).length + S.rejected.filter(isAccepted).length;
+    return S.found.filter(f => !f.removed).length
+      + S.rejected.filter(r => isAccepted(r) && !(S.letter && r.w.startsWith(S.letter))).length;
   }
   function voteTally(r) {
     let yes = 0, no = 0;
@@ -478,11 +717,53 @@
     if (S.phase !== "review") return;
     const count = validCount();
     const success = count >= S.target;
-    const delta = success ? count : -S.target;
-    const p = P(S.challenger);
-    if (p) p.score += delta;
+    const ch = S.challenger;
+    const m = mods || newMods();
+    const lines = [];               // explications des jokers, révélés à la fin
+    const deltas = {}; const add = (id, v) => { deltas[id] = (deltas[id] || 0) + v; };
+    let d = success ? count : -S.target;
+    m.double.forEach(by => { d *= 2; lines.push(`💥 Mots doubles (${nameOf(by)}) : points × 2`); });
+    m.allin.forEach(by => {
+      if (by === ch) { d *= 2; lines.push(`🎲 Double ou rien de ${nameOf(by)} : ${success ? "gagné, points × 2 !" : "perdu, perte × 2 !"}`); }
+      else lines.push(`🎲 Double ou rien de ${nameOf(by)} : sans effet (ce n'était pas son défi)`);
+    });
+    m.insurance.forEach(by => {
+      if (by !== ch) lines.push(`🩹 Assurance de ${nameOf(by)} : sans effet (ce n'était pas son défi)`);
+      else if (d < 0) { d = -Math.floor(-d / 2); lines.push(`🩹 Assurance de ${nameOf(by)} : il/elle ne perd que la moitié`); }
+      else lines.push(`🩹 Assurance de ${nameOf(by)} : pas besoin, défi réussi`);
+    });
+    if (m.dupe.length && S.dupes) {
+      const pen = S.dupes * m.dupe.length;
+      d -= pen;
+      lines.push(`🚫 Doublon puni (${m.dupe.map(nameOf).join(", ")}) : ${S.dupes} doublon(s) → −${pen}`);
+    } else if (m.dupe.length) lines.push(`🚫 Doublon puni (${m.dupe.map(nameOf).join(", ")}) : aucun doublon, ouf !`);
+    // voleurs : se partagent la moitié du gain
+    const thieves = m.thief.filter(by => by !== ch);
+    m.thief.filter(by => by === ch).forEach(by => lines.push(`🕵️ Voleur de ${nameOf(by)} : sans effet (on ne se vole pas soi-même)`));
+    if (thieves.length) {
+      if (d > 0) {
+        const each = Math.floor(d / 2 / thieves.length);
+        thieves.forEach(by => { add(by, each); lines.push(`🕵️ ${nameOf(by)} vole ${each} point(s) à ${nameOf(ch)} !`); });
+        d -= each * thieves.length;
+      } else thieves.forEach(by => lines.push(`🕵️ Voleur de ${nameOf(by)} : rien à voler`));
+    }
+    add(ch, d);
+    // paris contre : gagnent ce que perd celui qui fait le défi
+    m.bet.forEach(by => {
+      if (by === ch) lines.push(`💰 Pari contre de ${nameOf(by)} : sans effet (on ne parie pas contre soi)`);
+      else if (deltas[ch] < 0) { add(by, -deltas[ch]); lines.push(`💰 Pari gagné ! ${nameOf(by)} empoche ${-deltas[ch]} point(s)`); }
+      else lines.push(`💰 Pari perdu pour ${nameOf(by)}`);
+    });
+    // gel : le score du joueur visé ne bouge pas
+    m.freeze.forEach(({ by, target }) => {
+      lines.push(`🧊 Gel de ${nameOf(by)} : le score de ${nameOf(target)} ne bouge pas${deltas[target] ? ` (${deltas[target] > 0 ? "+" : ""}${deltas[target]} annulé)` : ""}`);
+      deltas[target] = 0;
+    });
+    for (const [id, v] of Object.entries(deltas)) { const pl = P(id); if (pl) pl.score += v; }
+    const delta = deltas[ch] || 0;
     S.result = {
-      challenger: S.challenger, name: nameOf(S.challenger), target: S.target, count, success, delta,
+      challenger: ch, name: nameOf(ch), target: S.target, count, success, delta, lines,
+      others: Object.entries(deltas).filter(([id, v]) => id !== ch && v).map(([id, v]) => ({ name: nameOf(id), delta: v })),
       accepted: S.rejected.filter(isAccepted).map(r => r.w),
     };
     S.phase = "roundEnd";
@@ -541,6 +822,14 @@
         if (r !== S.bidRemaining) { S.bidRemaining = r; if (r <= 3 && r > 0) Sound.play("tick"); update(); }
         if (now >= bidEndAt) autoAct();
       }
+    } else if (S.phase === "jokers") {
+      const r = Math.max(0, Math.ceil((jkEndAt - now) / 1000));
+      if (r !== S.jkRemaining) { S.jkRemaining = r; update(); }
+      if (now >= jkEndAt) resolveJokers();
+    } else if (S.phase === "pick") {
+      const r = Math.max(0, Math.ceil((pickEndAt - now) / 1000));
+      if (r !== S.pickRemaining) { S.pickRemaining = r; update(); }
+      if (now >= pickEndAt && S.pickOptions.length) onPick("host", S.pickOptions[Math.floor(Math.random() * S.pickOptions.length)].id);
     } else if (S.phase === "challenge") {
       const r = Math.max(0, Math.ceil((endAt - now) / 1000));
       if (r !== S.remaining) {
@@ -649,6 +938,7 @@
     settings.rounds = clamp($("#setRounds").value, 1, 50, 5);
     settings.duration = clamp($("#setDuration").value, 10, 300, 60);
     settings.bidTime = clamp($("#setBidTime").value, 0, 120, 20);
+    settings.jokers = $("#setJokers").checked;
     saveSettings();
   }
 
@@ -666,7 +956,8 @@
     renderScoreboard();
     const stage = $("#stage");
     const html = ({
-      draw: viewDraw, bidding: viewBidding, countdown: viewCountdown, challenge: viewChallenge, finishing: viewChallenge,
+      draw: viewDraw, jokers: viewJokers, pick: viewPick, jokerReveal: viewJokerReveal,
+      bidding: viewBidding, countdown: viewCountdown, challenge: viewChallenge, finishing: viewChallenge,
       review: viewReview, roundEnd: viewRoundEnd, gameEnd: viewGameEnd,
     }[S.phase] || (() => ""))();
     renderInto(stage, html);
@@ -683,7 +974,7 @@
       <h3>🏆 Scores</h3>
       <ol>${sorted.map(p => `
         <li class="${p.id === S.challenger ? "is-challenger" : ""} ${isActive(p) ? "" : "off"}">
-          <span>${p.local ? "🖥️" : "📱"} ${esc(p.name)}${isReconnecting(p) ? ` <span class="muted small" title="Reconnexion en cours">⏳</span>` : ""}</span><b>${p.score}</b>
+          <span>${p.local ? "🖥️" : "📱"} ${esc(p.name)}${hand[p.id] ? ` <span title="A encore son joker">🃏</span>` : ""}${isReconnecting(p) ? ` <span class="muted small" title="Reconnexion en cours">⏳</span>` : ""}</span><b>${p.score}</b>
         </li>`).join("")}</ol>`);
   }
 
@@ -716,6 +1007,67 @@
     else { el.textContent = S.category.emoji + " " + S.category.name; el.classList.add("landed"); }
   }
 
+  /* ----- Jokers ----- */
+  /** Carte d'un joker avec ses boutons (pour un joueur local ; la même chose existe sur le téléphone). */
+  function jokerCardHtml(pid) {
+    const def = JK(hand[pid]); if (!def) return "";
+    const decided = S.jkDecided.includes(pid);
+    const targets = (def.id === "swap" || def.id === "steal" ? S.players.filter(p => isActive(p)).map(p => p.id) : S.order).filter(id => id !== pid);
+    let actions;
+    if (decided) actions = `<div class="muted">✅ Décision prise</div>`;
+    else if (def.target) actions = `<div class="jk-targets">${targets.map(t => `<button class="btn small primary" data-act="jkUse" data-pid="${pid}" data-target="${t}">🎯 ${esc(nameOf(t))}</button>`).join("")}</div>
+      <button class="btn small ghost" data-act="jkKeep" data-pid="${pid}">Garder pour plus tard</button>`;
+    else if (def.reveal === "choice") actions = `<div class="row">
+        <button class="btn small primary" data-act="jkUse" data-pid="${pid}" data-announce="1">🔊 Activer et annoncer</button>
+        <button class="btn small primary" data-act="jkUse" data-pid="${pid}" data-announce="0">🤫 Activer en secret</button>
+        <button class="btn small ghost" data-act="jkKeep" data-pid="${pid}">Garder</button></div>`;
+    else actions = `<div class="row"><button class="btn small primary" data-act="jkUse" data-pid="${pid}">⚡ Activer</button>
+        <button class="btn small ghost" data-act="jkKeep" data-pid="${pid}">Garder</button></div>`;
+    return `<div class="jk-card ${decided ? "done" : ""}">
+      <div class="jk-owner">🖥️ ${esc(nameOf(pid))}</div>
+      <div class="jk-name">${def.emoji} ${esc(def.name)}</div>
+      <div class="jk-desc">${esc(def.desc)}</div>
+      ${actions}</div>`;
+  }
+  function viewJokers() {
+    const locals = S.jkDeciders.filter(id => P(id) && P(id).local);
+    return `<div class="center-stack">
+      ${catTitle()}
+      <div class="big-label">🃏 Phase des jokers <span class="pill ${S.jkRemaining <= 5 ? "danger" : ""}">⏱️ ${S.jkRemaining}s</span></div>
+      <p class="muted">Chacun peut activer son joker maintenant… ou le garder pour une prochaine manche.</p>
+      <div class="chips">${S.jkDeciders.map(id => `<span class="chip ${S.jkDecided.includes(id) ? "leader" : "current"}">${P(id)?.local ? "🖥️" : "📱"} ${esc(nameOf(id))} ${S.jkDecided.includes(id) ? "✅" : "🤔"}</span>`).join("")}</div>
+      ${locals.length ? `<div class="jk-cards">${locals.map(jokerCardHtml).join("")}</div>` : ""}
+      <button class="btn ghost small" data-act="jkSkip">⏭️ Terminer la phase des jokers</button>
+    </div>`;
+  }
+  function viewPick() {
+    const local = P(S.pickBy) && P(S.pickBy).local;
+    return `<div class="center-stack">
+      <div class="big-label">🎯 <b>${esc(nameOf(S.pickBy))}</b> choisit la catégorie <span class="pill">⏱️ ${S.pickRemaining}s</span></div>
+      <div class="pick-options">${S.pickOptions.map(o => `<button class="btn big ${local ? "primary" : ""}" data-act="pickCat" data-id="${esc(o.id)}">${esc(o.emoji)} ${esc(o.name)}</button>`).join("")}</div>
+      <p class="muted small">${local ? "Clique sur la catégorie choisie." : "Il/elle choisit sur son téléphone… (tu peux aussi cliquer à sa place)"}</p>
+    </div>`;
+  }
+  function viewJokerReveal() {
+    return `<div class="center-stack">
+      ${catTitle()}
+      <div class="big-label">🃏 Jokers !</div>
+      <div class="jk-announce">${S.announce.map(a => `<div class="jk-line">${esc(a)}</div>`).join("")}</div>
+      <button class="btn primary" data-act="jkContinue">➡️ Continuer</button>
+    </div>`;
+  }
+  function notesHtml(compact) {
+    if (!S.notes || !S.notes.length) return "";
+    return `<div class="jk-notes ${compact ? "compact" : ""}">${S.notes.map(n => `<div>${esc(n)}</div>`).join("")}</div>`;
+  }
+  function resultJokersHtml(r) {
+    if (!r || (!(r.lines && r.lines.length) && !(r.others && r.others.length))) return "";
+    return `<div class="jk-result">
+      ${(r.lines || []).map(l => `<div class="jk-line">${esc(l)}</div>`).join("")}
+      ${(r.others || []).map(o => `<div class="jk-line other">${esc(o.name)} : ${o.delta > 0 ? "+" : ""}${o.delta} pts</div>`).join("")}
+    </div>`;
+  }
+
   function viewBidding() {
     const cur = P(S.currentBidder);
     const next = S.highestBid + 1;
@@ -734,7 +1086,7 @@
           : `<div class="muted">Personne n'a encore annoncé</div><div class="bid-value">–</div>`}
       </div>
       ${last}
-      <div class="chips">${chips}</div>
+      <div class="chips">${chips}${S.banned.map(id => `<span class="chip passed">⛔ ${esc(nameOf(id))}</span>`).join("")}</div>
       <div class="turn-box">
         <div class="turn-name">Au tour de <b>${esc(cur?.name || "?")}</b> ${S.bidRemaining != null ? `<span class="pill ${S.bidRemaining <= 5 ? "danger" : ""}">⏱️ ${S.bidRemaining}s</span>` : ""}</div>
         ${cur && !cur.local ? `<div class="muted small">Il/elle répond sur son téléphone… (tu peux aussi répondre à sa place ici)</div>` : ""}
@@ -755,6 +1107,7 @@
       ${catTitle()}
       <div class="big-label"><b>${esc(nameOf(S.challenger))}</b> doit citer <b>${S.target}</b> mots !</div>
       <div class="countdown" data-n="${S.countdown}">${S.countdown}</div>
+      ${notesHtml()}
       <div class="muted">${ch && ch.local ? "🎤 Parle dans le micro de cet écran" : "📱 Parle dans le micro de ton téléphone"}</div>
     </div>`;
   }
@@ -773,7 +1126,7 @@
     const ch = P(S.challenger);
     const count = S.found.length;
     const pct = Math.min(100, Math.round(count / Math.max(1, S.target) * 100));
-    const tpct = Math.round(S.remaining / S.duration * 100);
+    const tpct = Math.round(S.remaining / (S.curDuration || S.duration) * 100);
     const lastWord = S.lastEvent && Date.now() - S.lastEvent.at < 1200 ? S.lastEvent : null;
     return `
       <div class="challenge-head">
@@ -793,6 +1146,8 @@
       </div>
       ${S.phase === "finishing" ? `<div class="flash finishing">⏱️ Temps écoulé ! Analyse des derniers mots…</div>` : ""}
       ${lastWord && lastWord.type === "dupe" ? `<div class="flash pass">Déjà dit : ${esc(lastWord.word)}</div>` : ""}
+      ${lastWord && lastWord.type === "letter" ? `<div class="flash pass">🔤 Lettre interdite : ${esc(lastWord.word)} ne compte pas !</div>` : ""}
+      ${notesHtml(true)}
       <div class="words">${S.found.map((f, i) => `<span class="word ${f.bonus ? "bonus " : ""}${lastWord && lastWord.type === "word" && lastWord.word === f.word ? "new" : ""}">${esc(f.word)}</span>`).join("")}</div>
       <div class="interim">${S.interim ? "💬 " + esc(S.interim) : "&nbsp;"}</div>
       <div class="challenge-foot">
@@ -822,6 +1177,7 @@
             <button class="word ${f.bonus ? "bonus " : ""}${f.removed ? "removed" : ""}" data-act="toggleFound" data-i="${i}" title="dit : ${esc(f.said)} (${f.bonus ? "autre orthographe" : esc(f.by)})">${esc(f.word)}</button>`).join("") || `<span class="muted">Aucun mot reconnu.</span>`}
           </div>
           ${S.dupes ? `<p class="muted small">${S.dupes} doublon(s) ignoré(s).</p>` : ""}
+          ${S.letterHits.length ? `<p class="muted small">🔤 Refusés (lettre « ${esc(S.letter.toUpperCase())} » interdite) : ${S.letterHits.map(esc).join(", ")}</p>` : ""}
         </section>
         <section>
           <h3>🗳️ Mots non reconnus — on vote ? (${S.rejected.length})</h3>
@@ -860,6 +1216,7 @@
         <div class="result-delta">${r.delta > 0 ? "+" : ""}${r.delta} points</div>
         ${r.success && r.count > r.target ? `<div class="muted">Bonus : ${r.count - r.target} mot(s) au-dessus de l'annonce !</div>` : ""}
       </div>
+      ${resultJokersHtml(r)}
       <button class="btn big primary" data-act="next">${S.round >= S.totalRounds ? "🏆 Classement final" : "➡️ Manche suivante"}</button>
     </div>`;
   }
@@ -900,6 +1257,11 @@
         r.forced = r.forced === v ? null : v; update(); break;
       }
       case "finalize": finalizeRound(); break;
+      case "jkUse": onJoker(b.dataset.pid, true, b.dataset.target || null, b.dataset.announce === "1"); break;
+      case "jkKeep": onJoker(b.dataset.pid, false); break;
+      case "jkSkip": resolveJokers(); break;
+      case "pickCat": onPick("host", b.dataset.id); break;
+      case "jkContinue": proceedRound(); break;
       case "next": afterRound(); break;
       case "replay": startGame(false); break;
       case "lobby": goLobby(); break;
@@ -980,13 +1342,14 @@
   });
   $("#ccCancel").addEventListener("click", () => { $("#customCatForm").reset(); $("#ccId").value = ""; $(".custom-cat").open = false; });
 
-  ["#setRounds", "#setDuration", "#setBidTime"].forEach(s => $(s).addEventListener("change", readSettings));
+  ["#setRounds", "#setDuration", "#setBidTime", "#setJokers"].forEach(s => $(s).addEventListener("change", readSettings));
+  $("#setJokers").checked = settings.jokers !== false;
   $("#btnStart").addEventListener("click", () => {
     if (S.round > 0 && S.round < S.totalRounds && !confirm("Une partie est en cours. Recommencer de zéro (scores remis à 0) ?")) return;
     startGame(false);
   });
   $("#btnResume").addEventListener("click", () => startGame(true));
-  $("#btnLobby").addEventListener("click", () => { if (confirm("Revenir au salon ? La manche en cours sera annulée.")) { if (["draw", "bidding", "countdown", "challenge", "review"].includes(S.phase)) S.round = Math.max(0, S.round - 1); goLobby(); } });
+  $("#btnLobby").addEventListener("click", () => { if (confirm("Revenir au salon ? La manche en cours sera annulée.")) { if (["draw", "jokers", "pick", "jokerReveal", "bidding", "countdown", "challenge", "finishing", "review"].includes(S.phase)) S.round = Math.max(0, S.round - 1); goLobby(); } });
   $("#btnMute").addEventListener("click", (e) => { e.currentTarget.textContent = Sound.toggle() ? "🔇" : "🔊"; });
   $("#btnMute").textContent = Sound.muted ? "🔇" : "🔊";
   $("#joinBox").addEventListener("click", (e) => {
@@ -1005,7 +1368,7 @@
   });
 
   // Pour les tests automatisés / la console
-  window.__qalpgHost = { S, handleSpeech, addLocal, placeBid, pass, endChallenge, finalizeRound, afterRound, startGame };
+  window.__qalpgHost = { S, handleSpeech, addLocal, placeBid, pass, endChallenge, finalizeRound, afterRound, startGame , onJoker, resolveJokers, onPick, proceedRound, setHand: (h) => { hand = h; update(); }, getHand: () => hand, getMods: () => mods };
 
   /* ===================== Démarrage ===================== */
   restore();

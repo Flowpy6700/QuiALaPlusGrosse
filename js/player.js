@@ -18,6 +18,8 @@
   let listener = null, micState = "", micDetail = "", myInterim = "", flushing = false;
   let lastInterimSent = 0;
   let prevPhase = null, prevBidder = null;
+  let myJoker = null;        // mon joker (secret : envoyé par l'hôte à moi seul)
+  const JK = window.QALPG_JOKER;
   const app = $("#app");
 
   /* ---------------- Connexion ---------------- */
@@ -119,7 +121,7 @@
       $("#meBadge").classList.remove("hidden");
       window.__qalpgWantAwake = true; keepAwake();
     } else if (msg.t === "state") {
-      S = msg.s; pid = msg.you || pid;
+      S = msg.s; pid = msg.you || pid; myJoker = msg.joker || null;
       onState();
     } else if (msg.t === "replaced") {
       // le même joueur s'est connecté depuis un autre onglet / appareil : on s'efface au lieu de se battre pour la place
@@ -186,6 +188,8 @@
       if (S.phase === "challenge") Sound.play("go");
       if (S.phase === "roundEnd" && S.result) Sound.play(S.result.success ? "win" : "lose");
       if (S.phase === "countdown") Sound.play("tick");
+      if (S.phase === "jokers" && S.jkDeciders.includes(pid)) { navigator.vibrate?.([60, 40, 60]); Sound.play("joker"); }
+      if (S.phase === "jokerReveal") Sound.play("joker");
     } else if (S.phase === "countdown") Sound.play("tick");
     if (S.phase === "bidding" && S.currentBidder === pid && prevBidder !== pid) {
       navigator.vibrate?.([80, 60, 80]);
@@ -207,11 +211,13 @@
     if (!joined || !S) return;
     document.body.dataset.phase = S.phase;
     const v = ({
-      lobby: vLobby, draw: vDraw, bidding: vBidding, countdown: vCountdown, challenge: vChallenge, finishing: vChallenge,
+      lobby: vLobby, draw: vDraw, jokers: vJokers, pick: vPick, jokerReveal: vJokerReveal, bidding: vBidding, countdown: vCountdown, challenge: vChallenge, finishing: vChallenge,
       review: vReview, roundEnd: vRoundEnd, gameEnd: vGameEnd,
     }[S.phase] || vLobby)();
     const m = me();
-    renderInto(app, v + (m ? `<div class="my-score">Ton score : <b>${m.score}</b> pts${S.round ? ` · Manche ${S.round}/${S.totalRounds}` : ""}</div>` : ""));
+    const jd = myJoker && JK(myJoker);
+    const jk = jd && S.phase !== "jokers" && S.phase !== "lobby" ? `<div class="my-joker muted">🃏 Ton joker secret : ${jd.emoji} ${esc(jd.name)}${jd.reveal === "passive" ? " (passif)" : ""}</div>` : "";
+    renderInto(app, v + (m ? `<div class="my-score">Ton score : <b>${m.score}</b> pts${S.round ? ` · Manche ${S.round}/${S.totalRounds}` : ""}${jk}</div>` : ""));
   }
 
   function vLobby() {
@@ -230,13 +236,51 @@
     return `<div class="center-stack"><div class="big-label">Manche ${S.round}</div><div class="roulette">🎲 Tirage…</div></div>`;
   }
 
+  /* ----- Jokers ----- */
+  function vJokers() {
+    const def = myJoker && JK(myJoker);
+    const deciding = S.jkDeciders.includes(pid) && !S.jkDecided.includes(pid);
+    let body;
+    if (!def) body = `<p class="muted">Tu n'as plus de joker. Les autres décident…</p>`;
+    else if (def.reveal === "passive") body = `<div class="jk-card"><div class="jk-name">${def.emoji} ${esc(def.name)}</div><div class="jk-desc">${esc(def.desc)}</div><div class="muted small">Rien à faire : il se déclenche tout seul.</div></div>`;
+    else if (!deciding) body = `<div class="jk-card done"><div class="jk-name">${def.emoji} ${esc(def.name)}</div><div class="muted">✅ Tu le gardes pour plus tard.</div></div>`;
+    else {
+      const targets = (def.id === "swap" || def.id === "steal" ? S.players.map(p => p.id) : S.order).filter(id => id !== pid);
+      let actions;
+      if (def.target) actions = `<p class="small">Qui vises-tu ?</p><div class="jk-targets">${targets.map(t => `<button class="btn primary" data-act="jkUse" data-target="${t}">🎯 ${esc(nameOf(t))}</button>`).join("")}</div>`;
+      else if (def.reveal === "choice") actions = `<button class="btn big primary" data-act="jkUse" data-announce="1">🔊 Activer et l'annoncer</button>
+        <button class="btn big primary" data-act="jkUse" data-announce="0">🤫 Activer en secret (surprise à la fin)</button>`;
+      else actions = `<button class="btn big primary" data-act="jkUse">⚡ Activer maintenant</button>`;
+      body = `<div class="jk-card"><div class="jk-name">${def.emoji} ${esc(def.name)}</div><div class="jk-desc">${esc(def.desc)}</div>
+        ${actions}<button class="btn ghost" data-act="jkKeep">Garder pour une prochaine manche</button></div>`;
+    }
+    return `${catTitle()}
+      <div class="big-label">🃏 Jokers <span class="pill ${S.jkRemaining <= 5 ? "danger" : ""}">⏱️ ${S.jkRemaining}s</span></div>
+      ${body}`;
+  }
+  function vPick() {
+    const mine = S.pickBy === pid;
+    return `<div class="center-stack">
+      <div class="big-label">🎯 ${mine ? "Choisis la catégorie !" : `<b>${esc(nameOf(S.pickBy))}</b> choisit la catégorie…`} <span class="pill">⏱️ ${S.pickRemaining}s</span></div>
+      ${mine ? `<div class="pick-options">${S.pickOptions.map(o => `<button class="btn big primary" data-act="pickCat" data-id="${esc(o.id)}">${esc(o.emoji)} ${esc(o.name)}</button>`).join("")}</div>` : ""}
+    </div>`;
+  }
+  function vJokerReveal() {
+    return `<div class="center-stack">${catTitle()}<div class="big-label">🃏 Jokers !</div>
+      <div class="jk-announce">${S.announce.map(a => `<div class="jk-line">${esc(a)}</div>`).join("")}</div></div>`;
+  }
+  function notesHtml() {
+    return S.notes && S.notes.length ? `<div class="jk-notes compact">${S.notes.map(n => `<div>${esc(n)}</div>`).join("")}</div>` : "";
+  }
+
   function vBidding() {
     const myTurn = S.currentBidder === pid;
     const inRound = S.order.includes(pid);
     const passed = S.passed.includes(pid);
     const next = S.highestBid + 1;
     let body;
-    if (!inRound) body = `<p class="muted">Tu rejoindras la prochaine manche. Regarde l'écran !</p>`;
+    if (S.banned && S.banned.includes(pid)) body = `<p class="muted">⛔ Tu es banni(e) de cette manche. Tu pourras quand même voter.</p>`;
+    else if (!inRound) body = `<p class="muted">Tu rejoindras la prochaine manche. Regarde l'écran !</p>`;
     else if (passed) body = `<p class="muted">🏳️ Tu t'es couché pour cette manche.</p>`;
     else if (myTurn) body = `
       <div class="your-turn">🔥 À toi ! ${S.bidRemaining != null ? `<span class="pill ${S.bidRemaining <= 5 ? "danger" : ""}">⏱️ ${S.bidRemaining}s</span>` : ""}</div>
@@ -280,6 +324,7 @@
       ${catTitle()}
       <div class="big-label">${amCh ? `C'est toi ! Cite <b>${S.target}</b> mots !` : `<b>${esc(nameOf(S.challenger))}</b> doit citer <b>${S.target}</b> mots`}</div>
       <div class="countdown" data-n="${S.countdown}">${S.countdown}</div>
+      ${notesHtml()}
       ${amCh ? micBlock() : ""}
     </div>`;
   }
@@ -293,6 +338,7 @@
         <div class="counter ${count >= S.target ? "reached" : ""}"><div class="count">${count}<span>/${S.target}</span></div><div class="bar"><div style="width:${pct}%"></div></div></div>
         <div class="timer ${S.remaining <= 10 ? "danger" : ""}"><div class="time">${S.phase === "finishing" ? "⏳" : S.remaining + "s"}</div></div>
       </div>
+      ${notesHtml()}
       ${S.phase === "finishing" ? `<p class="flash finishing">⏱️ Temps écoulé ! Analyse des derniers mots…</p>`
         : amCh ? micBlock() + `<button class="btn small ghost" data-act="done">⏹️ J'ai fini</button>` : `<p class="muted">🎤 ${esc(nameOf(S.challenger))} parle…</p>`}
       <div class="words small-words">${S.found.slice(-40).map(f => `<span class="word">${esc(f.word)}</span>`).join("")}</div>`;
@@ -328,6 +374,7 @@
         <div class="result-text"><b>${esc(r.name)}</b> ${r.success ? "a réussi" : "a échoué"} : ${r.count}/${r.target}</div>
         <div class="result-delta">${r.delta > 0 ? "+" : ""}${r.delta} pts</div>
       </div>
+      ${(r.lines && r.lines.length) || (r.others && r.others.length) ? `<div class="jk-result">${(r.lines || []).map(l => `<div class="jk-line">${esc(l)}</div>`).join("")}${(r.others || []).map(o => `<div class="jk-line other">${esc(o.name)} : ${o.delta > 0 ? "+" : ""}${o.delta} pts</div>`).join("")}</div>` : ""}
       ${scores()}
     </div>`;
   }
@@ -407,6 +454,9 @@
       else if (act === "mic") { if (listener) listener.stop(); startMic(); }
       else if (act === "done") send({ t: "done" });
       else if (act === "vote") send({ t: "vote", w: b.dataset.w, yes: b.dataset.yes === "1" });
+      else if (act === "jkUse") send({ t: "joker", use: true, target: b.dataset.target || null, announce: b.dataset.announce === "1" });
+      else if (act === "jkKeep") send({ t: "joker", use: false });
+      else if (act === "pickCat") send({ t: "pickCat", id: b.dataset.id });
       return;
     }
     if (e.target.id === "btnMicTest") {

@@ -59,6 +59,38 @@ En cas de coupure, le téléphone **se reconnecte tout seul** et retrouve son sc
   pendant 1 à 4 secondes : le micro arrête d'écouter (ce qui est dit **après** la fin ne compte pas), mais tout ce qui a été dit
   **avant** la fin est analysé et compté, puis on passe à la vérification.
 
+### 4. Les jokers 🃏
+Option du salon (**🃏 Jokers**, activée par défaut). En début de partie, chaque joueur reçoit **un joker tiré au hasard**, pour toute la partie.
+Sur téléphone il reste **secret** ; les joueurs de l'écran principal ont leur joker affiché en clair (choix assumé pour le stream).
+
+- À chaque manche, après le tirage de la catégorie, une **phase « 🃏 Jokers » de 15 s** : chacun active son joker ou le garde pour plus tard. On ne peut l'activer **qu'à ce moment-là**.
+- Les jokers 🎯 visent un joueur. **Bouclier** et **Miroir** sont passifs : ils se déclenchent tout seuls quand on te vise.
+- **Quand l'effet est montré** : certains sont annoncés tout de suite, d'autres au début du défi, d'autres à la fin. Pour les jokers « au choix », le joueur décide : **🔊 annoncer** (pour mettre la pression) ou **🤫 secret** (surprise à la fin de la manche).
+- Le 🃏 à côté d'un nom dans les scores = ce joueur a encore son joker.
+
+| Joker | Effet | Révélé |
+|---|---|---|
+| 💥 Mots doubles | les points du défi comptent double (gain ou perte) | au choix |
+| ⛔ Bannissement | 🎯 le joueur visé ne joue pas la manche (il peut voter) | tout de suite |
+| 🌀 Changement de thème | nouvelle catégorie tirée au hasard | tout de suite |
+| 👉 Ce sera toi | 🎯 pas d'enchères : le joueur visé fait le défi, objectif 30 mots (3/4 de la liste si elle compte moins de 40 réponses) | tout de suite |
+| ⏱️ Chrono raccourci | temps du défi ÷ 2 | au début du défi |
+| ⏳ Temps bonus | temps du défi × 2 | au début du défi |
+| 🔤 Lettre interdite | une lettre fréquente de la catégorie : les mots qui commencent par elle ne comptent pas | au début du défi |
+| 🚫 Doublon puni | −1 point par mot répété | au choix |
+| 🕵️ Voleur | prend la moitié des points gagnés par celui qui fait le défi | au choix |
+| 🧊 Gel | 🎯 le score du joueur visé ne bouge pas de la manche | à la fin |
+| 🩹 Assurance | si tu fais le défi et échoues, tu ne perds que la moitié | au choix |
+| 🎲 Double ou rien | si tu fais le défi : ×2 en cas de réussite comme d'échec | au choix |
+| 💰 Pari contre | si celui qui fait le défi échoue, tu gagnes ce qu'il perd | au choix |
+| 🎯 Catégorie au choix | tu choisis la catégorie parmi 3 | tout de suite |
+| 🔀 Échange | 🎯 tu échanges ton score avec le joueur visé (parties de 10 manches et plus) | tout de suite |
+| 🃏 Vol de joker | 🎯 tu prends le joker caché du joueur visé (utilisable à une prochaine manche) | tout de suite |
+| 🛡️ Bouclier | passif : annule le premier joker qui te vise | quand il se déclenche |
+| 🪞 Miroir | passif : renvoie le premier joker qui te vise à son lanceur | quand il se déclenche |
+
+**Règles de résolution** (dans l'ordre d'activation) : Bouclier/Miroir d'abord ; un seul « Ce sera toi », un seul changement de catégorie par manche (Catégorie au choix l'emporte sur Changement de thème ; les jokers en trop sont rendus à leur propriétaire) ; un joueur désigné par « Ce sera toi » ne peut pas être banni ; si tout le monde est banni, personne ne l'est. Calcul des points : doubles → double ou rien → assurance → doublons → voleur(s) → paris → gel.
+
 ---
 
 ## 🌐 Héberger le jeu sur GitHub Pages (gratuit)
@@ -252,6 +284,7 @@ qui-a-la-plus-grosse/
 │   ├── categories.js   Dictionnaire des catégories  ← à compléter
 │   ├── categories-prenoms.js  Prénoms masculins / féminins (générés, voir plus bas)
 │   ├── packs.js           Regroupement des catégories en packs
+│   ├── jokers.js          Définition des 18 jokers
 │   ├── matcher.js      Normalisation + comparaison des mots au dictionnaire
 │   ├── common.js       Micro (Web Speech API), sons, réseau, utilitaires
 │   ├── host.js         Logique de jeu (l'hôte fait autorité)
@@ -309,6 +342,7 @@ qui-a-la-plus-grosse/
   - Les prénoms composés courants (Jean-Pierre, Marie-Claire…) comptent pour **un seul** prénom. Dire « Jean » puis « Pierre » avec une pause = 2 prénoms ; « Jean Pierre » d'un trait = Jean-Pierre.
 - **iPhone** : Safari n'accepte de lancer la reconnaissance vocale que **directement** dans un toucher de l'écran. Le micro ne démarre donc pas tout seul au décompte sur iPhone : le joueur appuie sur « 🎤 Activer le micro ». (Bug corrigé en version 5 : le bouton faisait une attente avant de lancer le micro, ce que Safari refusait → « Micro refusé ».)
 - **Numéro de version** : `APP_VERSION` dans `js/common.js` est affiché en haut à droite. À chaque mise en ligne, l'augmenter **et** remplacer `?v=N` dans les balises `<script>`/`<link>` des pages HTML, pour que les téléphones chargent les nouveaux fichiers au lieu de l'ancienne version en cache.
+- **Jokers (décisions de l'auteur)** : un joker aléatoire par joueur et par partie ; activation obligatoirement pendant la phase jokers du début de manche ; jokers visibles pour les joueurs de l'écran principal ; « Ce sera toi » = 30 mots, ou les 3/4 de la liste si la catégorie est petite (Valorant : 21) ; Chrono raccourci = temps ÷ 2, Temps bonus = temps × 2 ; Échange réservé aux parties de 10 manches et plus ; certains jokers annoncés tout de suite, d'autres en surprise. Choix techniques à valider : Bouclier/Miroir passifs ; le Voleur prend vraiment la moitié du gain ; plusieurs voleurs se partagent cette moitié. Code : définitions dans `js/jokers.js`, logique dans `js/host.js` (`dealJokers`, `onJoker`, `resolveJokers`, `finalizeRound`) ; la main de chacun n'est envoyée qu'à son propriétaire.
 - **Changer d'appli sur le téléphone** : le téléphone se reconnecte tout seul en ~1 s au retour sur le jeu (il garde sa place et son score grâce à son identifiant sauvegardé). Technique (`js/player.js`) : ping toutes les 3 s, reconnexion si l'hôte ne répond plus depuis 10 s, vérification immédiate au retour sur la page (`visibilitychange`, `pageshow`, `focus`, `online`), tentative abandonnée et relancée après 5 s. Côté hôte (`js/host.js`) : un joueur déconnecté reste **actif pendant 45 s** (« ⏳ reconnexion… ») : il ne passe pas automatiquement son tour d'enchère ; une connexion qui ne répond plus aux pings depuis 15 s est fermée.
   - **Règle anti-boucle** : le téléphone ignore les événements d'une ancienne connexion qu'il vient de remplacer (sinon sa fermeture relance une reconnexion, qui ferme la nouvelle… → profil qui « clignote », bug de la v12). Une connexion ouverte mais sans « welcome » de l'hôte après 5 s est relancée.
   - **Même joueur dans 2 onglets / 2 appareils** : la dernière page connectée garde le profil, l'autre reçoit `replaced` et affiche « Ton profil est maintenant utilisé ailleurs » au lieu de se battre pour la place.
@@ -339,6 +373,7 @@ qui-a-la-plus-grosse/
 | 11 | Fin du temps : la phrase en cours au moment du « 0 » est analysée et comptée (phase « Analyse des derniers mots… ») au lieu d'être perdue |
 | 12 | Reconnexion automatique quand un joueur change d'appli ou verrouille son téléphone ; 45 s de grâce avant d'être considéré absent |
 | 13 | Correctif : profil qui clignotait (reconnexion en boucle après une coupure) ; un même joueur ouvert dans 2 onglets ne se bat plus pour la place |
+| 14 | **Jokers** : 18 jokers (un par joueur, tiré au hasard), phase d'activation au début de chaque manche, annonces, effets sur le défi et les scores |
 
 ---
 

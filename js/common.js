@@ -3,7 +3,7 @@
  */
 (function () {
   const PEER_PREFIX = "qalpg-v1-";
-  const APP_VERSION = "13"; // à augmenter à chaque mise en ligne (affiché en haut à droite)
+  const APP_VERSION = "14"; // à augmenter à chaque mise en ligne (affiché en haut à droite)
   const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
   /* ---------------- Aides ---------------- */
@@ -62,6 +62,7 @@
         case "win": [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.18, "square", 0.12, i * 0.12)); break;
         case "lose": [400, 350, 300, 220].forEach((f, i) => beep(f, 0.25, "sawtooth", 0.08, i * 0.18)); break;
         case "join": beep(600, 0.08); beep(900, 0.1, "sine", 0.2, 0.08); break;
+        case "joker": [660, 880, 1100, 1320].forEach((f, i) => beep(f, 0.12, "triangle", 0.14, i * 0.07)); break;
       }
     },
     toggle() { this.muted = !this.muted; localStorage.setItem("qalpg-muted", this.muted ? "1" : "0"); return this.muted; }
