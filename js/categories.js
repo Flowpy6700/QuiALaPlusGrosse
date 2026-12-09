@@ -1,0 +1,33 @@
+/*
+ * Dictionnaire des catégories.
+ *
+ * Format : chaque catégorie possède une liste de mots séparés par des virgules.
+ * Les variantes / synonymes d'un même mot sont séparés par un "/" :
+ *   "marron/brun"  -> dire "marron" OU "brun" valide le même mot (compté une seule fois).
+ *
+ * Les accents, majuscules, tirets, apostrophes et pluriels simples (s / x) sont ignorés
+ * lors de la comparaison : inutile d'écrire les variantes "bleus", "Bleu", "bléu"...
+ *
+ * Pour ajouter une catégorie : copier le bloc { id, name, emoji, words } ci-dessous,
+ * changer l'id (unique, sans espace), le nom, l'emoji et la liste de mots.
+ * (On peut aussi créer des catégories perso directement depuis l'écran hôte, sans toucher au code.)
+ */
+window.QALPG_CATEGORIES = [
+  {
+    id: "couleurs", name: "Couleurs", emoji: "🎨",
+    words: `rouge, bleu, vert, jaune, orange, violet, rose, noir, blanc, gris, marron/brun, beige, turquoise,
+      cyan, magenta, fuchsia/fuschia, indigo, pourpre, bordeaux, carmin, cramoisi, écarlate, vermillon, corail,
+      saumon, pêche, abricot, ocre, kaki, olive, vert olive, émeraude, jade, menthe, céladon, chartreuse,
+      vert pomme, vert sapin, vert bouteille, vert d'eau, vert anis/anis, vert émeraude, bleu marine/marine,
+      bleu ciel, azur, cobalt, bleu cobalt, outremer, saphir, lavande, lilas, mauve, parme, prune, aubergine,
+      lie de vin, framboise, cerise, grenat, rubis, ivoire, crème, écru, sable, taupe, chocolat, caramel,
+      noisette, châtaigne, acajou, auburn, roux, cuivre, bronze, or/doré, argent/argenté, platine, anthracite,
+      ardoise, perle, nacre, champagne, moutarde, citron, jaune citron, ambre, safran, sépia, cannelle,
+      terracotta, rouille, bleu canard, bleu pétrole/pétrole, aigue-marine, céruléen, pervenche, bleu roi,
+      bleu nuit, bleu électrique, bleu turquoise, gris perle, blanc cassé, amarante, bistre, havane, mordoré,
+      opale, glauque, zinzolin, nude, fluo, rose bonbon, rose fuchsia, rouge sang, rouge cerise, vert kaki,
+      gris souris, bleu lavande, orange brûlé, jaune moutarde, blanc neige, noir de jais/jais, vert lime/lime,
+      bleu acier, gris acier, cappuccino, café, sienne, vert militaire, bleu horizon, rose poudré, vieux rose,
+      bleu klein, magenta, mangue, pistache, rose saumon`
+  }
+];

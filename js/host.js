@@ -1,0 +1,913 @@
+/*
+ * Écran hôte : c'est lui qui fait autorité sur la partie.
+ * Il garde l'état, reçoit les actions des téléphones (PeerJS) et des joueurs locaux,
+ * analyse les mots dits au micro et diffuse l'état à tout le monde.
+ */
+(function () {
+  const { $, esc, uid, makeCode, renderInto, Sound, Listener, askMicPermission, Net } = window.QALPG;
+  const M = window.QALPGMatcher;
+
+  const LS_SETTINGS = "qalpg-settings";
+  const LS_CUSTOM = "qalpg-custom-cats";
+  const SS_STATE = "qalpg-host-state";
+
+  /* ===================== État ===================== */
+  const defaults = { rounds: 5, duration: 60, bidTime: 20, enabled: null };
+  const settings = Object.assign({}, defaults, safeJSON(localStorage.getItem(LS_SETTINGS)) || {});
+  let customCats = safeJSON(localStorage.getItem(LS_CUSTOM)) || [];
+
+  const S = {
+    code: null,
+    phase: "lobby",       // lobby | draw | bidding | countdown | challenge | review | roundEnd | gameEnd
+    players: [],          // {id, name, score, local, connected}
+    round: 0,
+    totalRounds: settings.rounds,
+    duration: settings.duration,
+    usedCats: [],
+    category: null,       // {id, name, emoji}
+    order: [],            // ordre de parole de la manche
+    currentBidder: null,
+    highestBid: 0,
+    highestBidder: null,
+    passed: [],
+    bidRemaining: null,
+    challenger: null,
+    target: 0,
+    countdown: 0,
+    remaining: 0,
+    found: [],            // {word, said, removed}
+    rejected: [],         // {w, votes:{pid:bool}, forced:null|true|false}
+    dupes: 0,
+    interim: "",
+    heard: [],            // phrases entendues (transcription)
+    micState: "",
+    lastEvent: null,      // {type, word, at} pour les animations
+    result: null,
+  };
+
+  let index = null;             // index du dictionnaire de la catégorie en cours
+  let bidEndAt = 0, endAt = 0, lateUntil = 0;
+  let peer = null, netStatus = "off";
+  const conns = new Map();      // playerId -> connexion
+  let listener = null;
+  let timers = [];
+
+  function safeJSON(s) { try { return JSON.parse(s); } catch (_) { return null; } }
+  function allCats() { return window.QALPG_CATEGORIES.concat(customCats); }
+  function enabledCats() {
+    const all = allCats();
+    const en = settings.enabled ? all.filter(c => settings.enabled.includes(c.id)) : all;
+    return en.length ? en : all;
+  }
+  const P = (id) => S.players.find(p => p.id === id);
+  const nameOf = (id) => (P(id) || {}).name || "?";
+  const isActive = (p) => p.local || p.connected;
+  function later(fn, ms) { const t = setTimeout(fn, ms); timers.push(t); return t; }
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+
+  /* ===================== Diffusion ===================== */
+  function publicState() {
+    const s = Object.assign({}, S);
+    if (S.phase === "draw") s.category = null; // suspense
+    return s;
+  }
+  let broadcastQueued = false;
+  function update() {
+    if (broadcastQueued) return;
+    broadcastQueued = true;
+    queueMicrotask(() => {
+      broadcastQueued = false;
+      const s = publicState();
+      for (const [pid, c] of conns) {
+        if (c.open) { try { c.send({ t: "state", s, you: pid }); } catch (_) {} }
+      }
+      render();
+      persist();
+    });
+  }
+  function persist() {
+    try {
+      sessionStorage.setItem(SS_STATE, JSON.stringify({
+        code: S.code, players: S.players, round: S.round, totalRounds: S.totalRounds, usedCats: S.usedCats,
+      }));
+    } catch (_) {}
+  }
+  function restore() {
+    const saved = safeJSON(sessionStorage.getItem(SS_STATE));
+    if (!saved) return;
+    S.code = saved.code || null;
+    S.players = (saved.players || []).map(p => Object.assign(p, { connected: false }));
+    S.round = saved.round || 0;
+    S.totalRounds = saved.totalRounds || settings.rounds;
+    S.usedCats = saved.usedCats || [];
+  }
+
+  /* ===================== Réseau ===================== */
+  function openRoom() {
+    if (!S.code) S.code = makeCode();
+    if (!Net.available()) { netStatus = "unavailable"; renderJoin(); return; }
+    netStatus = "connecting"; renderJoin();
+    try { peer && peer.destroy(); } catch (_) {}
+    peer = new window.Peer(Net.peerId(S.code), { debug: 1 });
+    peer.on("open", () => { netStatus = "online"; renderJoin(); });
+    peer.on("error", (e) => {
+      if (e.type === "unavailable-id") { S.code = makeCode(); openRoom(); return; }
+      if (e.type === "peer-unavailable") return;
+      console.warn("PeerJS", e.type, e);
+      netStatus = "error:" + e.type; renderJoin();
+    });
+    peer.on("disconnected", () => {
+      netStatus = "connecting"; renderJoin();
+      setTimeout(() => { try { if (peer && !peer.destroyed) peer.reconnect(); } catch (_) {} }, 1500);
+    });
+    peer.on("connection", (conn) => {
+      conn.on("data", (msg) => onMessage(conn, msg));
+      conn.on("close", () => onClose(conn));
+      conn.on("error", () => onClose(conn));
+    });
+  }
+
+  function onClose(conn) {
+    if (!conn.pid) return;
+    if (conns.get(conn.pid) === conn) {
+      conns.delete(conn.pid);
+      const p = P(conn.pid);
+      if (p) { p.connected = false; update(); }
+    }
+  }
+
+  function uniqueName(name, exceptId) {
+    let base = String(name || "Joueur").trim().slice(0, 20) || "Joueur";
+    let n = base, i = 2;
+    while (S.players.some(p => p.id !== exceptId && p.name.toLowerCase() === n.toLowerCase())) n = base + " " + (i++);
+    return n;
+  }
+
+  function onMessage(conn, msg) {
+    if (!msg || typeof msg !== "object") return;
+    if (msg.t === "hello") {
+      let p = msg.pid && P(msg.pid);
+      if (p && !p.local) {
+        p.connected = true;
+        if (msg.name && msg.name !== p.name) p.name = uniqueName(msg.name, p.id);
+      } else {
+        p = { id: uid(), name: uniqueName(msg.name), score: 0, local: false, connected: true };
+        S.players.push(p);
+        Sound.play("join");
+      }
+      const old = conns.get(p.id);
+      if (old && old !== conn) { try { old.close(); } catch (_) {} }
+      conn.pid = p.id;
+      conns.set(p.id, conn);
+      conn.send({ t: "welcome", pid: p.id, name: p.name });
+      update();
+      return;
+    }
+    const pid = conn.pid;
+    if (!pid || !P(pid)) return;
+    switch (msg.t) {
+      case "rename": { const p = P(pid); p.name = uniqueName(msg.name, pid); update(); break; }
+      case "bid": placeBid(pid, Number(msg.value)); break;
+      case "pass": pass(pid); break;
+      case "speech":
+        if (pid === S.challenger && (S.phase === "challenge" || Date.now() < lateUntil)) handleSpeech(msg.text, msg.alts, "voix");
+        break;
+      case "interim":
+        if (pid === S.challenger && S.phase === "challenge") { S.interim = String(msg.text || "").slice(0, 200); update(); }
+        break;
+      case "mic":
+        if (pid === S.challenger) { S.micState = String(msg.state || ""); update(); }
+        break;
+      case "vote": vote(pid, msg.w, msg.yes); break;
+      case "done": if (pid === S.challenger && S.phase === "challenge") endChallenge(); break;
+    }
+  }
+
+  /* ===================== Joueurs ===================== */
+  function addLocal(name) {
+    if (!name.trim()) return;
+    S.players.push({ id: uid(), name: uniqueName(name), score: 0, local: true, connected: true });
+    Sound.play("join");
+    update();
+  }
+  function removePlayer(id) {
+    const c = conns.get(id);
+    if (c) { try { c.send({ t: "kicked" }); } catch (_) {} setTimeout(() => { try { c.close(); } catch (_) {} }, 300); conns.delete(id); }
+    S.players = S.players.filter(p => p.id !== id);
+    update();
+  }
+
+  /* ===================== Déroulement ===================== */
+  function startGame(resume) {
+    readSettings();
+    const ready = S.players.filter(isActive);
+    if (ready.length < 2) { alert("Il faut au moins 2 joueurs (locaux ou connectés) pour lancer la partie."); return; }
+    if (!resume) {
+      S.round = 0; S.usedCats = [];
+      S.players.forEach(p => p.score = 0);
+    }
+    S.totalRounds = settings.rounds;
+    S.duration = settings.duration;
+    nextRound();
+  }
+
+  function pickCategory() {
+    let pool = enabledCats().filter(c => !S.usedCats.includes(c.id));
+    if (!pool.length) { S.usedCats = []; pool = enabledCats(); }
+    const c = pool[Math.floor(Math.random() * pool.length)];
+    S.usedCats.push(c.id);
+    return c;
+  }
+
+  function nextRound() {
+    clearTimers();
+    stopLocalMic();
+    const active = S.players.filter(isActive);
+    if (active.length < 2) { alert("Plus assez de joueurs connectés. Retour au salon."); goLobby(); return; }
+    S.round++;
+    const cat = pickCategory();
+    index = M.buildIndex(cat);
+    S.category = { id: cat.id, name: cat.name, emoji: cat.emoji || "🎯", size: index.size };
+    // ordre de parole : on décale le premier joueur à chaque manche
+    const start = (S.round - 1) % active.length;
+    S.order = active.slice(start).concat(active.slice(0, start)).map(p => p.id);
+    S.passed = []; S.highestBid = 0; S.highestBidder = null; S.currentBidder = null;
+    S.challenger = null; S.target = 0; S.found = []; S.rejected = []; S.dupes = 0;
+    S.interim = ""; S.heard = []; S.result = null; S.lastEvent = null; S.micState = "";
+    S.phase = "draw";
+    update();
+    later(() => {
+      S.phase = "bidding";
+      setBidder(S.order[0]);
+    }, 2600);
+  }
+
+  function setBidder(pid) {
+    S.currentBidder = pid;
+    if (settings.bidTime > 0) { bidEndAt = Date.now() + settings.bidTime * 1000; S.bidRemaining = settings.bidTime; }
+    else { bidEndAt = 0; S.bidRemaining = null; }
+    update();
+  }
+
+  function placeBid(pid, value) {
+    if (S.phase !== "bidding" || pid !== S.currentBidder) return;
+    value = Math.floor(value);
+    if (!isFinite(value) || value <= S.highestBid || value > 999) return;
+    S.highestBid = value; S.highestBidder = pid;
+    S.lastEvent = { type: "bid", pid, value, at: Date.now() };
+    Sound.play("bid");
+    advance();
+  }
+
+  function pass(pid) {
+    if (S.phase !== "bidding" || pid !== S.currentBidder) return;
+    if (S.highestBid === 0) return; // le premier joueur doit annoncer un nombre
+    S.passed.push(pid);
+    S.lastEvent = { type: "pass", pid, at: Date.now() };
+    Sound.play("pass");
+    advance();
+  }
+
+  function advance() {
+    const left = S.order.filter(id => !S.passed.includes(id));
+    if (left.length <= 1 && S.highestBidder) {
+      startCountdown(S.highestBidder);
+      return;
+    }
+    let i = S.order.indexOf(S.currentBidder);
+    for (let k = 0; k < S.order.length; k++) {
+      i = (i + 1) % S.order.length;
+      const id = S.order[i];
+      if (!S.passed.includes(id)) { setBidder(id); return; }
+    }
+  }
+
+  function autoAct() {
+    const pid = S.currentBidder;
+    if (S.highestBid === 0) placeBid(pid, 1); else pass(pid);
+  }
+
+  function startCountdown(pid) {
+    S.challenger = pid; S.target = S.highestBid; S.currentBidder = null; S.bidRemaining = null;
+    S.phase = "countdown"; S.countdown = 3; S.remaining = S.duration;
+    Sound.play("tick");
+    update();
+    const p = P(pid);
+    if (p && p.local) startLocalMic(); // on « chauffe » le micro pendant le décompte
+    const step = () => {
+      S.countdown--;
+      if (S.countdown > 0) { Sound.play("tick"); update(); later(step, 1000); }
+      else startChallenge();
+    };
+    later(step, 1000);
+  }
+
+  function startChallenge() {
+    S.phase = "challenge"; S.countdown = 0;
+    endAt = Date.now() + S.duration * 1000;
+    S.remaining = S.duration;
+    Sound.play("go");
+    update();
+  }
+
+  function endChallenge() {
+    if (S.phase !== "challenge") return;
+    Sound.play("end");
+    S.phase = "review"; S.interim = ""; S.remaining = 0;
+    lateUntil = Date.now() + 2500; // derniers résultats du micro encore acceptés
+    later(stopLocalMic, 1500);
+    update();
+  }
+
+  /* ===================== Analyse des mots ===================== */
+  function handleSpeech(text, alts, by) {
+    if (!index || !text) return;
+    text = String(text).slice(0, 500);
+    S.heard.push(text);
+    if (S.heard.length > 60) S.heard.shift();
+    const res = M.analyze(index, text);
+    const added = [];
+    for (const m of res.matched) addFound(m.word, m.said, by, added);
+    // alternatives proposées par la reconnaissance vocale : on récupère des mots
+    // seulement si la transcription principale contient des mots inconnus
+    let budget = res.unknown.length;
+    const recovered = new Set();
+    if (budget > 0 && Array.isArray(alts)) {
+      for (const alt of alts.slice(0, 2)) {
+        const r2 = M.analyze(index, String(alt).slice(0, 500));
+        for (const m of r2.matched) {
+          if (budget <= 0) break;
+          if (!S.found.some(f => f.word === m.word)) {
+            addFound(m.word, m.said, by, added); budget--; recovered.add(M.normalize(m.said));
+          }
+        }
+      }
+    }
+    for (const u of res.unknown) {
+      if (recovered.size && [...recovered].some(r => similar(r, u))) continue;
+      if (!S.rejected.some(r => r.w === u) && !S.found.some(f => f.said === u)) {
+        S.rejected.push({ w: u, votes: {}, forced: null });
+      }
+    }
+    S.interim = "";
+    update();
+  }
+  function similar(a, b) { return a === b || a.startsWith(b.slice(0, 3)); }
+
+  function addFound(word, said, by, added) {
+    const f = S.found.find(x => x.word === word);
+    if (f) {
+      if (f.removed) { f.removed = false; added.push(word); Sound.play("word"); return; }
+      S.dupes++;
+      S.lastEvent = { type: "dupe", word, at: Date.now() };
+      Sound.play("dupe");
+      return;
+    }
+    S.found.push({ word, said, by, removed: false });
+    // si ce mot avait été mis dans les inconnus avant, on l'enlève
+    S.rejected = S.rejected.filter(r => r.w !== M.normalize(said));
+    added.push(word);
+    S.lastEvent = { type: "word", word, at: Date.now() };
+    Sound.play("word");
+  }
+
+  function validCount() {
+    return S.found.filter(f => !f.removed).length + S.rejected.filter(isAccepted).length;
+  }
+  function voteTally(r) {
+    let yes = 0, no = 0;
+    for (const [pid, v] of Object.entries(r.votes)) {
+      if (pid === S.challenger || !P(pid)) continue;
+      if (v) yes++; else no++;
+    }
+    return { yes, no };
+  }
+  function isAccepted(r) {
+    if (r.forced === true) return true;
+    if (r.forced === false) return false;
+    const { yes, no } = voteTally(r);
+    return yes > no;
+  }
+  function vote(pid, w, yes) {
+    if (S.phase !== "review" || pid === S.challenger) return;
+    const r = S.rejected.find(x => x.w === w);
+    if (!r) return;
+    if (r.votes[pid] === !!yes) delete r.votes[pid]; else r.votes[pid] = !!yes;
+    update();
+  }
+
+  function finalizeRound() {
+    if (S.phase !== "review") return;
+    const count = validCount();
+    const success = count >= S.target;
+    const delta = success ? count : -S.target;
+    const p = P(S.challenger);
+    if (p) p.score += delta;
+    S.result = {
+      challenger: S.challenger, name: nameOf(S.challenger), target: S.target, count, success, delta,
+      accepted: S.rejected.filter(isAccepted).map(r => r.w),
+    };
+    S.phase = "roundEnd";
+    Sound.play(success ? "win" : "lose");
+    update();
+  }
+
+  function afterRound() {
+    if (S.round >= S.totalRounds) { S.phase = "gameEnd"; Sound.play("win"); update(); }
+    else nextRound();
+  }
+
+  function goLobby() {
+    clearTimers(); stopLocalMic();
+    S.phase = "lobby";
+    update();
+  }
+
+  /* ===================== Micro local ===================== */
+  function ensureListener() {
+    if (listener) return listener;
+    listener = new Listener({
+      onFinal: (t, alts) => {
+        const ch = P(S.challenger);
+        if (ch && ch.local && (S.phase === "challenge" || Date.now() < lateUntil)) handleSpeech(t, alts, "voix");
+      },
+      onInterim: (t) => {
+        if (S.phase === "challenge") { S.interim = t; update(); }
+      },
+      onState: (st, detail) => { S.micState = st + (detail ? " (" + detail + ")" : ""); update(); },
+    });
+    return listener;
+  }
+  function startLocalMic() {
+    if (!Listener.supported()) { S.micState = "unsupported"; return; }
+    ensureListener().start();
+  }
+  function stopLocalMic() { if (listener) listener.stop(); }
+
+  /* ===================== Boucle de temps ===================== */
+  setInterval(() => {
+    const now = Date.now();
+    if (S.phase === "bidding") {
+      const cur = P(S.currentBidder);
+      if (cur && !isActive(cur)) { autoAct(); return; }
+      if (bidEndAt) {
+        const r = Math.max(0, Math.ceil((bidEndAt - now) / 1000));
+        if (r !== S.bidRemaining) { S.bidRemaining = r; if (r <= 3 && r > 0) Sound.play("tick"); update(); }
+        if (now >= bidEndAt) autoAct();
+      }
+    } else if (S.phase === "challenge") {
+      const r = Math.max(0, Math.ceil((endAt - now) / 1000));
+      if (r !== S.remaining) {
+        S.remaining = r;
+        if (r <= 5 && r > 0) Sound.play("tick");
+        update();
+      }
+      if (now >= endAt) endChallenge();
+    }
+  }, 200);
+
+  /* ===================== Rendu : salon ===================== */
+  function joinUrl() {
+    return new URL("play.html?code=" + S.code, location.href).href;
+  }
+
+  function renderJoin() {
+    const box = $("#joinBox");
+    const isFile = location.protocol === "file:";
+    let status = "";
+    if (netStatus === "online") status = `<span class="ok">● En ligne</span>`;
+    else if (netStatus === "connecting") status = `<span class="warn">● Connexion au serveur…</span>`;
+    else if (netStatus === "unavailable") status = `<span class="err">● Mode en ligne indisponible (PeerJS non chargé) — jeu local uniquement</span>`;
+    else if (netStatus.startsWith("error")) status = `<span class="err">● Problème réseau (${esc(netStatus.slice(6))}) — <a href="#" id="retryNet">réessayer</a></span>`;
+
+    let qr = "";
+    try {
+      const q = window.qrcode(0, "M");
+      q.addData(joinUrl()); q.make();
+      qr = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+    } catch (_) {}
+
+    renderInto(box, `
+      <div class="join-grid">
+        <div class="qr">${qr}</div>
+        <div>
+          <div class="muted">Code de la partie</div>
+          <div class="room-code">${esc(S.code || "…")}</div>
+          <div class="join-link"><input readonly value="${esc(joinUrl())}" id="joinLinkInput"><button class="btn small" id="btnCopy">📋 Copier</button></div>
+          <div class="net-status">${status}</div>
+          ${isFile ? `<p class="hint warn">⚠️ La page est ouverte en <b>fichier local</b> : les téléphones ne pourront pas ouvrir ce lien. Héberge le jeu (GitHub Pages) ou lance un petit serveur (voir README). Le jeu 100 % local fonctionne quand même.</p>` : ""}
+          <p class="hint">Sur téléphone : scanne le QR code, ou va sur <b>${esc(new URL("play.html", location.href).href)}</b> et tape le code.</p>
+        </div>
+      </div>`);
+    const badge = $("#roomBadge");
+    badge.textContent = "Code : " + (S.code || "…");
+    badge.classList.toggle("hidden", !S.code);
+  }
+
+  function renderPlayers() {
+    $("#playerCount").textContent = `(${S.players.length})`;
+    renderInto($("#playerList"), S.players.length ? S.players.map(p => `
+      <li class="${isActive(p) ? "" : "off"}">
+        <span class="pname">${p.local ? "🖥️" : "📱"} ${esc(p.name)}</span>
+        <span class="muted small">${p.local ? "local" : p.connected ? "connecté" : "déconnecté"}${p.score ? " · " + p.score + " pts" : ""}</span>
+        <button class="icon-btn" data-act="kick" data-id="${p.id}" title="Retirer">✖</button>
+      </li>`).join("") : `<li class="muted">Personne pour l'instant… Ajoute des joueurs locaux ou fais scanner le QR code.</li>`);
+    const canResume = S.round > 0 && S.round < S.totalRounds;
+    const btnR = $("#btnResume");
+    btnR.classList.toggle("hidden", !canResume);
+    btnR.textContent = `▶️ Reprendre (manche ${S.round + 1}/${S.totalRounds})`;
+  }
+
+  function renderCats() {
+    const all = allCats();
+    const en = settings.enabled || all.map(c => c.id);
+    renderInto($("#catList"), all.map(c => `
+      <label class="cat-chip ${en.includes(c.id) ? "on" : ""}">
+        <input type="checkbox" data-cat="${esc(c.id)}" ${en.includes(c.id) ? "checked" : ""}>
+        <span>${esc(c.emoji || "🎯")} ${esc(c.name)}</span>
+        <span class="muted small">${M.buildIndex(c).size} mots</span>
+        ${c.custom ? `<button type="button" class="icon-btn" data-act="editcat" data-id="${esc(c.id)}" title="Modifier">✏️</button>
+                      <button type="button" class="icon-btn" data-act="delcat" data-id="${esc(c.id)}" title="Supprimer">🗑️</button>` : ""}
+      </label>`).join(""));
+  }
+
+  function readSettings() {
+    const clamp = (v, a, b, d) => { v = parseInt(v, 10); return isFinite(v) ? Math.min(b, Math.max(a, v)) : d; };
+    settings.rounds = clamp($("#setRounds").value, 1, 50, 5);
+    settings.duration = clamp($("#setDuration").value, 10, 300, 60);
+    settings.bidTime = clamp($("#setBidTime").value, 0, 120, 20);
+    localStorage.setItem(LS_SETTINGS, JSON.stringify(settings));
+  }
+
+  /* ===================== Rendu : jeu ===================== */
+  function render() {
+    const inLobby = S.phase === "lobby";
+    $("#lobby").classList.toggle("hidden", !inLobby);
+    $("#game").classList.toggle("hidden", inLobby);
+    $("#btnLobby").classList.toggle("hidden", inLobby);
+    const rb = $("#roundBadge");
+    rb.classList.toggle("hidden", inLobby || !S.round);
+    rb.textContent = `Manche ${S.round}/${S.totalRounds}`;
+    document.body.dataset.phase = S.phase;
+    if (inLobby) { renderPlayers(); return; }
+    renderScoreboard();
+    const stage = $("#stage");
+    const html = ({
+      draw: viewDraw, bidding: viewBidding, countdown: viewCountdown, challenge: viewChallenge,
+      review: viewReview, roundEnd: viewRoundEnd, gameEnd: viewGameEnd,
+    }[S.phase] || (() => ""))();
+    renderInto(stage, html);
+    if (S.phase === "draw") animateDraw();
+    if (S.phase === "challenge") {
+      const list = $(".words", stage);
+      if (list) list.scrollTop = list.scrollHeight;
+    }
+  }
+
+  function renderScoreboard() {
+    const sorted = S.players.slice().sort((a, b) => b.score - a.score);
+    renderInto($("#scoreboard"), `
+      <h3>🏆 Scores</h3>
+      <ol>${sorted.map(p => `
+        <li class="${p.id === S.challenger ? "is-challenger" : ""} ${isActive(p) ? "" : "off"}">
+          <span>${p.local ? "🖥️" : "📱"} ${esc(p.name)}</span><b>${p.score}</b>
+        </li>`).join("")}</ol>`);
+  }
+
+  function catTitle() {
+    return S.category ? `<div class="cat-title"><span class="cat-emoji">${esc(S.category.emoji)}</span>${esc(S.category.name)}</div>` : "";
+  }
+
+  let drawAnim = null;
+  function viewDraw() {
+    return `<div class="center-stack">
+      <div class="muted big-label">Manche ${S.round} — tirage de la catégorie…</div>
+      <div class="roulette" id="roulette">🎲</div>
+    </div>`;
+  }
+  function animateDraw() {
+    clearInterval(drawAnim);
+    const names = enabledCats();
+    let i = 0, speed = 70, elapsed = 0;
+    const el = $("#roulette");
+    const spin = () => {
+      if (S.phase !== "draw" || !el.isConnected) return;
+      const c = names[i++ % names.length];
+      el.textContent = (c.emoji || "🎯") + " " + c.name;
+      Sound.play("tick");
+      elapsed += speed; speed = Math.min(400, speed * 1.12);
+      if (elapsed < 2300) drawAnim = setTimeout(spin, speed);
+      else { el.textContent = S.category.emoji + " " + S.category.name; el.classList.add("landed"); }
+    };
+    if (names.length > 1) spin();
+    else { el.textContent = S.category.emoji + " " + S.category.name; el.classList.add("landed"); }
+  }
+
+  function viewBidding() {
+    const cur = P(S.currentBidder);
+    const next = S.highestBid + 1;
+    const chips = S.order.map(id => {
+      const cls = [id === S.currentBidder ? "current" : "", S.passed.includes(id) ? "passed" : "", id === S.highestBidder ? "leader" : ""].join(" ");
+      return `<span class="chip ${cls}">${P(id)?.local ? "🖥️" : "📱"} ${esc(nameOf(id))}${S.passed.includes(id) ? " 🏳️" : ""}${id === S.highestBidder ? " 👑" : ""}</span>`;
+    }).join("");
+    const last = S.lastEvent && Date.now() - S.lastEvent.at < 2500
+      ? (S.lastEvent.type === "bid" ? `<div class="flash">${esc(nameOf(S.lastEvent.pid))} annonce <b>${S.lastEvent.value}</b> !</div>`
+        : S.lastEvent.type === "pass" ? `<div class="flash pass">${esc(nameOf(S.lastEvent.pid))} se couche 🏳️</div>` : "") : "";
+    return `
+      ${catTitle()}
+      <p class="rule">Combien de mots es-tu capable de citer en <b>${S.duration} secondes</b> ?</p>
+      <div class="bid-current">
+        ${S.highestBid ? `<div class="muted">Plus grosse annonce</div><div class="bid-value">${S.highestBid}</div><div>par <b>${esc(nameOf(S.highestBidder))}</b></div>`
+          : `<div class="muted">Personne n'a encore annoncé</div><div class="bid-value">–</div>`}
+      </div>
+      ${last}
+      <div class="chips">${chips}</div>
+      <div class="turn-box">
+        <div class="turn-name">Au tour de <b>${esc(cur?.name || "?")}</b> ${S.bidRemaining != null ? `<span class="pill ${S.bidRemaining <= 5 ? "danger" : ""}">⏱️ ${S.bidRemaining}s</span>` : ""}</div>
+        ${cur && !cur.local ? `<div class="muted small">Il/elle répond sur son téléphone… (tu peux aussi répondre à sa place ici)</div>` : ""}
+        <div class="bid-buttons">
+          <button class="btn big primary" data-act="bid" data-v="${next}">J'en cite ${next} !</button>
+          <button class="btn" data-act="bid" data-v="${next + 1}">${next + 1}</button>
+          <button class="btn" data-act="bid" data-v="${next + 2}">${next + 2}</button>
+          <button class="btn" data-act="bid" data-v="${next + 4}">${next + 4}</button>
+          <span class="custom-bid"><input id="customBid" type="number" min="${next}" max="999" placeholder="${next}+"><button class="btn" data-act="bidCustom">OK</button></span>
+          <button class="btn danger" data-act="pass" ${S.highestBid ? "" : "disabled title='Le premier joueur doit annoncer un nombre'"}>🏳️ Je m'arrête</button>
+        </div>
+      </div>`;
+  }
+
+  function viewCountdown() {
+    const ch = P(S.challenger);
+    return `<div class="center-stack">
+      ${catTitle()}
+      <div class="big-label"><b>${esc(nameOf(S.challenger))}</b> doit citer <b>${S.target}</b> mots !</div>
+      <div class="countdown" data-n="${S.countdown}">${S.countdown}</div>
+      <div class="muted">${ch && ch.local ? "🎤 Parle dans le micro de cet écran" : "📱 Parle dans le micro de ton téléphone"}</div>
+    </div>`;
+  }
+
+  function micLabel() {
+    const st = S.micState || "";
+    if (st.startsWith("listening")) return `<span class="ok">🎤 Micro actif</span>`;
+    if (st.startsWith("denied")) return `<span class="err">🚫 Micro refusé</span>`;
+    if (st.startsWith("unsupported")) return `<span class="err">Micro non supporté par ce navigateur (utilise Chrome / Edge)</span>`;
+    if (st.startsWith("error")) return `<span class="warn">⚠️ ${esc(st)}</span>`;
+    if (st.startsWith("stopped")) return `<span class="warn">🎤 Micro arrêté</span>`;
+    return `<span class="muted">🎤 …</span>`;
+  }
+
+  function viewChallenge() {
+    const ch = P(S.challenger);
+    const count = S.found.length;
+    const pct = Math.min(100, Math.round(count / Math.max(1, S.target) * 100));
+    const tpct = Math.round(S.remaining / S.duration * 100);
+    const lastWord = S.lastEvent && Date.now() - S.lastEvent.at < 1200 ? S.lastEvent : null;
+    return `
+      <div class="challenge-head">
+        ${catTitle()}
+        <div class="challenger-name">🎤 ${esc(nameOf(S.challenger))}</div>
+      </div>
+      <div class="challenge-grid">
+        <div class="counter ${count >= S.target ? "reached" : ""}">
+          <div class="count">${count}<span>/${S.target}</span></div>
+          <div class="bar"><div style="width:${pct}%"></div></div>
+          ${count >= S.target ? `<div class="reached-label">🎉 Objectif atteint ! Continue pour des points bonus</div>` : ""}
+        </div>
+        <div class="timer ${S.remaining <= 10 ? "danger" : ""}">
+          <div class="time">${S.remaining}s</div>
+          <div class="bar"><div style="width:${tpct}%"></div></div>
+        </div>
+      </div>
+      ${lastWord && lastWord.type === "dupe" ? `<div class="flash pass">Déjà dit : ${esc(lastWord.word)}</div>` : ""}
+      <div class="words">${S.found.map((f, i) => `<span class="word ${lastWord && lastWord.type === "word" && lastWord.word === f.word ? "new" : ""}">${esc(f.word)}</span>`).join("")}</div>
+      <div class="interim">${S.interim ? "💬 " + esc(S.interim) : "&nbsp;"}</div>
+      <div class="challenge-foot">
+        <span>${micLabel()}</span>
+        ${ch && ch.local ? `<button class="btn small ghost" data-act="micRestart">🔄 Relancer le micro</button>` : ""}
+        <form id="manualForm" class="row inline"><input id="manualWord" placeholder="Ajouter un mot au clavier (secours / modération)" autocomplete="off"><button class="btn small">➕</button></form>
+        <button class="btn small danger" data-act="endNow">⏹️ Terminer</button>
+      </div>`;
+  }
+
+  function viewReview() {
+    const count = validCount();
+    const voters = S.players.filter(p => p.id !== S.challenger && isActive(p));
+    const localVoters = voters.filter(p => p.local);
+    const ok = count >= S.target;
+    return `
+      ${catTitle()}
+      <div class="review-head">
+        <div><b>${esc(nameOf(S.challenger))}</b> devait citer <b>${S.target}</b> mots</div>
+        <div class="review-total ${ok ? "ok" : "err"}">${count} / ${S.target} ${ok ? "✅" : "❌"}</div>
+      </div>
+      <div class="review-grid">
+        <section>
+          <h3>✅ Mots validés (${S.found.filter(f => !f.removed).length})</h3>
+          <p class="hint">Clique sur un mot pour le refuser / le remettre (décision de l'hôte).</p>
+          <div class="words review-words">${S.found.map((f, i) => `
+            <button class="word ${f.removed ? "removed" : ""}" data-act="toggleFound" data-i="${i}" title="dit : ${esc(f.said)} (${esc(f.by)})">${esc(f.word)}</button>`).join("") || `<span class="muted">Aucun mot reconnu.</span>`}
+          </div>
+          ${S.dupes ? `<p class="muted small">${S.dupes} doublon(s) ignoré(s).</p>` : ""}
+        </section>
+        <section>
+          <h3>🗳️ Mots non reconnus — on vote ? (${S.rejected.length})</h3>
+          <p class="hint">Les joueurs (sauf ${esc(nameOf(S.challenger))}) votent sur leur téléphone ou ici. Majorité de 👍 = mot accepté.</p>
+          <div class="vote-list">${S.rejected.map((r, i) => {
+            const { yes, no } = voteTally(r);
+            const acc = isAccepted(r);
+            return `<div class="vote-item ${acc ? "accepted" : ""}">
+              <span class="vote-word">${esc(r.w)}</span>
+              <span class="tally">👍 ${yes} · 👎 ${no}</span>
+              <span class="local-votes">${localVoters.map(p => `
+                <span class="lv"><span class="small">${esc(p.name)}</span>
+                  <button class="icon-btn ${r.votes[p.id] === true ? "sel" : ""}" data-act="lvote" data-i="${i}" data-pid="${p.id}" data-yes="1">👍</button>
+                  <button class="icon-btn ${r.votes[p.id] === false ? "sel" : ""}" data-act="lvote" data-i="${i}" data-pid="${p.id}" data-yes="0">👎</button></span>`).join("")}
+              </span>
+              <span class="force">
+                <button class="icon-btn ${r.forced === true ? "sel" : ""}" data-act="force" data-i="${i}" data-v="1" title="L'hôte accepte">✔️</button>
+                <button class="icon-btn ${r.forced === false ? "sel" : ""}" data-act="force" data-i="${i}" data-v="0" title="L'hôte refuse">✖️</button>
+              </span>
+            </div>`;
+          }).join("") || `<span class="muted">Rien à voter 👌</span>`}</div>
+        </section>
+      </div>
+      <details class="heard"><summary>👂 Ce que le micro a entendu</summary><p>${S.heard.map(esc).join(" · ") || "—"}</p></details>
+      <div class="center"><button class="btn big primary" data-act="finalize">✅ Valider le résultat</button></div>
+      ${voters.length ? "" : ""}`;
+  }
+
+  function viewRoundEnd() {
+    const r = S.result;
+    return `<div class="center-stack">
+      ${catTitle()}
+      <div class="result ${r.success ? "win" : "lose"}">
+        <div class="result-emoji">${r.success ? "🎉" : "💀"}</div>
+        <div class="result-text"><b>${esc(r.name)}</b> ${r.success ? "a réussi" : "a échoué"} : <b>${r.count}</b> / ${r.target}</div>
+        <div class="result-delta">${r.delta > 0 ? "+" : ""}${r.delta} points</div>
+        ${r.success && r.count > r.target ? `<div class="muted">Bonus : ${r.count - r.target} mot(s) au-dessus de l'annonce !</div>` : ""}
+      </div>
+      <button class="btn big primary" data-act="next">${S.round >= S.totalRounds ? "🏆 Classement final" : "➡️ Manche suivante"}</button>
+    </div>`;
+  }
+
+  function viewGameEnd() {
+    const sorted = S.players.slice().sort((a, b) => b.score - a.score);
+    const medals = ["🥇", "🥈", "🥉"];
+    return `<div class="center-stack">
+      <h1 class="final-title">🏆 Fin de la partie !</h1>
+      <div class="podium">${sorted.slice(0, 3).map((p, i) => `
+        <div class="podium-step p${i + 1}"><div class="medal">${medals[i]}</div><div class="pname">${esc(p.name)}</div><div class="pscore">${p.score} pts</div></div>`).join("")}
+      </div>
+      <ol class="final-list">${sorted.slice(3).map(p => `<li>${esc(p.name)} — ${p.score} pts</li>`).join("")}</ol>
+      <div class="row center">
+        <button class="btn big primary" data-act="replay">🔁 Rejouer</button>
+        <button class="btn big" data-act="lobby">🏠 Salon</button>
+      </div>
+    </div>`;
+  }
+
+  /* ===================== Événements ===================== */
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-act]");
+    if (!b) return;
+    const act = b.dataset.act;
+    switch (act) {
+      case "kick": if (confirm("Retirer ce joueur ?")) removePlayer(b.dataset.id); break;
+      case "bid": placeBid(S.currentBidder, Number(b.dataset.v)); break;
+      case "bidCustom": { const v = Number($("#customBid")?.value); if (v > S.highestBid) placeBid(S.currentBidder, v); break; }
+      case "pass": pass(S.currentBidder); break;
+      case "endNow": endChallenge(); break;
+      case "micRestart": stopLocalMic(); setTimeout(startLocalMic, 300); break;
+      case "toggleFound": { const f = S.found[+b.dataset.i]; if (f) { f.removed = !f.removed; update(); } break; }
+      case "lvote": { const r = S.rejected[+b.dataset.i]; if (r) vote(b.dataset.pid, r.w, b.dataset.yes === "1"); break; }
+      case "force": {
+        const r = S.rejected[+b.dataset.i]; if (!r) break;
+        const v = b.dataset.v === "1";
+        r.forced = r.forced === v ? null : v; update(); break;
+      }
+      case "finalize": finalizeRound(); break;
+      case "next": afterRound(); break;
+      case "replay": startGame(false); break;
+      case "lobby": goLobby(); break;
+      case "editcat": {
+        e.preventDefault();
+        const c = customCats.find(x => x.id === b.dataset.id); if (!c) break;
+        $("#ccId").value = c.id; $("#ccName").value = c.name; $("#ccEmoji").value = c.emoji || ""; $("#ccWords").value = c.words;
+        $(".custom-cat").open = true; $("#ccName").focus(); break;
+      }
+      case "delcat": {
+        e.preventDefault();
+        if (!confirm("Supprimer cette catégorie perso ?")) break;
+        customCats = customCats.filter(x => x.id !== b.dataset.id);
+        localStorage.setItem(LS_CUSTOM, JSON.stringify(customCats));
+        renderCats(); break;
+      }
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && e.target.id === "customBid") {
+      e.preventDefault();
+      const v = Number(e.target.value); if (v > S.highestBid) placeBid(S.currentBidder, v);
+    }
+  });
+
+  document.addEventListener("submit", (e) => {
+    if (e.target.id === "manualForm") {
+      e.preventDefault();
+      const inp = $("#manualWord");
+      const v = inp.value.trim();
+      inp.value = "";
+      if (v && (S.phase === "challenge" || S.phase === "review")) handleSpeech(v, null, "clavier");
+    }
+  });
+
+  $("#addLocalForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    addLocal($("#localName").value);
+    $("#localName").value = "";
+    $("#localName").focus();
+  });
+
+  $("#catList").addEventListener("change", (e) => {
+    const id = e.target.dataset.cat; if (!id) return;
+    const all = allCats().map(c => c.id);
+    let en = settings.enabled || all.slice();
+    en = e.target.checked ? Array.from(new Set(en.concat(id))) : en.filter(x => x !== id);
+    settings.enabled = en.filter(x => all.includes(x));
+    localStorage.setItem(LS_SETTINGS, JSON.stringify(settings));
+    renderCats();
+  });
+
+  $("#customCatForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = $("#ccName").value.trim();
+    const words = $("#ccWords").value.trim();
+    if (!name || !words) return;
+    const id = $("#ccId").value || "perso-" + uid();
+    const cat = { id, name, emoji: $("#ccEmoji").value.trim() || "🎯", words, custom: true };
+    const i = customCats.findIndex(c => c.id === id);
+    if (i >= 0) customCats[i] = cat; else customCats.push(cat);
+    if (settings.enabled && !settings.enabled.includes(id)) settings.enabled.push(id);
+    localStorage.setItem(LS_CUSTOM, JSON.stringify(customCats));
+    localStorage.setItem(LS_SETTINGS, JSON.stringify(settings));
+    e.target.reset(); $("#ccId").value = "";
+    $(".custom-cat").open = false;
+    renderCats();
+  });
+  $("#ccCancel").addEventListener("click", () => { $("#customCatForm").reset(); $("#ccId").value = ""; $(".custom-cat").open = false; });
+
+  ["#setRounds", "#setDuration", "#setBidTime"].forEach(s => $(s).addEventListener("change", readSettings));
+  $("#btnStart").addEventListener("click", () => {
+    if (S.round > 0 && S.round < S.totalRounds && !confirm("Une partie est en cours. Recommencer de zéro (scores remis à 0) ?")) return;
+    startGame(false);
+  });
+  $("#btnResume").addEventListener("click", () => startGame(true));
+  $("#btnLobby").addEventListener("click", () => { if (confirm("Revenir au salon ? La manche en cours sera annulée.")) { if (["draw", "bidding", "countdown", "challenge", "review"].includes(S.phase)) S.round = Math.max(0, S.round - 1); goLobby(); } });
+  $("#btnMute").addEventListener("click", (e) => { e.currentTarget.textContent = Sound.toggle() ? "🔇" : "🔊"; });
+  $("#btnMute").textContent = Sound.muted ? "🔇" : "🔊";
+  $("#joinBox").addEventListener("click", (e) => {
+    if (e.target.id === "btnCopy") {
+      navigator.clipboard?.writeText(joinUrl());
+      e.target.textContent = "✅ Copié";
+      setTimeout(() => { e.target.textContent = "📋 Copier"; }, 1500);
+    }
+    if (e.target.id === "retryNet") { e.preventDefault(); openRoom(); }
+  });
+
+  $("#btnMicTest").addEventListener("click", async () => {
+    const out = $("#micTestOut");
+    if (!Listener.supported()) { out.textContent = "❌ Reconnaissance vocale non supportée ici. Utilise Google Chrome ou Microsoft Edge."; return; }
+    out.textContent = "Autorisation…";
+    if (!(await askMicPermission())) { out.textContent = "🚫 Micro refusé : autorise-le dans la barre d'adresse."; return; }
+    out.textContent = "🎤 Dis quelques couleurs…";
+    const testIdx = M.buildIndex(enabledCats()[0]);
+    const l = new Listener({
+      onFinal: (t) => {
+        const r = M.analyze(testIdx, t);
+        out.textContent = `Entendu : « ${t} » → ${r.matched.length} mot(s) reconnu(s) ${r.matched.map(m => m.word).join(", ")}`;
+      },
+      onInterim: (t) => { if (t) out.textContent = "💬 " + t; },
+      onState: (st) => { if (st === "denied") out.textContent = "🚫 Micro refusé."; },
+    });
+    l.start();
+    setTimeout(() => l.stop(), 8000);
+  });
+
+  window.addEventListener("beforeunload", (e) => {
+    if (S.phase !== "lobby" && S.phase !== "gameEnd") { e.preventDefault(); e.returnValue = ""; }
+  });
+
+  // Pour les tests automatisés / la console
+  window.__qalpgHost = { S, handleSpeech, addLocal, placeBid, pass, endChallenge, finalizeRound, afterRound, startGame };
+
+  /* ===================== Démarrage ===================== */
+  restore();
+  $("#setRounds").value = settings.rounds;
+  $("#setDuration").value = settings.duration;
+  $("#setBidTime").value = settings.bidTime;
+  renderCats();
+  openRoom();
+  renderJoin();
+  update();
+})();

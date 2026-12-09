@@ -1,0 +1,144 @@
+/*
+ * Matcher : compare ce qui a été dit au micro avec le dictionnaire d'une catégorie.
+ *
+ * - normalise (minuscules, accents, tirets, apostrophes, pluriels simples)
+ * - reconnaît les expressions de plusieurs mots ("bleu marine", "lie de vin")
+ * - tolère les petites fautes de reconnaissance vocale (distance de Levenshtein)
+ * - ignore les mots de liaison ("et", "euh", "le", ...)
+ * - les mots inconnus sont gardés pour le vote de fin de manche
+ */
+(function () {
+  const STOPWORDS = new Set((
+    "le la les l un une des du de d et ou euh heu hum hmm bah ben bon alors aussi puis voila voilà " +
+    "oui non encore apres après ca ça c est j je tu il elle on nous vous ils elles a au aux en y " +
+    "ah oh eh hein mais donc car ni que qui quoi comment ensuite enfin truc machin chose attends " +
+    "attend euhm mmh pff ok okay bref genre style mot mots couleur couleurs plus moins tres très " +
+    "s t m n qu"
+  ).split(/\s+/).map(w => w.normalize("NFD").replace(/[̀-ͯ]/g, "")));
+
+  function baseNormalize(text) {
+    return String(text || "")
+      .toLowerCase()
+      .replace(/œ/g, "oe").replace(/æ/g, "ae")
+      .normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/[’'`´‘_\-–—.,;:!?«»"()\[\]{}\/\\]+/g, " ")
+      .replace(/[^a-z0-9& ]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  // Clé d'un token : retire le pluriel simple
+  function tokenKey(t) {
+    if (t.length > 3 && /[sx]$/.test(t)) return t.slice(0, -1);
+    return t;
+  }
+
+  function phraseKey(tokens) {
+    return tokens.map(tokenKey).join(" ");
+  }
+
+  function levenshtein(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let prev = new Array(b.length + 1);
+    for (let j = 0; j <= b.length; j++) prev[j] = j;
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      let rowMin = i;
+      for (let j = 1; j <= b.length; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+        if (cur[j] < rowMin) rowMin = cur[j];
+      }
+      if (rowMin > max) return max + 1;
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+
+  function fuzzyMax(len) {
+    if (len >= 9) return 2;
+    if (len >= 5) return 1;
+    return 0;
+  }
+
+  /** Construit l'index d'une catégorie à partir de sa chaîne "words". */
+  function buildIndex(category) {
+    const index = new Map();      // clé normalisée -> mot canonique
+    const keys = [];              // pour la recherche floue
+    let maxLen = 1;
+    const entries = String(category.words || "")
+      .split(/[,\n;]+/).map(s => s.trim()).filter(Boolean);
+    for (const entry of entries) {
+      const variants = entry.split("/").map(s => s.trim()).filter(Boolean);
+      const canonical = variants[0];
+      for (const v of variants) {
+        const toks = baseNormalize(v).split(" ").filter(Boolean);
+        if (!toks.length) continue;
+        const key = phraseKey(toks);
+        if (!index.has(key)) {
+          index.set(key, canonical);
+          keys.push({ key, len: toks.length });
+        }
+        maxLen = Math.max(maxLen, toks.length);
+      }
+    }
+    return { index, keys, maxLen: Math.min(maxLen, 6), size: entries.length };
+  }
+
+  function lookup(idx, toks) {
+    const key = phraseKey(toks);
+    if (idx.index.has(key)) return idx.index.get(key);
+    // chevaux -> cheval
+    if (toks.length === 1 && /aux$/.test(toks[0])) {
+      const k2 = tokenKey(toks[0].replace(/aux$/, "al"));
+      if (idx.index.has(k2)) return idx.index.get(k2);
+    }
+    // recherche floue (expressions de 1 ou 2 mots)
+    if (toks.length <= 2) {
+      const max = fuzzyMax(key.replace(/ /g, "").length);
+      if (max > 0) {
+        let best = null, bestD = max + 1;
+        for (const k of idx.keys) {
+          if (k.len !== toks.length) continue;
+          const allowed = Math.min(max, fuzzyMax(k.key.replace(/ /g, "").length));
+          if (allowed <= 0) continue;
+          const d = levenshtein(key, k.key, allowed);
+          if (d <= allowed && d < bestD) { bestD = d; best = k.key; if (d === 1) break; }
+        }
+        if (best !== null) return idx.index.get(best);
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Analyse un texte. Retourne { matched: [{word, said}], unknown: [said] }
+   * (les doublons ne sont pas filtrés ici, c'est le jeu qui s'en charge)
+   */
+  function analyze(idx, text) {
+    const raw = baseNormalize(text).split(" ").filter(Boolean);
+    const matched = [], unknown = [];
+    let i = 0;
+    while (i < raw.length) {
+      let found = null, n = Math.min(idx.maxLen, raw.length - i);
+      for (; n >= 1; n--) {
+        const toks = raw.slice(i, i + n);
+        // une expression ne commence ni ne finit par un mot de liaison
+        if (n > 1 && (STOPWORDS.has(toks[0]) || STOPWORDS.has(toks[n - 1]))) continue;
+        if (n === 1 && STOPWORDS.has(toks[0])) break;
+        found = lookup(idx, toks);
+        if (found) break;
+      }
+      if (found) {
+        matched.push({ word: found, said: raw.slice(i, i + n).join(" ") });
+        i += n;
+      } else {
+        if (!STOPWORDS.has(raw[i]) && !/^\d+$/.test(raw[i])) unknown.push(raw[i]);
+        i++;
+      }
+    }
+    return { matched, unknown };
+  }
+
+  window.QALPGMatcher = { buildIndex, analyze, normalize: baseNormalize, phraseKey };
+})();

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14061f">
+  <title>Qui a la plus grosse ?</title>
+  <meta name="description" content="Le jeu d'enchères de mots au micro, à jouer en local ou en ligne.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍆</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="home">
+  <main class="home-main">
+    <h1 class="hero">Qui a la plus <span>grosse</span> ?</h1>
+    <p class="tagline">…liste de mots. Annonce, surenchéris, et prouve-le au micro en 60 secondes.</p>
+
+    <div class="home-actions">
+      <a class="card action" href="host.html">
+        <div class="action-emoji">🎬</div>
+        <h2>Créer une partie</h2>
+        <p>Écran principal (PC, stream, TV). Affiche le QR code, les enchères, le chrono et les scores.</p>
+      </a>
+      <form class="card action" id="joinForm">
+        <div class="action-emoji">📱</div>
+        <h2>Rejoindre une partie</h2>
+        <input id="code" maxlength="8" placeholder="CODE" autocapitalize="characters" autocomplete="off" required>
+        <button class="btn primary big" type="submit">Rejoindre</button>
+      </form>
+    </div>
+
+    <section class="card rules">
+      <h2>📜 Règles</h2>
+      <ol>
+        <li>Une <b>catégorie</b> tombe au hasard (ex : <i>Couleurs</i>).</li>
+        <li>Chacun son tour, les joueurs annoncent <b>combien de mots</b> ils sont capables de citer en une minute
+          (4… 5… 6…). Chaque annonce doit être plus grosse que la précédente.</li>
+        <li>Si tu ne peux pas surenchérir, tu dis <b>stop</b> et tu te retires de la manche.</li>
+        <li>Le dernier joueur restant lance le décompte <b>3, 2, 1</b> et doit citer ses mots <b>au micro</b>.
+          Chaque mot reconnu dans le dictionnaire fait monter le compteur.</li>
+        <li>Objectif atteint (ou dépassé) : tu gagnes <b>autant de points que de mots cités</b>.
+          Raté : tu <b>perds</b> les points de ton annonce.</li>
+        <li>À la fin, la liste des mots apparaît : les joueurs <b>votent</b> pour accepter (ou non) les mots que
+          le dictionnaire n'a pas reconnus.</li>
+      </ol>
+    </section>
+    <p class="muted small center">Fonctionne mieux sur Google Chrome / Microsoft Edge (PC & Android) et Safari (iPhone).</p>
+  </main>
+  <script>
+    document.getElementById("joinForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var c = document.getElementById("code").value.trim().toUpperCase();
+      if (c) location.href = "play.html?code=" + encodeURIComponent(c);
+    });
+  </script>
+</body>
+</html>

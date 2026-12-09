@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Qui a la plus grosse ? — Écran hôte</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍆</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="host">
+  <header class="topbar">
+    <a class="logo" href="index.html">Qui a la plus <span>grosse</span> ?</a>
+    <div class="topbar-right">
+      <span id="roomBadge" class="badge hidden"></span>
+      <span id="roundBadge" class="badge hidden"></span>
+      <button id="btnMute" class="btn ghost small" title="Couper / remettre le son">🔊</button>
+      <button id="btnLobby" class="btn ghost small hidden" title="Retour au salon">🏠 Salon</button>
+    </div>
+  </header>
+
+  <!-- ============ SALON ============ -->
+  <main id="lobby" class="lobby">
+    <section class="card join-card">
+      <h2>📲 Rejoindre la partie</h2>
+      <div id="joinBox"></div>
+      <h3>👥 Joueurs <span id="playerCount" class="muted"></span></h3>
+      <ul id="playerList" class="player-list"></ul>
+      <form id="addLocalForm" class="row">
+        <input id="localName" maxlength="20" placeholder="Pseudo d'un joueur local (même écran)" autocomplete="off">
+        <button class="btn" type="submit">➕ Ajouter</button>
+      </form>
+      <p class="hint">Les joueurs <b>locaux</b> jouent sur cet écran et parlent dans le micro de cet ordinateur.
+        Les joueurs <b>connectés</b> jouent depuis leur téléphone (QR code, lien ou code).</p>
+    </section>
+
+    <section class="card settings-card">
+      <h2>⚙️ Réglages</h2>
+      <div class="settings-grid">
+        <label>Nombre de manches
+          <input id="setRounds" type="number" min="1" max="50" value="5">
+        </label>
+        <label>Durée du défi (secondes)
+          <input id="setDuration" type="number" min="10" max="300" value="60">
+        </label>
+        <label>Temps pour surenchérir (secondes, 0 = illimité)
+          <input id="setBidTime" type="number" min="0" max="120" value="20">
+        </label>
+      </div>
+
+      <h3>📚 Catégories</h3>
+      <div id="catList" class="cat-list"></div>
+      <details class="custom-cat">
+        <summary>➕ Créer une catégorie perso</summary>
+        <form id="customCatForm">
+          <div class="row">
+            <input id="ccEmoji" maxlength="4" placeholder="🎯" class="emoji-input">
+            <input id="ccName" maxlength="40" placeholder="Nom de la catégorie (ex : Pokémon)" required>
+          </div>
+          <textarea id="ccWords" rows="5" required
+            placeholder="Mots acceptés, séparés par des virgules ou des retours à la ligne.&#10;Variantes avec / : marron/brun, or/doré"></textarea>
+          <input type="hidden" id="ccId">
+          <div class="row">
+            <button class="btn" type="submit">💾 Enregistrer</button>
+            <button class="btn ghost" type="button" id="ccCancel">Annuler</button>
+          </div>
+        </form>
+      </details>
+
+      <div class="mic-test">
+        <button id="btnMicTest" class="btn ghost">🎤 Tester le micro de cet écran</button>
+        <span id="micTestOut" class="muted"></span>
+      </div>
+
+      <div class="start-zone">
+        <button id="btnStart" class="btn big primary">🚀 Lancer la partie</button>
+        <button id="btnResume" class="btn big hidden">▶️ Reprendre</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ JEU ============ -->
+  <main id="game" class="game hidden">
+    <div id="stage" class="stage"></div>
+    <aside id="scoreboard" class="scoreboard"></aside>
+  </main>
+
+  <script src="vendor/peerjs.min.js"></script>
+  <script src="vendor/qrcode.js"></script>
+  <script src="js/categories.js"></script>
+  <script src="js/matcher.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/host.js"></script>
+</body>
+</html>

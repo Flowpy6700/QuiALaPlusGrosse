@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#14061f">
+  <title>Qui a la plus grosse ? — Joueur</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍆</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="player">
+  <header class="topbar">
+    <a class="logo" href="index.html">Qui a la plus <span>grosse</span> ?</a>
+    <div class="topbar-right">
+      <span id="meBadge" class="badge hidden"></span>
+      <button id="btnMute" class="btn ghost small">🔊</button>
+    </div>
+  </header>
+  <main id="app" class="pad"></main>
+  <div id="netBar" class="net-bar hidden"></div>
+
+  <script src="vendor/peerjs.min.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/player.js"></script>
+</body>
+</html>

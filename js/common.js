@@ -1,0 +1,173 @@
+/*
+ * Utilitaires partagés : micro (Web Speech API), sons, réseau (PeerJS), petites aides.
+ */
+(function () {
+  const PEER_PREFIX = "qalpg-v1-";
+  const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+  /* ---------------- Aides ---------------- */
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+  function makeCode(len = 5) {
+    let s = "";
+    for (let i = 0; i < len; i++) s += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
+    return s;
+  }
+
+  /** Re-render d'un conteneur en conservant le champ texte qui a le focus. */
+  function renderInto(el, html) {
+    const a = document.activeElement;
+    let keep = null;
+    if (a && a.id && el.contains(a) && (a.tagName === "INPUT" || a.tagName === "TEXTAREA")) {
+      keep = { id: a.id, value: a.value, s: a.selectionStart, e: a.selectionEnd };
+    }
+    el.innerHTML = html;
+    if (keep) {
+      const n = document.getElementById(keep.id);
+      if (n) {
+        n.value = keep.value; n.focus();
+        try { n.setSelectionRange(keep.s, keep.e); } catch (_) {}
+      }
+    }
+  }
+
+  /* ---------------- Sons (WebAudio, aucun fichier) ---------------- */
+  let actx = null;
+  function beep(freq = 660, dur = 0.12, type = "sine", vol = 0.2, delay = 0) {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const t = actx.currentTime + delay;
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(actx.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    } catch (_) {}
+  }
+  const Sound = {
+    muted: localStorage.getItem("qalpg-muted") === "1",
+    play(name) {
+      if (this.muted) return;
+      switch (name) {
+        case "tick": beep(520, 0.15, "square", 0.12); break;
+        case "go": beep(880, 0.35, "square", 0.15); break;
+        case "word": beep(990, 0.08, "sine", 0.18); beep(1320, 0.1, "sine", 0.15, 0.07); break;
+        case "dupe": beep(300, 0.1, "triangle", 0.15); break;
+        case "bid": beep(700, 0.08, "triangle", 0.18); break;
+        case "pass": beep(250, 0.18, "sawtooth", 0.08); break;
+        case "end": beep(440, 0.2, "square", 0.12); beep(330, 0.4, "square", 0.12, 0.2); break;
+        case "win": [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.18, "square", 0.12, i * 0.12)); break;
+        case "lose": [400, 350, 300, 220].forEach((f, i) => beep(f, 0.25, "sawtooth", 0.08, i * 0.18)); break;
+        case "join": beep(600, 0.08); beep(900, 0.1, "sine", 0.2, 0.08); break;
+      }
+    },
+    toggle() { this.muted = !this.muted; localStorage.setItem("qalpg-muted", this.muted ? "1" : "0"); return this.muted; }
+  };
+
+  /* ---------------- Micro ---------------- */
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  /**
+   * Écoute continue avec redémarrage automatique (Chrome coupe après quelques secondes de silence).
+   * onFinal(texte, alternatives[]) ; onInterim(texte) ; onState(etat, detail)
+   */
+  class Listener {
+    constructor({ lang = "fr-FR", onFinal, onInterim, onState } = {}) {
+      this.lang = lang;
+      this.onFinal = onFinal || (() => {});
+      this.onInterim = onInterim || (() => {});
+      this.onState = onState || (() => {});
+      this.active = false;
+      this.rec = null;
+    }
+    static supported() { return !!SR; }
+    start() {
+      if (!SR) { this.onState("unsupported"); return false; }
+      if (this.active) return true;
+      this.active = true;
+      this._spawn();
+      return true;
+    }
+    _spawn() {
+      const rec = new SR();
+      rec.lang = this.lang;
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.maxAlternatives = 3;
+      rec.onstart = () => this.onState("listening");
+      rec.onresult = (ev) => {
+        let interim = "";
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          const r = ev.results[i];
+          if (r.isFinal) {
+            const alts = [];
+            for (let k = 1; k < r.length; k++) alts.push(r[k].transcript);
+            this.onFinal(r[0].transcript, alts);
+          } else {
+            interim += r[0].transcript + " ";
+          }
+        }
+        this.onInterim(interim.trim());
+      };
+      rec.onerror = (e) => {
+        if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+          this.active = false;
+          this.onState("denied", e.error);
+        } else if (e.error !== "no-speech" && e.error !== "aborted") {
+          this.onState("error", e.error);
+        }
+      };
+      rec.onend = () => {
+        this.rec = null;
+        if (this.active) {
+          setTimeout(() => { if (this.active && !this.rec) this._spawn(); }, 120);
+        } else {
+          this.onState("stopped");
+        }
+      };
+      this.rec = rec;
+      try { rec.start(); } catch (e) { this.onState("error", e.message); }
+    }
+    stop() {
+      this.active = false;
+      if (this.rec) { try { this.rec.stop(); } catch (_) {} }
+      else this.onState("stopped");
+    }
+  }
+
+  /** Demande l'autorisation micro (à appeler sur un clic). */
+  async function askMicPermission() {
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) return true;
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach(t => t.stop());
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /* ---------------- Réseau (PeerJS) ---------------- */
+  const Net = {
+    available() { return typeof window.Peer === "function"; },
+    peerId(code) { return PEER_PREFIX + code.toUpperCase(); },
+  };
+
+  /* ---------------- Garde l'écran allumé (téléphones) ---------------- */
+  let wakeLock = null;
+  async function keepAwake() {
+    try {
+      if ("wakeLock" in navigator && !wakeLock) {
+        wakeLock = await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release", () => { wakeLock = null; });
+      }
+    } catch (_) {}
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && window.__qalpgWantAwake) keepAwake();
+  });
+
+  window.QALPG = { $, esc, uid, makeCode, renderInto, Sound, Listener, askMicPermission, Net, keepAwake, PEER_PREFIX };
+})();

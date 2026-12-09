@@ -1,0 +1,378 @@
+/*
+ * Manette joueur (téléphone) : rejoint la partie de l'hôte via PeerJS,
+ * permet de surenchérir, de parler dans le micro pendant le défi et de voter.
+ */
+(function () {
+  const { $, esc, renderInto, Sound, Listener, askMicPermission, Net, keepAwake } = window.QALPG;
+
+  const params = new URLSearchParams(location.search);
+  let code = (params.get("code") || localStorage.getItem("qalpg-last-code") || "").toUpperCase();
+  let myName = localStorage.getItem("qalpg-name") || "";
+  let pid = null;            // id attribué par l'hôte
+  let S = null;              // dernier état reçu
+  let peer = null, conn = null;
+  let joined = false, connecting = false, kicked = false;
+  let retryTimer = null;
+  let listener = null, micState = "", myInterim = "";
+  let lastInterimSent = 0;
+  let prevPhase = null, prevBidder = null;
+  const app = $("#app");
+
+  /* ---------------- Connexion ---------------- */
+  function savedPidFor(c) { return localStorage.getItem("qalpg-pid-" + c); }
+
+  function connect() {
+    if (!Net.available()) { showJoin("Le module réseau n'a pas pu être chargé. Vérifie ta connexion internet."); return; }
+    connecting = true;
+    netBar("Connexion à la partie " + code + "…");
+    try { conn && conn.close(); } catch (_) {}
+    if (!peer || peer.destroyed || peer.disconnected) {
+      try { peer && peer.destroy(); } catch (_) {}
+      peer = new window.Peer({ debug: 1 });
+      peer.on("open", openConn);
+      peer.on("error", (e) => {
+        console.warn("PeerJS", e.type, e);
+        if (e.type === "peer-unavailable") {
+          if (!joined) { connecting = false; netBar(); showJoin("Partie introuvable. Vérifie le code (l'écran hôte doit être ouvert)."); }
+          else scheduleRetry();
+        } else if (["network", "server-error", "socket-error", "socket-closed", "disconnected"].includes(e.type)) {
+          scheduleRetry();
+        }
+      });
+      peer.on("disconnected", () => { if (joined) scheduleRetry(); });
+    } else {
+      openConn();
+    }
+  }
+
+  function openConn() {
+    conn = peer.connect(Net.peerId(code), { reliable: true });
+    conn.on("open", () => {
+      conn.send({ t: "hello", name: myName, pid: savedPidFor(code) });
+    });
+    conn.on("data", onMessage);
+    conn.on("close", () => { if (!kicked && joined) scheduleRetry(); });
+    conn.on("error", () => { if (joined) scheduleRetry(); });
+  }
+
+  function scheduleRetry() {
+    if (kicked) return;
+    netBar("Connexion perdue… reconnexion en cours");
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(() => {
+      if (peer && peer.disconnected && !peer.destroyed) { try { peer.reconnect(); } catch (_) {} }
+      connect();
+    }, 2000);
+  }
+
+  function send(msg) { if (conn && conn.open) { try { conn.send(msg); } catch (_) {} } }
+
+  function onMessage(msg) {
+    if (!msg) return;
+    if (msg.t === "welcome") {
+      pid = msg.pid; joined = true; connecting = false;
+      myName = msg.name;
+      localStorage.setItem("qalpg-pid-" + code, pid);
+      localStorage.setItem("qalpg-last-code", code);
+      netBar();
+      $("#meBadge").textContent = "👤 " + myName;
+      $("#meBadge").classList.remove("hidden");
+      window.__qalpgWantAwake = true; keepAwake();
+    } else if (msg.t === "state") {
+      S = msg.s; pid = msg.you || pid;
+      onState();
+    } else if (msg.t === "kicked") {
+      kicked = true; joined = false;
+      try { conn.close(); } catch (_) {}
+      localStorage.removeItem("qalpg-pid-" + code);
+      stopMic();
+      showJoin("Tu as été retiré de la partie par l'hôte.");
+    }
+  }
+
+  /* ---------------- Micro ---------------- */
+  function startMic() {
+    if (!Listener.supported()) { micState = "unsupported"; send({ t: "mic", state: micState }); return; }
+    if (!listener) {
+      listener = new Listener({
+        onFinal: (t, alts) => {
+          myInterim = "";
+          send({ t: "speech", text: t, alts });
+          render();
+        },
+        onInterim: (t) => {
+          myInterim = t;
+          const now = Date.now();
+          if (now - lastInterimSent > 300) { lastInterimSent = now; send({ t: "interim", text: t }); }
+          const el = $("#myInterim"); if (el) el.textContent = t ? "💬 " + t : "";
+        },
+        onState: (st, d) => {
+          micState = st;
+          send({ t: "mic", state: st + (d ? " (" + d + ")" : "") });
+          render();
+        },
+      });
+    }
+    listener.start();
+  }
+  function stopMic() { if (listener && listener.active) listener.stop(); }
+
+  /* ---------------- Réactions à l'état ---------------- */
+  function onState() {
+    const amChallenger = S.challenger === pid;
+    // micro : on le démarre dès le décompte pour qu'il soit prêt au GO
+    if (amChallenger && (S.phase === "countdown" || S.phase === "challenge")) {
+      if (!listener || !listener.active) startMic();
+    } else if (listener && listener.active && S.phase !== "challenge") {
+      setTimeout(() => { if (!S || S.phase !== "challenge") stopMic(); }, 1500);
+    }
+    // sons & vibrations
+    if (S.phase !== prevPhase) {
+      if (S.phase === "challenge") Sound.play("go");
+      if (S.phase === "roundEnd" && S.result) Sound.play(S.result.success ? "win" : "lose");
+      if (S.phase === "countdown") Sound.play("tick");
+    } else if (S.phase === "countdown") Sound.play("tick");
+    if (S.phase === "bidding" && S.currentBidder === pid && prevBidder !== pid) {
+      navigator.vibrate?.([80, 60, 80]);
+      Sound.play("bid");
+    }
+    prevPhase = S.phase; prevBidder = S.currentBidder;
+    render();
+  }
+
+  /* ---------------- Rendu ---------------- */
+  const me = () => S && S.players.find(p => p.id === pid);
+  const nameOf = (id) => (S.players.find(p => p.id === id) || {}).name || "?";
+
+  function catTitle() {
+    return S.category ? `<div class="cat-title small-cat"><span class="cat-emoji">${esc(S.category.emoji)}</span>${esc(S.category.name)}</div>` : "";
+  }
+
+  function render() {
+    if (!joined || !S) return;
+    document.body.dataset.phase = S.phase;
+    const v = ({
+      lobby: vLobby, draw: vDraw, bidding: vBidding, countdown: vCountdown, challenge: vChallenge,
+      review: vReview, roundEnd: vRoundEnd, gameEnd: vGameEnd,
+    }[S.phase] || vLobby)();
+    const m = me();
+    renderInto(app, v + (m ? `<div class="my-score">Ton score : <b>${m.score}</b> pts${S.round ? ` · Manche ${S.round}/${S.totalRounds}` : ""}</div>` : ""));
+  }
+
+  function vLobby() {
+    return `<div class="center-stack">
+      <h2>✅ Tu es dans la partie !</h2>
+      <p>En attente du lancement par l'hôte…</p>
+      <ul class="player-list compact">${S.players.map(p => `<li class="${p.id === pid ? "me" : ""}">${p.local ? "🖥️" : "📱"} ${esc(p.name)}</li>`).join("")}</ul>
+      <form id="renameForm" class="row"><input id="renameInput" maxlength="20" value="${esc(myName)}" placeholder="Pseudo"><button class="btn small">✏️ Renommer</button></form>
+      <button class="btn ghost" id="btnMicTest">🎤 Tester mon micro</button>
+      <div id="micTestOut" class="muted small"></div>
+      ${Listener.supported() ? "" : `<p class="hint warn">⚠️ Ton navigateur ne gère pas la reconnaissance vocale. Utilise Chrome (Android) ou Safari (iPhone). Tu pourras quand même taper tes mots.</p>`}
+    </div>`;
+  }
+
+  function vDraw() {
+    return `<div class="center-stack"><div class="big-label">Manche ${S.round}</div><div class="roulette">🎲 Tirage…</div></div>`;
+  }
+
+  function vBidding() {
+    const myTurn = S.currentBidder === pid;
+    const inRound = S.order.includes(pid);
+    const passed = S.passed.includes(pid);
+    const next = S.highestBid + 1;
+    let body;
+    if (!inRound) body = `<p class="muted">Tu rejoindras la prochaine manche. Regarde l'écran !</p>`;
+    else if (passed) body = `<p class="muted">🏳️ Tu t'es couché pour cette manche.</p>`;
+    else if (myTurn) body = `
+      <div class="your-turn">🔥 À toi ! ${S.bidRemaining != null ? `<span class="pill ${S.bidRemaining <= 5 ? "danger" : ""}">⏱️ ${S.bidRemaining}s</span>` : ""}</div>
+      <div class="bid-buttons phone">
+        <button class="btn huge primary" data-act="bid" data-v="${next}">J'en cite ${next} !</button>
+        <div class="row">
+          <button class="btn big" data-act="bid" data-v="${next + 1}">${next + 1}</button>
+          <button class="btn big" data-act="bid" data-v="${next + 2}">${next + 2}</button>
+          <button class="btn big" data-act="bid" data-v="${next + 4}">${next + 4}</button>
+        </div>
+        <div class="row"><input id="customBid" type="number" inputmode="numeric" min="${next}" max="999" placeholder="Autre : ${next}+"><button class="btn" data-act="bidCustom">OK</button></div>
+        <button class="btn big danger" data-act="pass" ${S.highestBid ? "" : "disabled"}>🏳️ Je m'arrête</button>
+        ${S.highestBid ? "" : `<p class="hint">Tu ouvres les enchères : annonce au moins 1.</p>`}
+      </div>`;
+    else body = `<p>Au tour de <b>${esc(nameOf(S.currentBidder))}</b>…</p>`;
+    return `${catTitle()}
+      <div class="bid-current small">
+        ${S.highestBid ? `<div class="muted">Plus grosse annonce</div><div class="bid-value">${S.highestBid}</div><div>par <b>${esc(nameOf(S.highestBidder))}</b>${S.highestBidder === pid ? " (toi)" : ""}</div>`
+          : `<div class="muted">Aucune annonce</div>`}
+      </div>
+      ${body}`;
+  }
+
+  function micBlock() {
+    let status;
+    if (micState === "listening") status = `<div class="mic-on">🎤 Je t'écoute… parle !</div>`;
+    else if (micState === "denied") status = `<div class="err">🚫 Micro refusé. Autorise le micro pour ce site puis appuie ci-dessous.</div>`;
+    else if (micState === "unsupported") status = `<div class="warn">Micro non supporté : tape tes mots ci-dessous.</div>`;
+    else if (micState === "error") status = `<div class="warn">⚠️ Souci avec le micro. Réessaie, ou tape tes mots ci-dessous.</div>`;
+    else status = `<div class="warn">Le micro ne s'est pas lancé tout seul ?</div>`;
+    return `${status}
+      ${micState !== "listening" && micState !== "unsupported" ? `<button class="btn huge primary" data-act="mic">🎤 Activer le micro</button>` : ""}
+      <div id="myInterim" class="interim">${myInterim ? "💬 " + esc(myInterim) : ""}</div>
+      ${["unsupported", "denied", "error"].includes(micState) ? `<form id="typeForm" class="row"><input id="typeWord" placeholder="Tape un mot" autocomplete="off" autocapitalize="off"><button class="btn">➕</button></form>` : ""}`;
+  }
+
+  function vCountdown() {
+    const amCh = S.challenger === pid;
+    return `<div class="center-stack">
+      ${catTitle()}
+      <div class="big-label">${amCh ? `C'est toi ! Cite <b>${S.target}</b> mots !` : `<b>${esc(nameOf(S.challenger))}</b> doit citer <b>${S.target}</b> mots`}</div>
+      <div class="countdown" data-n="${S.countdown}">${S.countdown}</div>
+      ${amCh ? micBlock() : ""}
+    </div>`;
+  }
+
+  function vChallenge() {
+    const amCh = S.challenger === pid;
+    const count = S.found.length;
+    const pct = Math.min(100, Math.round(count / Math.max(1, S.target) * 100));
+    return `${catTitle()}
+      <div class="challenge-grid phone">
+        <div class="counter ${count >= S.target ? "reached" : ""}"><div class="count">${count}<span>/${S.target}</span></div><div class="bar"><div style="width:${pct}%"></div></div></div>
+        <div class="timer ${S.remaining <= 10 ? "danger" : ""}"><div class="time">${S.remaining}s</div></div>
+      </div>
+      ${amCh ? micBlock() + `<button class="btn small ghost" data-act="done">⏹️ J'ai fini</button>` : `<p class="muted">🎤 ${esc(nameOf(S.challenger))} parle…</p>`}
+      <div class="words small-words">${S.found.slice(-40).map(f => `<span class="word">${esc(f.word)}</span>`).join("")}</div>`;
+  }
+
+  function vReview() {
+    const amCh = S.challenger === pid;
+    const count = S.found.filter(f => !f.removed).length;
+    return `${catTitle()}
+      <div class="review-head"><div><b>${esc(nameOf(S.challenger))}</b> : ${count} mot(s) validé(s) pour ${S.target} annoncé(s)</div></div>
+      <h3>🗳️ Mots non reconnus</h3>
+      ${amCh ? `<p class="hint">Les autres joueurs votent pour accepter ou non tes mots…</p>` : `<p class="hint">Ce mot compte-t-il ? Vote !</p>`}
+      <div class="vote-list phone">${S.rejected.map(r => {
+        const my = r.votes[pid];
+        let yes = 0, no = 0;
+        Object.entries(r.votes).forEach(([k, v]) => { if (k !== S.challenger) v ? yes++ : no++; });
+        return `<div class="vote-item ${r.forced === true ? "accepted" : r.forced === false ? "refused" : ""}">
+          <span class="vote-word">${esc(r.w)}</span>
+          <span class="tally">👍 ${yes} · 👎 ${no}</span>
+          ${amCh ? "" : `<span><button class="btn small ${my === true ? "primary" : "ghost"}" data-act="vote" data-w="${esc(r.w)}" data-yes="1">👍</button>
+          <button class="btn small ${my === false ? "danger" : "ghost"}" data-act="vote" data-w="${esc(r.w)}" data-yes="0">👎</button></span>`}
+        </div>`;
+      }).join("") || `<p class="muted">Rien à voter 👌</p>`}</div>
+      <details><summary>✅ Mots validés (${count})</summary><div class="words small-words">${S.found.filter(f => !f.removed).map(f => `<span class="word">${esc(f.word)}</span>`).join("")}</div></details>
+      <p class="muted small">L'hôte valide le résultat sur l'écran principal.</p>`;
+  }
+
+  function vRoundEnd() {
+    const r = S.result;
+    return `<div class="center-stack">
+      <div class="result ${r.success ? "win" : "lose"}">
+        <div class="result-emoji">${r.success ? "🎉" : "💀"}</div>
+        <div class="result-text"><b>${esc(r.name)}</b> ${r.success ? "a réussi" : "a échoué"} : ${r.count}/${r.target}</div>
+        <div class="result-delta">${r.delta > 0 ? "+" : ""}${r.delta} pts</div>
+      </div>
+      ${scores()}
+    </div>`;
+  }
+
+  function scores() {
+    const sorted = S.players.slice().sort((a, b) => b.score - a.score);
+    return `<ol class="final-list">${sorted.map(p => `<li class="${p.id === pid ? "me" : ""}">${esc(p.name)} — <b>${p.score}</b> pts</li>`).join("")}</ol>`;
+  }
+
+  function vGameEnd() {
+    const sorted = S.players.slice().sort((a, b) => b.score - a.score);
+    const rank = sorted.findIndex(p => p.id === pid) + 1;
+    return `<div class="center-stack">
+      <h2>🏆 Fin de la partie</h2>
+      <div class="big-label">${rank === 1 ? "🥇 Tu as la plus grosse !" : `Tu finis ${rank}${rank === 1 ? "er" : "e"}`}</div>
+      ${scores()}
+    </div>`;
+  }
+
+  /* ---------------- Écran de connexion ---------------- */
+  function showJoin(error) {
+    joined = false;
+    document.body.dataset.phase = "join";
+    renderInto(app, `<div class="center-stack join-form">
+      <h2>📱 Rejoindre une partie</h2>
+      ${error ? `<p class="err">${esc(error)}</p>` : ""}
+      <form id="joinForm">
+        <label>Code de la partie<input id="codeInput" maxlength="8" value="${esc(code)}" placeholder="ABCDE" autocapitalize="characters" autocomplete="off" required></label>
+        <label>Ton pseudo<input id="nameInput" maxlength="20" value="${esc(myName)}" placeholder="Pseudo" autocomplete="nickname" required></label>
+        <button class="btn huge primary" type="submit">🚀 C'est parti</button>
+      </form>
+      <p class="hint">Astuce : autorise le micro quand le navigateur le demande, tu en auras besoin pour jouer.</p>
+    </div>`);
+    setTimeout(() => { const i = code ? $("#nameInput") : $("#codeInput"); i && !myName && i.focus(); }, 50);
+  }
+
+  function netBar(text) {
+    const b = $("#netBar");
+    b.textContent = text || "";
+    b.classList.toggle("hidden", !text);
+  }
+
+  /* ---------------- Événements ---------------- */
+  document.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const id = e.target.id;
+    if (id === "joinForm") {
+      code = $("#codeInput").value.trim().toUpperCase();
+      myName = $("#nameInput").value.trim().slice(0, 20);
+      if (!code || !myName) return;
+      localStorage.setItem("qalpg-name", myName);
+      kicked = false;
+      history.replaceState(null, "", "?code=" + encodeURIComponent(code));
+      askMicPermission(); // déclenche la demande d'autorisation tôt (geste utilisateur)
+      connect();
+      renderInto(app, `<div class="center-stack"><div class="spinner"></div><p>Connexion à la partie <b>${esc(code)}</b>…</p></div>`);
+    } else if (id === "renameForm") {
+      const n = $("#renameInput").value.trim();
+      if (n) { myName = n; localStorage.setItem("qalpg-name", n); send({ t: "rename", name: n }); }
+    } else if (id === "typeForm") {
+      const inp = $("#typeWord"); const v = inp.value.trim(); inp.value = "";
+      if (v) send({ t: "speech", text: v });
+      inp.focus();
+    }
+  });
+
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-act]");
+    if (b) {
+      const act = b.dataset.act;
+      if (act === "bid") send({ t: "bid", value: Number(b.dataset.v) });
+      else if (act === "bidCustom") { const v = Number($("#customBid")?.value); if (v > S.highestBid) send({ t: "bid", value: v }); }
+      else if (act === "pass") send({ t: "pass" });
+      else if (act === "mic") { await askMicPermission(); if (listener) listener.stop(); setTimeout(startMic, 200); }
+      else if (act === "done") send({ t: "done" });
+      else if (act === "vote") send({ t: "vote", w: b.dataset.w, yes: b.dataset.yes === "1" });
+      return;
+    }
+    if (e.target.id === "btnMicTest") {
+      const out = $("#micTestOut");
+      if (!Listener.supported()) { out.textContent = "❌ Reconnaissance vocale non supportée sur ce navigateur."; return; }
+      if (!(await askMicPermission())) { out.textContent = "🚫 Micro refusé. Autorise-le dans les réglages du navigateur."; return; }
+      out.textContent = "🎤 Parle…";
+      const l = new Listener({
+        onFinal: (t) => { out.textContent = "✅ Entendu : « " + t + " »"; },
+        onInterim: (t) => { if (t) out.textContent = "💬 " + t; },
+        onState: (st) => { if (st === "denied") out.textContent = "🚫 Micro refusé."; },
+      });
+      l.start(); setTimeout(() => l.stop(), 6000);
+    }
+  });
+
+  $("#btnMute").addEventListener("click", (e) => { e.currentTarget.textContent = Sound.toggle() ? "🔇" : "🔊"; });
+  $("#btnMute").textContent = Sound.muted ? "🔇" : "🔊";
+
+  /* ---------------- Démarrage ---------------- */
+  // Lien direct (QR code) avec pseudo déjà connu : connexion immédiate
+  if (params.get("code") && myName) {
+    connect();
+    renderInto(app, `<div class="center-stack"><div class="spinner"></div><p>Connexion à la partie <b>${esc(code)}</b>…</p>
+      <button class="btn ghost small" onclick="location.href='play.html'">Changer de pseudo / code</button></div>`);
+  } else {
+    showJoin();
+  }
+})();
