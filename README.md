@@ -210,7 +210,9 @@ qui-a-la-plus-grosse/
 | Problème | Solution |
 |---|---|
 | « Micro refusé » | Cliquer sur l'icône 🔒 / 🎤 de la barre d'adresse et autoriser le micro, puis « Relancer le micro ». |
-| Le micro du téléphone ne marche pas | Vérifier que le site est en **HTTPS** (GitHub Pages). Sur iPhone, utiliser Safari. Appuyer sur « 🎤 Activer le micro ». |
+| Le micro du téléphone ne marche pas | Vérifier que le site est en **HTTPS** (GitHub Pages). Appuyer sur « 🎤 Activer le micro ». |
+| **iPhone : « Micro refusé » alors qu'on a autorisé** | 1) Utiliser **Safari** (Chrome/Firefox sur iPhone ne font pas la reconnaissance vocale). 2) **Réglages › Général › Clavier › Dictée** doit être activée, et **Siri** activé (la reconnaissance vocale de Safari passe par la dictée d'Apple). 3) Dans Safari : **aA › Réglages du site web › Microphone › Autoriser**. 4) Si « Temps d'écran » est actif : vérifier que Siri & Dictée ne sont pas bloqués. |
+| iPhone : le micro ne démarre pas tout seul | Normal : Safari exige un toucher. Pendant le décompte, appuyer sur « 🎤 Activer le micro ». |
 | « Partie introuvable » sur le téléphone | Vérifier le code et que l'écran hôte est bien ouvert et affiche « ● En ligne ». |
 | « Problème réseau » sur l'hôte | Certains réseaux (entreprise, école) bloquent WebRTC / PeerJS. Cliquer sur « réessayer » ou changer de réseau (4G). Le jeu 100 % local fonctionne sans réseau de jeu. |
 | Les mots arrivent par paquets | Normal : la reconnaissance valide les mots après une très courte pause. Le texte en cours s'affiche en gris (💬). |
@@ -235,11 +237,14 @@ qui-a-la-plus-grosse/
 - **Prénoms**
   - Générés depuis les listes de prénoms de la bibliothèque open source [faker-js](https://github.com/faker-js/faker) (MIT), complétées à la main. Les données INSEE n'étaient pas accessibles depuis l'environnement de développement.
   - Les prénoms composés courants (Jean-Pierre, Marie-Claire…) comptent pour **un seul** prénom. Dire « Jean » puis « Pierre » avec une pause = 2 prénoms ; « Jean Pierre » d'un trait = Jean-Pierre.
+- **iPhone** : Safari n'accepte de lancer la reconnaissance vocale que **directement** dans un toucher de l'écran. Le micro ne démarre donc pas tout seul au décompte sur iPhone : le joueur appuie sur « 🎤 Activer le micro ». (Bug corrigé en version 5 : le bouton faisait une attente avant de lancer le micro, ce que Safari refusait → « Micro refusé ».)
 - **Classements à valider** : Christine and the Queens rangé chez les chanteurs (l'artiste se présente comme un homme) ; Céline Dion dans les francophones.
 
 ### À faire (demandé, pas encore développé)
 - [ ] **Packs de catégories** : regrouper les catégories par thème (Jeux vidéo, Géographie, Musique, Films & séries…) avec cocher / décocher tout un pack, et la possibilité d'ouvrir le pack pour (dé)cocher une catégorie précise. *Questions en cours avec l'auteur avant de développer.*
 - [ ] Nouvelles catégories : **Fruits**, **Villes de France**, **Pays du monde**, **Capitales du monde**, **Personnages historiques**, **Animés**, **Personnages de One Piece**, **Personnages de Naruto**, **Personnages de Dragon Ball Z**.
+- [ ] Re-tester le micro sur iPhone (Safari) après le correctif de la version 5
+- [ ] Décider : orthographes multiples d'un prénom (proposition : toutes les orthographes = 1 seule réponse)
 - [ ] Tester en conditions réelles (micro + téléphones) et ajouter les variantes mal reconnues (voir « 👂 Ce que le micro a entendu » en fin de manche).
 
 ### Historique des versions
@@ -249,6 +254,7 @@ qui-a-la-plus-grosse/
 | 2 | Marques d'eau, Sodas |
 | 3 | Viennoiseries, Voitures, Chanteurs/Chanteuses, Films Marvel/DC/Pixar/Disney, Super-héros ; titres longs reconnus |
 | 4 | Harry Potter, Ubisoft, Rockstar, Call of Duty, Netflix, Fast-foods, Alcools, Genres musicaux, Prénoms masculins/féminins ; recherche exacte prioritaire |
+| 5 | Correctif micro iPhone (démarrage direct au toucher) + messages d'aide selon la cause du refus |
 
 ---
 

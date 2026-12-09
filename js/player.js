@@ -3,7 +3,7 @@
  * permet de surenchérir, de parler dans le micro pendant le défi et de voter.
  */
 (function () {
-  const { $, esc, renderInto, Sound, Listener, askMicPermission, Net, keepAwake } = window.QALPG;
+  const { $, esc, renderInto, Sound, Listener, askMicPermission, micHelp, isIOS, Net, keepAwake } = window.QALPG;
 
   const params = new URLSearchParams(location.search);
   let code = (params.get("code") || localStorage.getItem("qalpg-last-code") || "").toUpperCase();
@@ -13,7 +13,7 @@
   let peer = null, conn = null;
   let joined = false, connecting = false, kicked = false;
   let retryTimer = null;
-  let listener = null, micState = "", myInterim = "";
+  let listener = null, micState = "", micDetail = "", myInterim = "";
   let lastInterimSent = 0;
   let prevPhase = null, prevBidder = null;
   const app = $("#app");
@@ -107,7 +107,7 @@
           const el = $("#myInterim"); if (el) el.textContent = t ? "💬 " + t : "";
         },
         onState: (st, d) => {
-          micState = st;
+          micState = st; micDetail = d || "";
           send({ t: "mic", state: st + (d ? " (" + d + ")" : "") });
           render();
         },
@@ -122,7 +122,8 @@
     const amChallenger = S.challenger === pid;
     // micro : on le démarre dès le décompte pour qu'il soit prêt au GO
     if (amChallenger && (S.phase === "countdown" || S.phase === "challenge")) {
-      if (!listener || !listener.active) startMic();
+      // sur iPhone, un démarrage sans toucher de l'écran est refusé : le joueur appuie sur « Activer le micro »
+      if ((!listener || !listener.active) && !isIOS) startMic();
     } else if (listener && listener.active && S.phase !== "challenge") {
       setTimeout(() => { if (!S || S.phase !== "challenge") stopMic(); }, 1500);
     }
@@ -208,10 +209,11 @@
   function micBlock() {
     let status;
     if (micState === "listening") status = `<div class="mic-on">🎤 Je t'écoute… parle !</div>`;
-    else if (micState === "denied") status = `<div class="err">🚫 Micro refusé. Autorise le micro pour ce site puis appuie ci-dessous.</div>`;
+    else if (micState === "denied") status = `<div class="err">🚫 Micro refusé.</div><p class="hint warn">${esc(micHelp(micDetail))}</p>`;
     else if (micState === "unsupported") status = `<div class="warn">Micro non supporté : tape tes mots ci-dessous.</div>`;
     else if (micState === "error") status = `<div class="warn">⚠️ Souci avec le micro. Réessaie, ou tape tes mots ci-dessous.</div>`;
-    else status = `<div class="warn">Le micro ne s'est pas lancé tout seul ?</div>`;
+    else status = isIOS ? `<div class="mic-on">👇 Appuie pour activer ton micro, puis parle !</div>`
+      : `<div class="warn">Le micro ne s'est pas lancé tout seul ?</div>`;
     return `${status}
       ${micState !== "listening" && micState !== "unsupported" ? `<button class="btn huge primary" data-act="mic">🎤 Activer le micro</button>` : ""}
       <div id="myInterim" class="interim">${myInterim ? "💬 " + esc(myInterim) : ""}</div>
@@ -344,22 +346,23 @@
       if (act === "bid") send({ t: "bid", value: Number(b.dataset.v) });
       else if (act === "bidCustom") { const v = Number($("#customBid")?.value); if (v > S.highestBid) send({ t: "bid", value: v }); }
       else if (act === "pass") send({ t: "pass" });
-      else if (act === "mic") { await askMicPermission(); if (listener) listener.stop(); setTimeout(startMic, 200); }
+      // iPhone : la reconnaissance doit démarrer DIRECTEMENT dans le geste (pas après un await / setTimeout)
+      else if (act === "mic") { if (listener) listener.stop(); startMic(); }
       else if (act === "done") send({ t: "done" });
       else if (act === "vote") send({ t: "vote", w: b.dataset.w, yes: b.dataset.yes === "1" });
       return;
     }
     if (e.target.id === "btnMicTest") {
       const out = $("#micTestOut");
-      if (!Listener.supported()) { out.textContent = "❌ Reconnaissance vocale non supportée sur ce navigateur."; return; }
-      if (!(await askMicPermission())) { out.textContent = "🚫 Micro refusé. Autorise-le dans les réglages du navigateur."; return; }
+      if (!Listener.supported()) { out.textContent = "❌ Reconnaissance vocale non supportée sur ce navigateur. " + (isIOS ? micHelp("") : "Utilise Chrome ou Edge."); return; }
       out.textContent = "🎤 Parle…";
       const l = new Listener({
         onFinal: (t) => { out.textContent = "✅ Entendu : « " + t + " »"; },
         onInterim: (t) => { if (t) out.textContent = "💬 " + t; },
-        onState: (st) => { if (st === "denied") out.textContent = "🚫 Micro refusé."; },
+        onState: (st, d) => { if (st === "denied") out.textContent = "🚫 Micro refusé. " + micHelp(d); else if (st === "error") out.textContent = "⚠️ Erreur micro (" + d + ")"; },
       });
-      l.start(); setTimeout(() => l.stop(), 6000);
+      l.start(); // démarré directement dans le geste (obligatoire sur iPhone)
+      setTimeout(() => l.stop(), 6000);
     }
   });
 

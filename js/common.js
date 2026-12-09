@@ -112,6 +112,7 @@
         this.onInterim(interim.trim());
       };
       rec.onerror = (e) => {
+        if (this.rec !== rec) return;
         if (e.error === "not-allowed" || e.error === "service-not-allowed") {
           this.active = false;
           this.onState("denied", e.error);
@@ -120,6 +121,7 @@
         }
       };
       rec.onend = () => {
+        if (this.rec !== rec) return; // ancienne instance arrêtée volontairement
         this.rec = null;
         if (this.active) {
           setTimeout(() => { if (this.active && !this.rec) this._spawn(); }, 120);
@@ -132,9 +134,25 @@
     }
     stop() {
       this.active = false;
-      if (this.rec) { try { this.rec.stop(); } catch (_) {} }
-      else this.onState("stopped");
+      const r = this.rec;
+      this.rec = null;
+      if (r) { try { r.stop(); } catch (_) {} }
+      this.onState("stopped");
     }
+  }
+
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  /** Explication lisible quand la reconnaissance vocale est refusée. */
+  function micHelp(detail) {
+    if (isIOS) {
+      if (!/Safari/.test(navigator.userAgent) || /CriOS|FxiOS|EdgiOS/.test(navigator.userAgent))
+        return "Sur iPhone, ouvre le jeu dans Safari (Chrome/Firefox sur iPhone ne gèrent pas la reconnaissance vocale).";
+      if (detail === "service-not-allowed")
+        return "Sur iPhone : Réglages › Général › Clavier › active « Dictée », et vérifie que Siri est activé (Réglages › Siri). Puis réessaie.";
+      return "Sur iPhone : touche « aA » dans la barre d'adresse › Réglages du site web › Microphone › Autoriser. Vérifie aussi Réglages › Général › Clavier › Dictée activée.";
+    }
+    return "Autorise le micro : clique sur l'icône 🔒 / 🎤 dans la barre d'adresse, puis réessaie.";
   }
 
   /** Demande l'autorisation micro (à appeler sur un clic). */
@@ -169,5 +187,5 @@
     if (document.visibilityState === "visible" && window.__qalpgWantAwake) keepAwake();
   });
 
-  window.QALPG = { $, esc, uid, makeCode, renderInto, Sound, Listener, askMicPermission, Net, keepAwake, PEER_PREFIX };
+  window.QALPG = { $, esc, uid, makeCode, renderInto, Sound, Listener, askMicPermission, micHelp, isIOS, Net, keepAwake, PEER_PREFIX };
 })();

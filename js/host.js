@@ -878,9 +878,7 @@
   $("#btnMicTest").addEventListener("click", async () => {
     const out = $("#micTestOut");
     if (!Listener.supported()) { out.textContent = "❌ Reconnaissance vocale non supportée ici. Utilise Google Chrome ou Microsoft Edge."; return; }
-    out.textContent = "Autorisation…";
-    if (!(await askMicPermission())) { out.textContent = "🚫 Micro refusé : autorise-le dans la barre d'adresse."; return; }
-    out.textContent = "🎤 Dis quelques couleurs…";
+    out.textContent = "🎤 Dis quelques mots de la première catégorie cochée…";
     const testIdx = M.buildIndex(enabledCats()[0]);
     const l = new Listener({
       onFinal: (t) => {
@@ -888,9 +886,9 @@
         out.textContent = `Entendu : « ${t} » → ${r.matched.length} mot(s) reconnu(s) ${r.matched.map(m => m.word).join(", ")}`;
       },
       onInterim: (t) => { if (t) out.textContent = "💬 " + t; },
-      onState: (st) => { if (st === "denied") out.textContent = "🚫 Micro refusé."; },
+      onState: (st, d) => { if (st === "denied") out.textContent = "🚫 Micro refusé. " + window.QALPG.micHelp(d); },
     });
-    l.start();
+    l.start(); // directement dans le clic (obligatoire sur Safari / iPhone)
     setTimeout(() => l.stop(), 8000);
   });
 
