@@ -100,7 +100,11 @@
   }
   const P = (id) => S.players.find(p => p.id === id);
   const nameOf = (id) => (P(id) || {}).name || "?";
-  const isActive = (p) => p.local || p.connected;
+  // Un joueur sur téléphone qui change d'appli perd la connexion quelques secondes :
+  // on le considère encore « là » pendant GRACE_MS, le temps qu'il revienne.
+  const GRACE_MS = 45000;
+  const isActive = (p) => p.local || p.connected || (p.lostAt > 0 && Date.now() - p.lostAt < GRACE_MS);
+  const isReconnecting = (p) => !p.local && !p.connected && p.lostAt > 0 && Date.now() - p.lostAt < GRACE_MS;
   function later(fn, ms) { const t = setTimeout(fn, ms); timers.push(t); return t; }
   function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
@@ -160,7 +164,7 @@
       setTimeout(() => { try { if (peer && !peer.destroyed) peer.reconnect(); } catch (_) {} }, 1500);
     });
     peer.on("connection", (conn) => {
-      conn.on("data", (msg) => onMessage(conn, msg));
+      conn.on("data", (msg) => { conn.lastRx = Date.now(); onMessage(conn, msg); });
       conn.on("close", () => onClose(conn));
       conn.on("error", () => onClose(conn));
     });
@@ -171,7 +175,7 @@
     if (conns.get(conn.pid) === conn) {
       conns.delete(conn.pid);
       const p = P(conn.pid);
-      if (p) { p.connected = false; update(); }
+      if (p) { p.connected = false; p.lostAt = Date.now(); update(); }
     }
   }
 
@@ -187,7 +191,7 @@
     if (msg.t === "hello") {
       let p = msg.pid && P(msg.pid);
       if (p && !p.local) {
-        p.connected = true;
+        p.connected = true; p.lostAt = 0;
         if (msg.name && msg.name !== p.name) p.name = uniqueName(msg.name, p.id);
       } else {
         p = { id: uid(), name: uniqueName(msg.name), score: 0, local: false, connected: true };
@@ -202,6 +206,7 @@
       update();
       return;
     }
+    if (msg.t === "ping") { conn.pinging = true; try { conn.send({ t: "pong" }); } catch (_) {} return; }
     const pid = conn.pid;
     if (!pid || !P(pid)) return;
     switch (msg.t) {
@@ -514,8 +519,16 @@
   function stopLocalMic() { if (listener) listener.stop(); }
 
   /* ===================== Boucle de temps ===================== */
+  let activeSig = "";
   setInterval(() => {
     const now = Date.now();
+    // connexions mortes (téléphone qui ne répond plus à ses pings) → considérées comme perdues
+    for (const c of [...conns.values()]) {
+      if (c.pinging && now - (c.lastRx || 0) > 15000) { try { c.close(); } catch (_) {} onClose(c); }
+    }
+    // fin du délai de grâce d'un joueur déconnecté → on rafraîchit l'affichage
+    const sig = S.players.map(p => isActive(p) ? 1 : 0).join("");
+    if (sig !== activeSig) { activeSig = sig; update(); }
     if (S.phase === "bidding") {
       const cur = P(S.currentBidder);
       if (cur && !isActive(cur)) { autoAct(); return; }
@@ -578,7 +591,7 @@
     renderInto($("#playerList"), S.players.length ? S.players.map(p => `
       <li class="${isActive(p) ? "" : "off"}">
         <span class="pname">${p.local ? "🖥️" : "📱"} ${esc(p.name)}</span>
-        <span class="muted small">${p.local ? "local" : p.connected ? "connecté" : "déconnecté"}${p.score ? " · " + p.score + " pts" : ""}</span>
+        <span class="muted small">${p.local ? "local" : p.connected ? "connecté" : isReconnecting(p) ? "⏳ reconnexion…" : "déconnecté"}${p.score ? " · " + p.score + " pts" : ""}</span>
         <button class="icon-btn" data-act="kick" data-id="${p.id}" title="Retirer">✖</button>
       </li>`).join("") : `<li class="muted">Personne pour l'instant… Ajoute des joueurs locaux ou fais scanner le QR code.</li>`);
     const canResume = S.round > 0 && S.round < S.totalRounds;
@@ -666,7 +679,7 @@
       <h3>🏆 Scores</h3>
       <ol>${sorted.map(p => `
         <li class="${p.id === S.challenger ? "is-challenger" : ""} ${isActive(p) ? "" : "off"}">
-          <span>${p.local ? "🖥️" : "📱"} ${esc(p.name)}</span><b>${p.score}</b>
+          <span>${p.local ? "🖥️" : "📱"} ${esc(p.name)}${isReconnecting(p) ? ` <span class="muted small" title="Reconnexion en cours">⏳</span>` : ""}</span><b>${p.score}</b>
         </li>`).join("")}</ol>`);
   }
 

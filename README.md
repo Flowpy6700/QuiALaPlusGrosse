@@ -309,6 +309,7 @@ qui-a-la-plus-grosse/
   - Les prénoms composés courants (Jean-Pierre, Marie-Claire…) comptent pour **un seul** prénom. Dire « Jean » puis « Pierre » avec une pause = 2 prénoms ; « Jean Pierre » d'un trait = Jean-Pierre.
 - **iPhone** : Safari n'accepte de lancer la reconnaissance vocale que **directement** dans un toucher de l'écran. Le micro ne démarre donc pas tout seul au décompte sur iPhone : le joueur appuie sur « 🎤 Activer le micro ». (Bug corrigé en version 5 : le bouton faisait une attente avant de lancer le micro, ce que Safari refusait → « Micro refusé ».)
 - **Numéro de version** : `APP_VERSION` dans `js/common.js` est affiché en haut à droite. À chaque mise en ligne, l'augmenter **et** remplacer `?v=N` dans les balises `<script>`/`<link>` des pages HTML, pour que les téléphones chargent les nouveaux fichiers au lieu de l'ancienne version en cache.
+- **Changer d'appli sur le téléphone** : le téléphone se reconnecte tout seul en ~1 s au retour sur le jeu (il garde sa place et son score grâce à son identifiant sauvegardé). Technique (`js/player.js`) : ping toutes les 3 s, reconnexion si l'hôte ne répond plus depuis 10 s, vérification immédiate au retour sur la page (`visibilitychange`, `pageshow`, `focus`, `online`), tentative abandonnée et relancée après 5 s. Côté hôte (`js/host.js`) : un joueur déconnecté reste **actif pendant 45 s** (« ⏳ reconnexion… ») : il ne passe pas automatiquement son tour d'enchère ; une connexion qui ne répond plus aux pings depuis 15 s est fermée.
 - **Fin du temps (décision de l'auteur)** : la phrase en cours est terminée d'analyser et comptée après le chrono. Technique : phase `finishing` ; `Listener.finish()` (`js/common.js`) appelle `stop()` de la reconnaissance (qui coupe l'écoute mais renvoie le résultat final de l'audio déjà capté) ; si aucun résultat final n'arrive en 4 s, la dernière transcription provisoire est validée. Le téléphone prévient l'hôte avec le message `flushed` (sinon l'hôte passe à la suite après 6 s).
 - **Mots de remplissage par catégorie** (`ignore`) : ils ne sont jamais reconnus comme réponse, même approximativement (« la ville de Brest » ne valide plus « Lille »).
 - **Pack 🎌 Animés à part** (décision de l'auteur), avec les personnages de One Piece, Naruto et Dragon Ball.
@@ -334,6 +335,7 @@ qui-a-la-plus-grosse/
 | 9 | 17 catégories : Fruits, Villes de France, Pays, Capitales, Personnages historiques, Animés, One Piece, Naruto, Dragon Ball, Animaux, Matières scolaires, Méchants, Fêtes, Vêtements, Maladies, Films d'animation, Protagonistes de jeux vidéo ; packs 🎌 Animés, 🌍 Géographie, 🧠 Culture générale |
 | 10 | 13 catégories : Pokémon, Jeux Nintendo, LoL, Valorant, Consoles, Séries d'animation, Dessins animés de notre enfance, Simpson, Métiers, Planètes & astres, Instruments, Réseaux sociaux, Sports ; pack ⚽ Sport |
 | 11 | Fin du temps : la phrase en cours au moment du « 0 » est analysée et comptée (phase « Analyse des derniers mots… ») au lieu d'être perdue |
+| 12 | Reconnexion automatique quand un joueur change d'appli ou verrouille son téléphone ; 45 s de grâce avant d'être considéré absent |
 
 ---
 

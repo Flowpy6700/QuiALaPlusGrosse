@@ -13,6 +13,7 @@
   let peer = null, conn = null;
   let joined = false, connecting = false, kicked = false;
   let retryTimer = null;
+  let lastRx = 0;            // dernier message reçu de l'hôte (pour détecter une connexion morte)
   let listener = null, micState = "", micDetail = "", myInterim = "", flushing = false;
   let lastInterimSent = 0;
   let prevPhase = null, prevBidder = null;
@@ -47,23 +48,56 @@
 
   function openConn() {
     conn = peer.connect(Net.peerId(code), { reliable: true });
+    // une tentative qui n'aboutit pas en 5 s est relancée (sinon le téléphone peut rester bloqué sur « Connexion… »)
+    const attempt = conn;
+    setTimeout(() => { if (joined && !kicked && conn === attempt && !attempt.open) forceReconnect(); }, 5000);
     conn.on("open", () => {
       conn.send({ t: "hello", name: myName, pid: savedPidFor(code) });
     });
-    conn.on("data", onMessage);
+    conn.on("data", (m) => { lastRx = Date.now(); onMessage(m); });
     conn.on("close", () => { if (!kicked && joined) scheduleRetry(); });
     conn.on("error", () => { if (joined) scheduleRetry(); });
   }
 
-  function scheduleRetry() {
+  function scheduleRetry(delay = 1000) {
     if (kicked) return;
-    netBar("Connexion perdue… reconnexion en cours");
+    netBar("Reconnexion en cours…");
     clearTimeout(retryTimer);
-    retryTimer = setTimeout(() => {
-      if (peer && peer.disconnected && !peer.destroyed) { try { peer.reconnect(); } catch (_) {} }
-      connect();
-    }, 2000);
+    retryTimer = setTimeout(forceReconnect, delay);
   }
+
+  /** Repart de zéro : nouvelle connexion au serveur et à l'hôte (l'hôte nous reconnaît grâce à notre id sauvegardé). */
+  function forceReconnect() {
+    if (kicked || !code) return;
+    clearTimeout(retryTimer);
+    lastRx = Date.now();     // évite de relancer en boucle pendant la reconnexion
+    const oldConn = conn, oldPeer = peer;
+    conn = null; peer = null;
+    try { oldConn && oldConn.close(); } catch (_) {}
+    try { oldPeer && oldPeer.destroy(); } catch (_) {}
+    connect();
+  }
+
+  // Battement de cœur : un « ping » toutes les 3 s ; si l'hôte ne répond plus depuis 10 s, on se reconnecte.
+  setInterval(() => {
+    if (!joined || kicked || document.hidden) return;
+    if (conn && conn.open) send({ t: "ping" });
+    if (Date.now() - lastRx > 10000) forceReconnect();
+  }, 3000);
+
+  // Retour sur la page après avoir changé d'appli / verrouillé le téléphone : on vérifie tout de suite la connexion.
+  function onBack() {
+    if (!joined || kicked || document.hidden) return;
+    if (!conn || !conn.open) { forceReconnect(); return; }
+    // la connexion a l'air ouverte, mais elle peut être morte : on vérifie que l'hôte répond
+    const t = Date.now();
+    send({ t: "ping" });
+    setTimeout(() => { if (joined && !kicked && lastRx < t) forceReconnect(); }, 1500);
+  }
+  document.addEventListener("visibilitychange", onBack);
+  window.addEventListener("pageshow", onBack);
+  window.addEventListener("online", onBack);
+  window.addEventListener("focus", onBack);
 
   function send(msg) { if (conn && conn.open) { try { conn.send(msg); } catch (_) {} } }
 
