@@ -27,8 +27,11 @@
       .replace(/[’'`´‘_\-–—.,;:!?«»"()\[\]{}\/\\]+/g, " ")
       .replace(/[^a-z0-9& ]+/g, " ")
       .replace(/\s+/g, " ")
-      .trim();
+      .trim()
+      // nombres dits en lettres = en chiffres (« Saw sept » = « Saw 7 », « Toy Story deux » = « Toy Story 2 »)
+      .replace(/\b(deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze)\b/g, (m) => NUMBERS[m]);
   }
+  const NUMBERS = { deux: "2", trois: "3", quatre: "4", cinq: "5", six: "6", sept: "7", huit: "8", neuf: "9", dix: "10", onze: "11", douze: "12" };
 
   // Clé d'un token : retire le pluriel simple
   function tokenKey(t) {

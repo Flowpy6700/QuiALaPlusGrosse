@@ -181,8 +181,8 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🤬 Insultes | 167 | pack 🔞 ; insultes courantes + insultes « à l'ancienne » (Haddock : bachi-bouzouk, moule à gaufres…). Masculin/féminin = 1 réponse. « espèce de », « sale », « gros »… ignorés. **Pas** d'insultes visant une origine, une religion, une orientation ou un handicap |
 | 🔞 Sites pornographiques | 127 | pack 🔞 ; sites gratuits, payants, studios, plateformes de créateurs et de cams |
 | 🔞 Catégories pornographiques | 146 | pack 🔞 ; mots français **ou** anglais = 1 réponse (fellation = blowjob). **Exclu** : tout ce qui évoque des mineurs, l'inceste, l'absence de consentement (caméra cachée, fuites, faux de célébrités) |
-| 🔪 Films d'horreur | 221 | titres français ou anglais ; chaque suite compte (Saw 2, Scream 3) |
-| 😂 Comédies françaises | 194 | chaque suite compte (Les Tuche 2, Taxi 3) |
+| 🔪 Films d'horreur | 331 | titres français ou anglais ; **chaque suite compte** : toutes les suites des grandes sagas (Saw 1 à 10, Scream 1 à 7, Halloween, Vendredi 13, Freddy, Chucky, Destination finale, Conjuring, Insidious, Paranormal Activity, American Nightmare, Resident Evil…) |
+| 😂 Comédies françaises | 211 | **chaque suite compte** (Les Tuche 1 à 4, Taxi 1 à 5, Astérix, Ducobu 1 à 5, OSS 117 1 à 3, Qu'est-ce qu'on a fait au Bon Dieu 1 à 3…) |
 | 📡 Chaînes de télé | 190 | françaises, belges, suisses, maghrébines et étrangères, actuelles et disparues (La Cinq, NT1) |
 | 🤔 Philosophes | 215 | de l'Antiquité à aujourd'hui, nom seul accepté (Sartre = Jean-Paul Sartre) |
 | 🎨 Peintres | 227 | des primitifs flamands au street art (Banksy, Invader) |
@@ -248,6 +248,7 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 
 Pour les films : titres **français et anglais** acceptés, sous-titre seul accepté (« Le Soldat de l'hiver »),
 et les suites se disent avec le numéro, en chiffre ou en lettres (« Iron Man 2 » / « Iron Man deux »).
+**Suites** : chaque film d'une saga est une réponse à part. Il se dit par son titre ou par « saga + numéro » (« Saw 7 », « Freddy 3 », « Les Tuche 4 »), en chiffres ou en lettres — le jeu transforme « deux… douze » en chiffres partout.
 
 ### Ajouter une catégorie sans toucher au code
 Dans le salon de l'écran hôte → **➕ Créer une catégorie perso** : nom, emoji et liste de mots.
@@ -422,6 +423,7 @@ qui-a-la-plus-grosse/
 | 15 | 21 catégories : Légumes, Épices & herbes, Régions, Départements, Races de chiens, Langues, Mythologie, Footballeurs, Clubs de foot, Marques de sport, de vêtements, de jouets, High-Tech, Séries TV, Star Wars, Personnages Disney, Contes & légendes, Rappeurs français, Rappeurs US, Moyens de transport, Mots anglais ; pack 🛍️ Marques |
 | 16 | **Correspondance phonétique** automatique (mot mal écrit par le micro → bonne orthographe) pour toutes les catégories ; Sites pornographiques, Catégories pornographiques, Positions sexuelles (pack 🔞) |
 | 17 | Films d'horreur, Comédies françaises, Chaînes de télé, Philosophes, Peintres, Présidents français, Théories du complot, Sauces, Sextoys, Bières |
+| 18 | **Toutes les suites** des sagas de films (horreur, comédies, animation, Pixar, Disney) ; un film se dit par son titre **ou** par son numéro (« Saw 7 » = Saw 3D, « Freddy 3 », « Shrek 3 ») ; nombres en lettres = en chiffres partout (« Saw sept » = « Saw 7 ») |
 
 ---
 
