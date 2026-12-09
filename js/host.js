@@ -199,7 +199,11 @@
         Sound.play("join");
       }
       const old = conns.get(p.id);
-      if (old && old !== conn) { try { old.close(); } catch (_) {} }
+      if (old && old !== conn) {
+        // ancienne connexion du même joueur : s'il s'agit d'un autre onglet encore ouvert, on lui dit de s'effacer
+        try { if (old.open) old.send({ t: "replaced" }); } catch (_) {}
+        setTimeout(() => { try { old.close(); } catch (_) {} }, 300);
+      }
       conn.pid = p.id;
       conns.set(p.id, conn);
       conn.send({ t: "welcome", pid: p.id, name: p.name });

@@ -13,7 +13,8 @@
   let peer = null, conn = null;
   let joined = false, connecting = false, kicked = false;
   let retryTimer = null;
-  let lastRx = 0;            // dernier message reçu de l'hôte (pour détecter une connexion morte)
+  let lastRx = 0;
+  let welcomedConn = null;   // connexion sur laquelle l'hôte nous a accueillis (« welcome »)            // dernier message reçu de l'hôte (pour détecter une connexion morte)
   let listener = null, micState = "", micDetail = "", myInterim = "", flushing = false;
   let lastInterimSent = 0;
   let prevPhase = null, prevBidder = null;
@@ -29,9 +30,14 @@
     try { conn && conn.close(); } catch (_) {}
     if (!peer || peer.destroyed || peer.disconnected) {
       try { peer && peer.destroy(); } catch (_) {}
-      peer = new window.Peer({ debug: 1 });
-      peer.on("open", openConn);
-      peer.on("error", (e) => {
+      const myPeer = new window.Peer({ debug: 1 });
+      peer = myPeer;
+      // Les événements d'un ancien « peer » (remplacé lors d'une reconnexion) sont ignorés :
+      // sinon sa fermeture relance une reconnexion, qui ferme la nouvelle connexion… en boucle.
+      const current = () => peer === myPeer;
+      myPeer.on("open", () => { if (current()) openConn(); });
+      myPeer.on("error", (e) => {
+        if (!current()) return;
         console.warn("PeerJS", e.type, e);
         if (e.type === "peer-unavailable") {
           if (!joined) { connecting = false; netBar(); showJoin("Partie introuvable. Vérifie le code (l'écran hôte doit être ouvert)."); }
@@ -40,23 +46,23 @@
           scheduleRetry();
         }
       });
-      peer.on("disconnected", () => { if (joined) scheduleRetry(); });
+      myPeer.on("disconnected", () => { if (current() && joined) scheduleRetry(); });
     } else {
       openConn();
     }
   }
 
   function openConn() {
-    conn = peer.connect(Net.peerId(code), { reliable: true });
+    const c = peer.connect(Net.peerId(code), { reliable: true });
+    conn = c;
+    const current = () => conn === c;   // même principe : on ignore les événements d'une ancienne connexion
     // une tentative qui n'aboutit pas en 5 s est relancée (sinon le téléphone peut rester bloqué sur « Connexion… »)
-    const attempt = conn;
-    setTimeout(() => { if (joined && !kicked && conn === attempt && !attempt.open) forceReconnect(); }, 5000);
-    conn.on("open", () => {
-      conn.send({ t: "hello", name: myName, pid: savedPidFor(code) });
-    });
-    conn.on("data", (m) => { lastRx = Date.now(); onMessage(m); });
-    conn.on("close", () => { if (!kicked && joined) scheduleRetry(); });
-    conn.on("error", () => { if (joined) scheduleRetry(); });
+    // idem si la connexion s'ouvre mais que l'hôte ne nous accueille pas (message « hello » perdu)
+    setTimeout(() => { if (joined && !kicked && current() && (!c.open || welcomedConn !== c)) forceReconnect(); }, 5000);
+    c.on("open", () => { if (current()) c.send({ t: "hello", name: myName, pid: savedPidFor(code) }); });
+    c.on("data", (m) => { if (!current()) return; lastRx = Date.now(); onMessage(m); });
+    c.on("close", () => { if (current() && !kicked && joined) scheduleRetry(); });
+    c.on("error", () => { if (current() && joined) scheduleRetry(); });
   }
 
   function scheduleRetry(delay = 1000) {
@@ -104,7 +110,7 @@
   function onMessage(msg) {
     if (!msg) return;
     if (msg.t === "welcome") {
-      pid = msg.pid; joined = true; connecting = false;
+      pid = msg.pid; joined = true; connecting = false; welcomedConn = conn;
       myName = msg.name;
       localStorage.setItem("qalpg-pid-" + code, pid);
       localStorage.setItem("qalpg-last-code", code);
@@ -115,6 +121,12 @@
     } else if (msg.t === "state") {
       S = msg.s; pid = msg.you || pid;
       onState();
+    } else if (msg.t === "replaced") {
+      // le même joueur s'est connecté depuis un autre onglet / appareil : on s'efface au lieu de se battre pour la place
+      kicked = true; joined = false;
+      try { conn.close(); } catch (_) {}
+      stopMic();
+      showJoin("Ton profil est maintenant utilisé sur un autre onglet ou appareil. Appuie sur « C'est parti » pour le reprendre ici.");
     } else if (msg.t === "kicked") {
       kicked = true; joined = false;
       try { conn.close(); } catch (_) {}
