@@ -123,7 +123,7 @@ C'est tout : le QR code et le lien générés par l'écran hôte pointeront auto
 
 ## 📚 Catégories
 
-58 catégories sont fournies, rangées en **packs** (nombre de réponses acceptées, variantes non comptées).
+79 catégories sont fournies, rangées en **packs** (nombre de réponses acceptées, variantes non comptées).
 
 ### 📦 Packs
 Dans le salon, les catégories sont regroupées par thème. Chaque pack a une case pour **tout cocher / tout décocher**,
@@ -133,16 +133,17 @@ d'une partie à l'autre. Une partie ne tire que parmi les catégories cochées.
 | Pack | Catégories |
 |---|---|
 | 🎮 Jeux vidéo | Ubisoft, Rockstar, Call of Duty, Jeux Nintendo, Pokémon, Protagonistes de jeux vidéo, Champions de LoL, Agents de Valorant, Consoles |
-| 🎬 Films & séries | Marvel, DC, Pixar, Disney, Films d'animation, Séries d'animation, Dessins animés de notre enfance, Netflix |
+| 🎬 Films & séries | Marvel, DC, Pixar, Disney, Films d'animation, Séries d'animation, Dessins animés de notre enfance, Netflix, Séries TV, Star Wars |
 | 🎌 Animés | Animés, Personnages de One Piece, de Naruto, de Dragon Ball |
-| 🦸 Personnages | Super-héros, Méchants, Harry Potter, Simpson |
-| 🎵 Musique | 4 catégories de chanteurs/chanteuses, Genres musicaux |
+| 🦸 Personnages | Super-héros, Méchants, Harry Potter, Simpson, Personnages Disney, Contes & légendes |
+| 🎵 Musique | 4 catégories de chanteurs/chanteuses, Genres musicaux, Rappeurs français, Rappeurs US |
 | 📱 Internet & créateurs | Streamers, Streameuses, Réseaux sociaux & applis |
-| 🍔 Manger & boire | Fruits, Viennoiseries, Fast-foods, Sodas, Marques d'eau |
-| 🌍 Géographie | Pays du monde, Capitales du monde, Villes de France |
-| 🧠 Culture générale | Personnages historiques, Animaux, Matières scolaires, Maladies, Métiers, Planètes & astres, Instruments de musique |
-| ⚽ Sport | Sports |
-| 🎲 Divers | Couleurs, Voitures, Vêtements, Fêtes, Prénoms masculins/féminins |
+| 🍔 Manger & boire | Fruits, Viennoiseries, Fast-foods, Sodas, Marques d'eau, Légumes, Épices & herbes |
+| 🌍 Géographie | Pays du monde, Capitales du monde, Villes de France, Régions, Départements |
+| 🧠 Culture générale | Personnages historiques, Animaux, Matières scolaires, Maladies, Métiers, Planètes & astres, Instruments de musique, Races de chiens, Langues du monde, Dieux & créatures mythologiques |
+| ⚽ Sport | Sports, Footballeurs, Clubs de foot, Marques de sport |
+| 🛍️ Marques | Marques de vêtements, Marques de jouets, Marques High-Tech |
+| 🎲 Divers | Couleurs, Voitures, Vêtements, Fêtes, Moyens de transport, Mots anglais utilisés en français, Prénoms masculins/féminins |
 | 🔞 Adulte | Alcools, Actrices X, Insultes — **décoché par défaut**, « Tout cocher » ne le coche pas : il faut le cocher volontairement |
 | ⭐ Mes catégories | tes catégories perso créées depuis l'écran |
 
@@ -208,6 +209,27 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🎸 Instruments de musique | 149 | les variantes (guitare électrique, saxophone ténor) comptent à part |
 | 📲 Réseaux sociaux & applis | 134 | réseaux actuels et anciens (MSN, Skyblog), messageries, applis de rencontre, plateformes vidéo |
 | 🏅 Sports | 214 | disciplines (saut en hauteur, ski de fond…) comptent à part |
+| 🥕 Légumes | 143 | champignons, légumes secs et variétés connues (ratte, charlotte) acceptés |
+| 🌿 Épices & herbes | 137 | épices, herbes aromatiques, mélanges (ras el hanout, herbes de Provence) |
+| 🇫🇷 Régions françaises | 78 | régions actuelles, anciennes régions (avant 2016), provinces historiques et outre-mer ; « PACA » accepté |
+| 🗺️ Départements français | 101 | par le **nom** ; « 93 » / « neuf trois » accepté pour la Seine-Saint-Denis |
+| 🐕 Races de chiens | 184 | « berger belge malinois » = « malinois » |
+| 🗣️ Langues du monde | 184 | langues vivantes, anciennes, régionales et inventées (klingon, elfique) |
+| ⚡ Dieux & créatures mythologiques | 319 | grecs, romains, nordiques, égyptiens, hindous, japonais…, héros et créatures |
+| ⚽ Footballeurs | 382 | nom seul ou nom complet = 1 réponse ; joueurs et joueuses, actuels et légendes |
+| 🏟️ Clubs de foot | 253 | « PSG », « OM », « Barça » acceptés |
+| 👟 Marques de sport | 183 | dont marques Decathlon (Kipsta, Kalenji…) |
+| 🛍️ Marques de vêtements | 254 | prêt-à-porter, streetwear, luxe, enfants |
+| 🧸 Marques de jouets | 152 | fabricants **et** gammes célèbres (Barbie, Hot Wheels, Nerf) |
+| 💻 Marques High-Tech | 212 | informatique, téléphones, audio, photo, composants, électroménager connecté |
+| 📺 Séries TV | 355 | toutes plateformes, séries françaises et étrangères, anciennes et récentes |
+| 🌌 Star Wars : films & personnages | 255 | films (titre ou « épisode 4 ») et personnages ; **pas** les lieux ni les vaisseaux |
+| 🏰 Personnages Disney | 319 | classiques, Disney Channel, films live ; **pas** Pixar, Marvel ni Star Wars |
+| 🎤 Rappeurs français | 216 | rappeurs, rappeuses et groupes (PNL, IAM, 113) |
+| 🇺🇸 Rappeurs US | 309 | rappeurs, rappeuses et groupes (Migos, Wu-Tang Clan) |
+| 🚗 Moyens de transport | 194 | terre, air, mer, animaux de monte, engins (pelleteuse, dameuse) |
+| 📖 Personnages de contes & légendes | 237 | Perrault, Grimm, Andersen, fables, légendes arthuriennes, contes du monde |
+| 🇬🇧 Mots anglais utilisés en français | 462 | mots courants (week-end, parking, selfie…) |
 | 👦 Prénoms masculins | ≈2 760 | fichier à part `js/categories-prenoms.js` ; **chaque orthographe = 1 point**, toutes débloquées d'un coup (voir plus bas) |
 | 👧 Prénoms féminins | ≈2 755 | prénoms mixtes (Camille, Charlie…) dans les deux |
 
@@ -350,6 +372,7 @@ qui-a-la-plus-grosse/
 - **Mots de remplissage par catégorie** (`ignore`) : ils ne sont jamais reconnus comme réponse, même approximativement (« la ville de Brest » ne valide plus « Lille »).
 - **Pack 🎌 Animés à part** (décision de l'auteur), avec les personnages de One Piece, Naruto et Dragon Ball.
 - **Pack 🔞 Adulte** : décoché par défaut (le jeu passe en stream), y compris pour les sélections déjà mémorisées.
+- **Star Wars** : films et personnages seulement (pas les planètes ni les vaisseaux). **Personnages Disney** : sans Pixar, Marvel ni Star Wars.
 - **Insultes** : pas d'insultes visant un groupe (origine, religion, orientation, handicap).
 - **Classements à valider** : Christine and the Queens rangé chez les chanteurs (l'artiste se présente comme un homme) ; Céline Dion dans les francophones.
 
@@ -374,6 +397,7 @@ qui-a-la-plus-grosse/
 | 12 | Reconnexion automatique quand un joueur change d'appli ou verrouille son téléphone ; 45 s de grâce avant d'être considéré absent |
 | 13 | Correctif : profil qui clignotait (reconnexion en boucle après une coupure) ; un même joueur ouvert dans 2 onglets ne se bat plus pour la place |
 | 14 | **Jokers** : 18 jokers (un par joueur, tiré au hasard), phase d'activation au début de chaque manche, annonces, effets sur le défi et les scores |
+| 15 | 21 catégories : Légumes, Épices & herbes, Régions, Départements, Races de chiens, Langues, Mythologie, Footballeurs, Clubs de foot, Marques de sport, de vêtements, de jouets, High-Tech, Séries TV, Star Wars, Personnages Disney, Contes & légendes, Rappeurs français, Rappeurs US, Moyens de transport, Mots anglais ; pack 🛍️ Marques |
 
 ---
 
