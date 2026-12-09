@@ -51,7 +51,7 @@
   };
 
   let index = null;             // index du dictionnaire de la catégorie en cours
-  let bidEndAt = 0, endAt = 0, lateUntil = 0;
+  let bidEndAt = 0, endAt = 0;
   let peer = null, netStatus = "off";
   const conns = new Map();      // playerId -> connexion
   let listener = null;
@@ -209,16 +209,17 @@
       case "bid": placeBid(pid, Number(msg.value)); break;
       case "pass": pass(pid); break;
       case "speech":
-        if (pid === S.challenger && (S.phase === "challenge" || Date.now() < lateUntil)) handleSpeech(msg.text, msg.alts, "voix");
+        if (pid === S.challenger && (S.phase === "challenge" || S.phase === "finishing")) handleSpeech(msg.text, msg.alts, "voix");
         break;
       case "interim":
-        if (pid === S.challenger && S.phase === "challenge") { S.interim = String(msg.text || "").slice(0, 200); update(); }
+        if (pid === S.challenger && (S.phase === "challenge" || S.phase === "finishing")) { S.interim = String(msg.text || "").slice(0, 200); update(); }
         break;
       case "mic":
         if (pid === S.challenger) { S.micState = String(msg.state || ""); update(); }
         break;
       case "vote": vote(pid, msg.w, msg.yes); break;
       case "done": if (pid === S.challenger && S.phase === "challenge") endChallenge(); break;
+      case "flushed": if (pid === S.challenger) finishReview(); break;
     }
   }
 
@@ -350,12 +351,31 @@
     update();
   }
 
+  /**
+   * Fin du temps : on ne coupe pas la phrase en cours. Phase « finishing » :
+   * le micro arrête d'écouter mais termine l'analyse de ce qui a déjà été dit,
+   * les derniers mots sont comptés, puis on passe à la vérification.
+   */
   function endChallenge() {
     if (S.phase !== "challenge") return;
     Sound.play("end");
-    S.phase = "review"; S.interim = ""; S.remaining = 0;
-    lateUntil = Date.now() + 2500; // derniers résultats du micro encore acceptés
-    later(stopLocalMic, 1500);
+    S.phase = "finishing"; S.remaining = 0;
+    const ch = P(S.challenger);
+    if (ch && ch.local) {
+      if (listener && listener.active) listener.finish(finishReview, 4000);
+      else later(finishReview, 400);
+      later(finishReview, 5000);  // filet de sécurité
+    } else if (ch && isActive(ch)) {
+      later(finishReview, 6000);  // le téléphone répond « flushed » dès qu'il a fini ; sinon on n'attend pas plus
+    } else {
+      later(finishReview, 400);
+    }
+    update();
+  }
+  function finishReview() {
+    if (S.phase !== "finishing") return;
+    S.phase = "review"; S.interim = "";
+    stopLocalMic();
     update();
   }
 
@@ -478,10 +498,10 @@
     listener = new Listener({
       onFinal: (t, alts) => {
         const ch = P(S.challenger);
-        if (ch && ch.local && (S.phase === "challenge" || Date.now() < lateUntil)) handleSpeech(t, alts, "voix");
+        if (ch && ch.local && (S.phase === "challenge" || S.phase === "finishing")) handleSpeech(t, alts, "voix");
       },
       onInterim: (t) => {
-        if (S.phase === "challenge") { S.interim = t; update(); }
+        if (S.phase === "challenge" || S.phase === "finishing") { S.interim = t; update(); }
       },
       onState: (st, detail) => { S.micState = st + (detail ? " (" + detail + ")" : ""); update(); },
     });
@@ -629,12 +649,12 @@
     renderScoreboard();
     const stage = $("#stage");
     const html = ({
-      draw: viewDraw, bidding: viewBidding, countdown: viewCountdown, challenge: viewChallenge,
+      draw: viewDraw, bidding: viewBidding, countdown: viewCountdown, challenge: viewChallenge, finishing: viewChallenge,
       review: viewReview, roundEnd: viewRoundEnd, gameEnd: viewGameEnd,
     }[S.phase] || (() => ""))();
     renderInto(stage, html);
     if (S.phase === "draw") animateDraw();
-    if (S.phase === "challenge") {
+    if (S.phase === "challenge" || S.phase === "finishing") {
       const list = $(".words", stage);
       if (list) list.scrollTop = list.scrollHeight;
     }
@@ -750,10 +770,11 @@
           ${count >= S.target ? `<div class="reached-label">🎉 Objectif atteint ! Continue pour des points bonus</div>` : ""}
         </div>
         <div class="timer ${S.remaining <= 10 ? "danger" : ""}">
-          <div class="time">${S.remaining}s</div>
+          <div class="time">${S.phase === "finishing" ? "⏳" : S.remaining + "s"}</div>
           <div class="bar"><div style="width:${tpct}%"></div></div>
         </div>
       </div>
+      ${S.phase === "finishing" ? `<div class="flash finishing">⏱️ Temps écoulé ! Analyse des derniers mots…</div>` : ""}
       ${lastWord && lastWord.type === "dupe" ? `<div class="flash pass">Déjà dit : ${esc(lastWord.word)}</div>` : ""}
       <div class="words">${S.found.map((f, i) => `<span class="word ${f.bonus ? "bonus " : ""}${lastWord && lastWord.type === "word" && lastWord.word === f.word ? "new" : ""}">${esc(f.word)}</span>`).join("")}</div>
       <div class="interim">${S.interim ? "💬 " + esc(S.interim) : "&nbsp;"}</div>
@@ -761,7 +782,7 @@
         <span>${micLabel()}</span>
         ${ch && ch.local ? `<button class="btn small ghost" data-act="micRestart">🔄 Relancer le micro</button>` : ""}
         <form id="manualForm" class="row inline"><input id="manualWord" placeholder="Ajouter un mot au clavier (secours / modération)" autocomplete="off"><button class="btn small">➕</button></form>
-        <button class="btn small danger" data-act="endNow">⏹️ Terminer</button>
+        ${S.phase === "challenge" ? `<button class="btn small danger" data-act="endNow">⏹️ Terminer</button>` : ""}
       </div>`;
   }
 
@@ -901,7 +922,7 @@
       const inp = $("#manualWord");
       const v = inp.value.trim();
       inp.value = "";
-      if (v && (S.phase === "challenge" || S.phase === "review")) handleSpeech(v, null, "clavier");
+      if (v && (S.phase === "challenge" || S.phase === "finishing" || S.phase === "review")) handleSpeech(v, null, "clavier");
     }
   });
 

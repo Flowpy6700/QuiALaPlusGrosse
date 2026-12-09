@@ -55,6 +55,9 @@ En cas de coupure, le téléphone **se reconnecte tout seul** et retrouve son sc
 - Joueur **sur téléphone** → c'est le micro de son téléphone ; les mots s'affichent en direct sur l'écran principal.
 - L'hôte dispose d'un champ **« Ajouter un mot au clavier »** (secours si le micro plante, ou modération)
   et d'un bouton **Terminer**.
+- **Fin du temps** : la phrase commencée avant la fin n'est pas coupée. L'écran affiche « ⏱️ Temps écoulé ! Analyse des derniers mots… »
+  pendant 1 à 4 secondes : le micro arrête d'écouter (ce qui est dit **après** la fin ne compte pas), mais tout ce qui a été dit
+  **avant** la fin est analysé et compté, puis on passe à la vérification.
 
 ---
 
@@ -306,6 +309,7 @@ qui-a-la-plus-grosse/
   - Les prénoms composés courants (Jean-Pierre, Marie-Claire…) comptent pour **un seul** prénom. Dire « Jean » puis « Pierre » avec une pause = 2 prénoms ; « Jean Pierre » d'un trait = Jean-Pierre.
 - **iPhone** : Safari n'accepte de lancer la reconnaissance vocale que **directement** dans un toucher de l'écran. Le micro ne démarre donc pas tout seul au décompte sur iPhone : le joueur appuie sur « 🎤 Activer le micro ». (Bug corrigé en version 5 : le bouton faisait une attente avant de lancer le micro, ce que Safari refusait → « Micro refusé ».)
 - **Numéro de version** : `APP_VERSION` dans `js/common.js` est affiché en haut à droite. À chaque mise en ligne, l'augmenter **et** remplacer `?v=N` dans les balises `<script>`/`<link>` des pages HTML, pour que les téléphones chargent les nouveaux fichiers au lieu de l'ancienne version en cache.
+- **Fin du temps (décision de l'auteur)** : la phrase en cours est terminée d'analyser et comptée après le chrono. Technique : phase `finishing` ; `Listener.finish()` (`js/common.js`) appelle `stop()` de la reconnaissance (qui coupe l'écoute mais renvoie le résultat final de l'audio déjà capté) ; si aucun résultat final n'arrive en 4 s, la dernière transcription provisoire est validée. Le téléphone prévient l'hôte avec le message `flushed` (sinon l'hôte passe à la suite après 6 s).
 - **Mots de remplissage par catégorie** (`ignore`) : ils ne sont jamais reconnus comme réponse, même approximativement (« la ville de Brest » ne valide plus « Lille »).
 - **Pack 🎌 Animés à part** (décision de l'auteur), avec les personnages de One Piece, Naruto et Dragon Ball.
 - **Pack 🔞 Adulte** : décoché par défaut (le jeu passe en stream), y compris pour les sélections déjà mémorisées.
@@ -329,6 +333,7 @@ qui-a-la-plus-grosse/
 | 8 | **Packs** de catégories (accordéon, tout cocher/décocher, mémorisé) ; pack 🔞 Adulte décoché par défaut ; Actrices X, Insultes ; prénoms : chaque orthographe = 1 point, débloquées d'un coup |
 | 9 | 17 catégories : Fruits, Villes de France, Pays, Capitales, Personnages historiques, Animés, One Piece, Naruto, Dragon Ball, Animaux, Matières scolaires, Méchants, Fêtes, Vêtements, Maladies, Films d'animation, Protagonistes de jeux vidéo ; packs 🎌 Animés, 🌍 Géographie, 🧠 Culture générale |
 | 10 | 13 catégories : Pokémon, Jeux Nintendo, LoL, Valorant, Consoles, Séries d'animation, Dessins animés de notre enfance, Simpson, Métiers, Planètes & astres, Instruments, Réseaux sociaux, Sports ; pack ⚽ Sport |
+| 11 | Fin du temps : la phrase en cours au moment du « 0 » est analysée et comptée (phase « Analyse des derniers mots… ») au lieu d'être perdue |
 
 ---
 

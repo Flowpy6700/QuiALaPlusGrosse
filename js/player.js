@@ -13,7 +13,7 @@
   let peer = null, conn = null;
   let joined = false, connecting = false, kicked = false;
   let retryTimer = null;
-  let listener = null, micState = "", micDetail = "", myInterim = "";
+  let listener = null, micState = "", micDetail = "", myInterim = "", flushing = false;
   let lastInterimSent = 0;
   let prevPhase = null, prevBidder = null;
   const app = $("#app");
@@ -124,9 +124,17 @@
     if (amChallenger && (S.phase === "countdown" || S.phase === "challenge")) {
       // sur iPhone, un démarrage sans toucher de l'écran est refusé : le joueur appuie sur « Activer le micro »
       if ((!listener || !listener.active) && !isIOS) startMic();
+    } else if (amChallenger && S.phase === "finishing") {
+      // fin du temps : le micro termine d'analyser la phrase en cours, l'envoie, puis prévient l'hôte
+      if (!flushing) {
+        flushing = true;
+        if (listener && listener.active) listener.finish(() => send({ t: "flushed" }), 4000);
+        else send({ t: "flushed" });
+      }
     } else if (listener && listener.active && S.phase !== "challenge") {
       setTimeout(() => { if (!S || S.phase !== "challenge") stopMic(); }, 1500);
     }
+    if (S.phase !== "finishing") flushing = false;
     // sons & vibrations
     if (S.phase !== prevPhase) {
       if (S.phase === "challenge") Sound.play("go");
@@ -153,7 +161,7 @@
     if (!joined || !S) return;
     document.body.dataset.phase = S.phase;
     const v = ({
-      lobby: vLobby, draw: vDraw, bidding: vBidding, countdown: vCountdown, challenge: vChallenge,
+      lobby: vLobby, draw: vDraw, bidding: vBidding, countdown: vCountdown, challenge: vChallenge, finishing: vChallenge,
       review: vReview, roundEnd: vRoundEnd, gameEnd: vGameEnd,
     }[S.phase] || vLobby)();
     const m = me();
@@ -237,9 +245,10 @@
     return `${catTitle()}
       <div class="challenge-grid phone">
         <div class="counter ${count >= S.target ? "reached" : ""}"><div class="count">${count}<span>/${S.target}</span></div><div class="bar"><div style="width:${pct}%"></div></div></div>
-        <div class="timer ${S.remaining <= 10 ? "danger" : ""}"><div class="time">${S.remaining}s</div></div>
+        <div class="timer ${S.remaining <= 10 ? "danger" : ""}"><div class="time">${S.phase === "finishing" ? "⏳" : S.remaining + "s"}</div></div>
       </div>
-      ${amCh ? micBlock() + `<button class="btn small ghost" data-act="done">⏹️ J'ai fini</button>` : `<p class="muted">🎤 ${esc(nameOf(S.challenger))} parle…</p>`}
+      ${S.phase === "finishing" ? `<p class="flash finishing">⏱️ Temps écoulé ! Analyse des derniers mots…</p>`
+        : amCh ? micBlock() + `<button class="btn small ghost" data-act="done">⏹️ J'ai fini</button>` : `<p class="muted">🎤 ${esc(nameOf(S.challenger))} parle…</p>`}
       <div class="words small-words">${S.found.slice(-40).map(f => `<span class="word">${esc(f.word)}</span>`).join("")}</div>`;
   }
 

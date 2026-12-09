@@ -3,7 +3,7 @@
  */
 (function () {
   const PEER_PREFIX = "qalpg-v1-";
-  const APP_VERSION = "10"; // à augmenter à chaque mise en ligne (affiché en haut à droite)
+  const APP_VERSION = "11"; // à augmenter à chaque mise en ligne (affiché en haut à droite)
   const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
   /* ---------------- Aides ---------------- */
@@ -82,6 +82,9 @@
       this.onState = onState || (() => {});
       this.active = false;
       this.rec = null;
+      this._pending = "";     // phrase en cours, pas encore validée par la reconnaissance
+      this._finishCb = null;
+      this._finishTimer = null;
     }
     static supported() { return !!SR; }
     start() {
@@ -110,7 +113,8 @@
             interim += r[0].transcript + " ";
           }
         }
-        this.onInterim(interim.trim());
+        this._pending = interim.trim();
+        this.onInterim(this._pending);
       };
       rec.onerror = (e) => {
         if (this.rec !== rec) return;
@@ -126,6 +130,8 @@
         this.rec = null;
         if (this.active) {
           setTimeout(() => { if (this.active && !this.rec) this._spawn(); }, 120);
+        } else if (this._finishCb) {
+          this._finishDone();
         } else {
           this.onState("stopped");
         }
@@ -133,7 +139,37 @@
       this.rec = rec;
       try { rec.start(); } catch (e) { this.onState("error", e.message); }
     }
+    /**
+     * Fin du temps : on arrête d'écouter SANS jeter la phrase en cours.
+     * La reconnaissance renvoie le résultat final de ce qui a déjà été dit, puis on appelle `cb`.
+     * Si rien n'arrive avant `maxMs`, la dernière phrase entendue (provisoire) est validée telle quelle.
+     */
+    finish(cb, maxMs = 4000) {
+      this.active = false;
+      this._finishCb = cb || (() => {});
+      clearTimeout(this._finishTimer);
+      const r = this.rec;
+      if (!r) { this._finishDone(); return; }
+      this._finishTimer = setTimeout(() => this._finishDone(), maxMs);
+      try { r.stop(); } catch (_) { this._finishDone(); }
+    }
+    _finishDone() {
+      const cb = this._finishCb;
+      if (!cb) return;
+      this._finishCb = null;
+      clearTimeout(this._finishTimer);
+      this.rec = null;
+      const p = this._pending;
+      this._pending = "";
+      if (p) this.onFinal(p, []);
+      this.onInterim("");
+      this.onState("stopped");
+      cb();
+    }
     stop() {
+      this._finishCb = null;
+      clearTimeout(this._finishTimer);
+      this._pending = "";
       this.active = false;
       const r = this.rec;
       this.rec = null;

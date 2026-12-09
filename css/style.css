@@ -253,3 +253,5 @@ body.player .center-stack { gap: 12px; }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+.flash.finishing { padding: 10px 14px; border-radius: 12px; background: rgba(255, 200, 60, 0.15); border: 1px solid rgba(255, 200, 60, 0.5); color: #ffd36b; }
