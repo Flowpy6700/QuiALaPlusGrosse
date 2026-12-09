@@ -12,8 +12,13 @@
   const SS_STATE = "qalpg-host-state";
 
   /* ===================== État ===================== */
-  const defaults = { rounds: 5, duration: 60, bidTime: 20, enabled: null };
+  const defaults = { rounds: 5, duration: 60, bidTime: 20, disabled: [], adultOn: [] };
   const settings = Object.assign({}, defaults, safeJSON(localStorage.getItem(LS_SETTINGS)) || {});
+  // Migration (v8) : on mémorise désormais les catégories DÉCOCHÉES, pour que les nouvelles
+  // catégories ajoutées dans une mise à jour soient cochées d'office.
+  if (settings.enabled !== undefined) { delete settings.enabled; settings.disabled = []; }
+  if (!Array.isArray(settings.disabled)) settings.disabled = [];
+  if (!Array.isArray(settings.adultOn)) settings.adultOn = [];
   let customCats = safeJSON(localStorage.getItem(LS_CUSTOM)) || [];
 
   const S = {
@@ -54,10 +59,44 @@
 
   function safeJSON(s) { try { return JSON.parse(s); } catch (_) { return null; } }
   function allCats() { return window.QALPG_CATEGORIES.concat(customCats); }
-  function enabledCats() {
+  // Pack 🔞 Adulte : décoché par défaut (opt-in), il faut le cocher volontairement.
+  const ADULT = new Set(((window.QALPG_PACKS || []).find(p => p.id === "adulte") || { cats: [] }).cats);
+  const isEnabled = (id) => ADULT.has(id) ? settings.adultOn.includes(id) : !settings.disabled.includes(id);
+  function enabledCats() { return allCats().filter(c => isEnabled(c.id)); }
+  function saveSettings() { localStorage.setItem(LS_SETTINGS, JSON.stringify(settings)); }
+  function setEnabled(ids, on) {
+    const set = new Set(settings.disabled), adult = new Set(settings.adultOn);
+    ids.forEach(id => {
+      if (ADULT.has(id)) on ? adult.add(id) : adult.delete(id);
+      else on ? set.delete(id) : set.add(id);
+    });
+    settings.disabled = [...set];
+    settings.adultOn = [...adult];
+    saveSettings();
+  }
+  /** Packs avec leurs catégories réelles (catégories sans pack -> Divers, perso -> Mes catégories). */
+  function packsWithCats() {
     const all = allCats();
-    const en = settings.enabled ? all.filter(c => settings.enabled.includes(c.id)) : all;
-    return en.length ? en : all;
+    const byId = new Map(all.map(c => [c.id, c]));
+    const placed = new Set();
+    const packs = (window.QALPG_PACKS || []).map(p => {
+      const cats = p.custom ? customCats.slice() : p.cats.map(id => byId.get(id)).filter(Boolean);
+      cats.forEach(c => placed.add(c.id));
+      return Object.assign({}, p, { list: cats });
+    });
+    const orphans = all.filter(c => !placed.has(c.id));
+    if (orphans.length) {
+      let divers = packs.find(p => p.id === "divers");
+      if (!divers) { divers = { id: "divers", name: "Divers", emoji: "🎲", list: [] }; packs.push(divers); }
+      divers.list = divers.list.concat(orphans);
+    }
+    return packs.filter(p => p.list.length);
+  }
+  const sizeCache = new Map();
+  function catSize(c) {
+    const k = c.id + "|" + c.words.length;
+    if (!sizeCache.has(k)) sizeCache.set(k, M.buildIndex(c).size);
+    return sizeCache.get(k);
   }
   const P = (id) => S.players.find(p => p.id === id);
   const nameOf = (id) => (P(id) || {}).name || "?";
@@ -200,6 +239,7 @@
   /* ===================== Déroulement ===================== */
   function startGame(resume) {
     readSettings();
+    if (!enabledCats().length) { alert("Coche au moins une catégorie (ou un pack) pour lancer la partie."); return; }
     const ready = S.players.filter(isActive);
     if (ready.length < 2) { alert("Il faut au moins 2 joueurs (locaux ou connectés) pour lancer la partie."); return; }
     if (!resume) {
@@ -367,6 +407,15 @@
     // si ce mot avait été mis dans les inconnus avant, on l'enlève
     S.rejected = S.rejected.filter(r => r.w !== M.normalize(said));
     added.push(word);
+    // Prénoms : une orthographe débloque toutes les autres (+1 chacune)
+    const group = index && index.groups && index.groups.get(word);
+    if (group) {
+      for (const other of group) {
+        if (other === word || S.found.some(x => x.word === other)) continue;
+        S.found.push({ word: other, said, by, bonus: true, removed: false });
+        added.push(other);
+      }
+    }
     S.lastEvent = { type: "word", word, at: Date.now() };
     Sound.play("word");
   }
@@ -518,17 +567,44 @@
     btnR.textContent = `▶️ Reprendre (manche ${S.round + 1}/${S.totalRounds})`;
   }
 
+  const openPacks = new Set();
   function renderCats() {
-    const all = allCats();
-    const en = settings.enabled || all.map(c => c.id);
-    renderInto($("#catList"), all.map(c => `
-      <label class="cat-chip ${en.includes(c.id) ? "on" : ""}">
-        <input type="checkbox" data-cat="${esc(c.id)}" ${en.includes(c.id) ? "checked" : ""}>
-        <span>${esc(c.emoji || "🎯")} ${esc(c.name)}</span>
-        <span class="muted small">${M.buildIndex(c).size} mots</span>
-        ${c.custom ? `<button type="button" class="icon-btn" data-act="editcat" data-id="${esc(c.id)}" title="Modifier">✏️</button>
-                      <button type="button" class="icon-btn" data-act="delcat" data-id="${esc(c.id)}" title="Supprimer">🗑️</button>` : ""}
-      </label>`).join(""));
+    const packs = packsWithCats();
+    const total = allCats().length, on = enabledCats().length;
+    renderInto($("#catList"), `
+      <div class="packs-head">
+        <span><b>${on}</b> / ${total} catégories cochées</span>
+        <span class="row">
+          <button type="button" class="btn small ghost" data-act="catsAll" title="Sauf le pack 🔞 Adulte, à cocher à part">✅ Tout cocher</button>
+          <button type="button" class="btn small ghost" data-act="catsNone">⬜ Tout décocher</button>
+        </span>
+      </div>
+      ${packs.map(p => {
+        const n = p.list.filter(c => isEnabled(c.id)).length;
+        const state = n === 0 ? "none" : n === p.list.length ? "all" : "some";
+        const open = openPacks.has(p.id);
+        return `<div class="pack ${open ? "open" : ""} ${state}">
+          <div class="pack-head">
+            <input type="checkbox" class="pack-check" data-pack="${esc(p.id)}" ${state === "all" ? "checked" : ""} data-some="${state === "some" ? 1 : 0}" title="Cocher / décocher tout le pack" aria-label="Tout le pack ${esc(p.name)}">
+            <button type="button" class="pack-name" data-act="packToggle" data-id="${esc(p.id)}" aria-expanded="${open}" title="Voir les catégories du pack">
+              <span>${esc(p.emoji)} ${esc(p.name)}</span>
+              <span class="pack-count">${n}/${p.list.length}</span>
+              <span class="pack-arrow">${open ? "▾" : "▸"}</span>
+            </button>
+          </div>
+          <div class="pack-body">${p.list.map(c => `
+            <label class="cat-chip ${isEnabled(c.id) ? "on" : ""}">
+              <input type="checkbox" data-cat="${esc(c.id)}" ${isEnabled(c.id) ? "checked" : ""}>
+              <span>${esc(c.emoji || "🎯")} ${esc(c.name)}</span>
+              <span class="muted small">${catSize(c)} mots</span>
+              ${c.custom ? `<button type="button" class="icon-btn" data-act="editcat" data-id="${esc(c.id)}" title="Modifier">✏️</button>
+                            <button type="button" class="icon-btn" data-act="delcat" data-id="${esc(c.id)}" title="Supprimer">🗑️</button>` : ""}
+            </label>`).join("")}
+          </div>
+        </div>`;
+      }).join("")}`);
+    // case à cocher « à moitié » quand le pack est partiellement coché
+    $("#catList").querySelectorAll("input[data-some='1']").forEach(i => { i.indeterminate = true; });
   }
 
   function readSettings() {
@@ -536,7 +612,7 @@
     settings.rounds = clamp($("#setRounds").value, 1, 50, 5);
     settings.duration = clamp($("#setDuration").value, 10, 300, 60);
     settings.bidTime = clamp($("#setBidTime").value, 0, 120, 20);
-    localStorage.setItem(LS_SETTINGS, JSON.stringify(settings));
+    saveSettings();
   }
 
   /* ===================== Rendu : jeu ===================== */
@@ -679,7 +755,7 @@
         </div>
       </div>
       ${lastWord && lastWord.type === "dupe" ? `<div class="flash pass">Déjà dit : ${esc(lastWord.word)}</div>` : ""}
-      <div class="words">${S.found.map((f, i) => `<span class="word ${lastWord && lastWord.type === "word" && lastWord.word === f.word ? "new" : ""}">${esc(f.word)}</span>`).join("")}</div>
+      <div class="words">${S.found.map((f, i) => `<span class="word ${f.bonus ? "bonus " : ""}${lastWord && lastWord.type === "word" && lastWord.word === f.word ? "new" : ""}">${esc(f.word)}</span>`).join("")}</div>
       <div class="interim">${S.interim ? "💬 " + esc(S.interim) : "&nbsp;"}</div>
       <div class="challenge-foot">
         <span>${micLabel()}</span>
@@ -705,7 +781,7 @@
           <h3>✅ Mots validés (${S.found.filter(f => !f.removed).length})</h3>
           <p class="hint">Clique sur un mot pour le refuser / le remettre (décision de l'hôte).</p>
           <div class="words review-words">${S.found.map((f, i) => `
-            <button class="word ${f.removed ? "removed" : ""}" data-act="toggleFound" data-i="${i}" title="dit : ${esc(f.said)} (${esc(f.by)})">${esc(f.word)}</button>`).join("") || `<span class="muted">Aucun mot reconnu.</span>`}
+            <button class="word ${f.bonus ? "bonus " : ""}${f.removed ? "removed" : ""}" data-act="toggleFound" data-i="${i}" title="dit : ${esc(f.said)} (${f.bonus ? "autre orthographe" : esc(f.by)})">${esc(f.word)}</button>`).join("") || `<span class="muted">Aucun mot reconnu.</span>`}
           </div>
           ${S.dupes ? `<p class="muted small">${S.dupes} doublon(s) ignoré(s).</p>` : ""}
         </section>
@@ -789,6 +865,13 @@
       case "next": afterRound(); break;
       case "replay": startGame(false); break;
       case "lobby": goLobby(); break;
+      case "catsAll": setEnabled(allCats().filter(c => !ADULT.has(c.id)).map(c => c.id), true); renderCats(); break;
+      case "catsNone": setEnabled(allCats().map(c => c.id), false); renderCats(); break;
+      case "packToggle": {
+        const id = b.dataset.id;
+        openPacks.has(id) ? openPacks.delete(id) : openPacks.add(id);
+        renderCats(); break;
+      }
       case "editcat": {
         e.preventDefault();
         const c = customCats.find(x => x.id === b.dataset.id); if (!c) break;
@@ -830,12 +913,14 @@
   });
 
   $("#catList").addEventListener("change", (e) => {
-    const id = e.target.dataset.cat; if (!id) return;
-    const all = allCats().map(c => c.id);
-    let en = settings.enabled || all.slice();
-    en = e.target.checked ? Array.from(new Set(en.concat(id))) : en.filter(x => x !== id);
-    settings.enabled = en.filter(x => all.includes(x));
-    localStorage.setItem(LS_SETTINGS, JSON.stringify(settings));
+    const t = e.target;
+    if (t.dataset.cat) setEnabled([t.dataset.cat], t.checked);
+    else if (t.dataset.pack) {
+      const p = packsWithCats().find(x => x.id === t.dataset.pack); if (!p) return;
+      // pack partiellement coché -> on coche tout ; sinon on suit la case
+      const all = p.list.every(c => isEnabled(c.id));
+      setEnabled(p.list.map(c => c.id), !all);
+    } else return;
     renderCats();
   });
 
@@ -848,9 +933,9 @@
     const cat = { id, name, emoji: $("#ccEmoji").value.trim() || "🎯", words, custom: true };
     const i = customCats.findIndex(c => c.id === id);
     if (i >= 0) customCats[i] = cat; else customCats.push(cat);
-    if (settings.enabled && !settings.enabled.includes(id)) settings.enabled.push(id);
+    setEnabled([id], true);
+    openPacks.add("mes-categories");
     localStorage.setItem(LS_CUSTOM, JSON.stringify(customCats));
-    localStorage.setItem(LS_SETTINGS, JSON.stringify(settings));
     e.target.reset(); $("#ccId").value = "";
     $(".custom-cat").open = false;
     renderCats();

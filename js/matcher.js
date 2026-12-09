@@ -63,6 +63,36 @@
     return 0;
   }
 
+  /**
+   * Clé de prononciation « à la française » (simplifiée) : deux prénoms qui se prononcent pareil
+   * ont la même clé (Lucas = Luca = Lukas = Luka ; Mohamed = Mohammed ; Kevin = Kévin = Kevyn).
+   * Utilisée pour les catégories marquées spellingGroups (prénoms).
+   */
+  function phonetic(word) {
+    // tréma et accent grave gardés en repère avant d'enlever les accents : Anaïs ≠ Anne, Naël ≠ Neil, Inès (s prononcé)
+    let w = String(word || "").toLowerCase().replace(/ï/g, "1").replace(/ë/g, "2").replace(/è/g, "3");
+    w = w.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z123]/g, "");
+    if (!w) return "";
+    // s final : muet après a / ou / e simple (Lucas, Louis, Jules), prononcé après i, y, è (Mathis, Yanis, Inès)
+    const finalS = /(as|ous|uis|es|us)$/.test(w);
+    const R = [
+      [/sch|sh|ch/g, "X"], [/ph/g, "f"], [/th/g, "t"], [/ck|cq|qu|q/g, "k"],
+      [/gu(?=[eiy])/g, "g"], [/g(?=[eiy])/g, "j"], [/c(?=[eiy])/g, "s"], [/c/g, "k"],
+      [/x/g, "ks"], [/y/g, "i"], [/w/g, "v"], [/h/g, ""],
+      [/([a-zX])\1+/g, "$1"],
+      [/eau|au/g, "o"], [/ou|oo/g, "U"], [/(ai|ei|ae|ey)(?![aeiou])/g, "e"], [/3/g, "e"],
+      [/(ain|ein|in|im|un|um)(?![aeiouAEIOU12])/g, "I"],
+      [/(an|am|en|em)(?![aeiouIOU12])/g, "A"], [/(on|om)(?![aeiouAIU12])/g, "O"],
+      [/1/g, "i"], [/2/g, "e"],
+    ];
+    for (const [re, to] of R) w = w.replace(re, to);
+    if (finalS) w = w.replace(/s$/, "");
+    w = w.replace(/(?<=.)[tdxz]+$/, "");    // consonnes finales muettes (Arnaud, Margot, Eliott)
+    w = w.replace(/(?<=..)e$/, "");          // e final muet (Jérôme, Maxime)
+    w = w.replace(/([a-zA-Z])\1+/g, "$1");
+    return w;
+  }
+
   /** Construit l'index d'une catégorie à partir de sa chaîne "words". */
   function buildIndex(category) {
     const index = new Map();      // clé normalisée (sans pluriel) -> mot canonique
@@ -87,7 +117,22 @@
         maxLen = Math.max(maxLen, toks.length);
       }
     }
-    return { index, exact, keys, maxLen: Math.min(maxLen, 12), size: entries.length };
+    // groupes d'orthographes (prénoms) : mot canonique -> tous les mots qui se prononcent pareil
+    let groups = null;
+    if (category.spellingGroups) {
+      const byKey = new Map();
+      for (const entry of entries) {
+        const canonical = entry.split("/")[0].trim();
+        const k = phonetic(canonical);
+        if (!k) continue;
+        if (!byKey.has(k)) byKey.set(k, []);
+        byKey.get(k).push(canonical);
+      }
+      groups = new Map();
+      for (const list of byKey.values()) if (list.length > 1) for (const w of list) groups.set(w, list);
+    }
+    const ignore = new Set(baseNormalize(category.ignore || "").split(" ").filter(Boolean));
+    return { ignore, index, exact, keys, groups, maxLen: Math.min(maxLen, 12), size: entries.length };
   }
 
   function lookupExact(idx, toks) {
@@ -144,12 +189,12 @@
         matched.push({ word: found, said: raw.slice(i, i + n).join(" ") });
         i += n;
       } else {
-        if (!STOPWORDS.has(raw[i]) && !/^\d+$/.test(raw[i])) unknown.push(raw[i]);
+        if (!STOPWORDS.has(raw[i]) && !(idx.ignore && idx.ignore.has(raw[i])) && !/^\d+$/.test(raw[i])) unknown.push(raw[i]);
         i++;
       }
     }
     return { matched, unknown };
   }
 
-  window.QALPGMatcher = { buildIndex, analyze, normalize: baseNormalize, phraseKey };
+  window.QALPGMatcher = { buildIndex, analyze, normalize: baseNormalize, phraseKey, phonetic };
 })();

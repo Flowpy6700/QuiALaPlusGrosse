@@ -648,5 +648,43 @@ window.QALPG_CATEGORIES = [
       caroline receveur, fatou guinea, miranda sings/colleen ballinger, grav3yardgirl/bunny meyer, lele pons, hannah stocking,
       rebecca zamolo, lexi rivera, brooke monk, bella poarch, dixie d'amelio, tati westbrook, jaclyn hill, huda kattan, brookeab,
       neekolul, natsumiii, maya higa, sydeon, hachubby, lolalolita`
+  },
+  {
+    id: "actrices-x", name: "Actrices X", emoji: "💋",
+    words: `mia khalifa, riley reid, lana rhoades, sasha grey, jenna jameson, abella danger, angela white,
+adriana chechik, lisa ann, asa akira, tori black, stoya, brandi love, alexis texas, kendra lust,
+eva elfie, mia malkova, dani daniels, gianna michaels, ava addams, elsa jean, lena paul, emily willis,
+gabbie carter, autumn falls, violet myers, valentina nappi, sunny leone, tera patrick, jesse jane,
+belladonna, bree olson, dillion harper, kagney linn karter, phoenix marie, julia ann, nicole aniston,
+kayden kross, remy lacroix, aletta ocean, abigail mac, keisha grey, romi rain, madison ivy, jynx maze,
+alexis fawx, cory chase, cherie deville, kenzie reeves, siri dahl, kira noir, ana foxxx, nikki benz,
+riley steele, little caprice, lexi belle, tiffany doll, traci lords, ginger lynn, nina hartley,
+linda lovelace, marilyn chambers, seka, cicciolina, teagan presley, sophie dee, mia melano,
+nikita bellucci, clara morgane, katsuni, tabatha cash, brigitte lahaie, ovidie, liza del sierra,
+anissa kate, jessie volt, coralie trinh thi, karen lancaume, draghixa, zara whites, laure sainclair,
+estelle desanges, dolly golden, mélanie coste, yasmine lafitte, tiffany hopkins`
+  },
+  {
+    id: "insultes", name: "Insultes", emoji: "🤬",
+    ignore: "espece sale gros grosse grand grande pauvre petit petite tete bande type espece",
+    words: `con/conne, connard/connasse, abruti/abrutie, idiot/idiote, crétin/crétine, imbécile, débile,
+bouffon/bouffonne, guignol, naze/nase, enfoiré/enfoirée, salaud, salope, pétasse, pouffiasse, garce,
+bâtard/bâtarde, enculé, fils de pute, pute, trou du cul/trouduc, tête de nœud/tête de noeud, couillon/couillonne,
+andouille, cornichon, banane, patate, nouille, gland/glandu, tocard/tocarde, blaireau, boloss/bolos/bolosse, cassos,
+crevard/crevarde, raclure, ordure, pourriture, vermine, minable, raté/ratée, loser/looser, clown, sous-merde,
+merdeux/merdeuse, morveux/morveuse, chieur/chieuse, emmerdeur/emmerdeuse, casse-couilles, branleur/branleuse,
+glandeur/glandeuse, feignasse/feignant, gros lard, thon, boudin, cochon, porc, chacal, rat, vache, chameau,
+bachi-bouzouk, moule à gaufres, ectoplasme, anacoluthe, bougre d'extrait de cornichon, cloporte, flibustier,
+marin d'eau douce, zouave, sapajou, bougre, malotru, goujat, mufle, faquin, maraud, gredin, coquin,
+vaurien, chenapan, galopin, scélérat, canaille, crapule, fripouille, voyou, ostrogoth, wisigoth,
+péquenaud, plouc, beauf, bouseux, cul-terreux, tête à claques, pignouf, butor, rustre, olibrius, zigoto,
+gougnafier, foutriquet, nigaud, benêt, dadais, cruche, gourde, buse, bécasse, dinde, pintade, grognasse,
+mégère, harpie, chipie, peste, vipère, tête de mule, tête de pioche, bourrique, âne, baltringue, charlot,
+tanche, truffe, quiche, burne, sac à merde, ducon, empaffé, enflure, fumier, saligaud, salopard,
+peigne-cul, pisse-froid, pisse-vinaigre, tête de con, enfant de salaud, chiure, larbin, lèche-bottes/lèche-cul,
+fayot/fayotte, balance, mythomane/mytho, rageux/rageuse, relou, boulet, bouffon de service, cave,
+gros nul, nul/nulle, abruti fini, tête de linotte, cervelle de moineau, empoté/empotée, manche, gogo,
+pigeon, faux-cul, hypocrite, lâche, traître, tricheur/tricheuse, radin/radine, rapiat, grippe-sou,
+pingre`
   }
 ];

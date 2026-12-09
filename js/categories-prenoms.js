@@ -3,10 +3,11 @@
  * Sources : listes de prénoms de la bibliothèque open source faker-js (MIT) pour la France, la Belgique,
  * la Suisse, le Sénégal, l'Allemagne, l'Espagne, le Brésil et les États-Unis, complétées à la main.
  * Les prénoms mixtes (Camille, Dominique, Charlie...) sont présents dans les deux catégories.
+ * spellingGroups : dire un prénom débloque TOUTES ses orthographes (Lucas -> Luca, Lukas, Luka...), 1 point chacune.
  */
 window.QALPG_CATEGORIES.push(
   {
-    id: "prenoms-masculins", name: "Prénoms masculins", emoji: "👦",
+    id: "prenoms-masculins", name: "Prénoms masculins", emoji: "👦", spellingGroups: true,
     words: `Aaron, Abd, Abdallah, Abdel, Abdelkader, Abdellah, Abderrahmane, Abdiel, Abdon, Abdou, Abdoul, Abdoulaye,
       Abdourahmane, Abdramane, Abdul, Abdullah, Abe, Abel, Abélard, Abelardo, Abelin, Abner, Abondance, Abou,
       Aboubacar, Aboubakar, Abraham, Absalon, Acace, Achaire, Achille, Achraf, Adalard, Adalbald, Adalbéron,
@@ -212,7 +213,7 @@ window.QALPG_CATEGORIES.push(
       Zakary, Zakarya, Zander, Zane, Zayd, Zechariah, Zéphirin, Zephyr, Ziad, Zinedine, Ziyad, Zyad`
   },
   {
-    id: "prenoms-feminins", name: "Prénoms féminins", emoji: "👧",
+    id: "prenoms-feminins", name: "Prénoms féminins", emoji: "👧", spellingGroups: true,
     words: `Aaliyah, Abagail, Abbey, Abbie, Abbigail, Abby, Abdonie, Abeline, Abibatou, Abigaël, Abigaelle, Abigaïl,
       Abigale, Abigayle, Aby, Acacie, Acanthe, Ada, Adah, Adalbaude, Adaline, Adalsinde, Addie, Adea, Adegrine,
       Adela, Adélaïde, Adèle, Adelia, Adélie, Adelina, Adeline, Adella, Adelle, Adeltrude, Adina, Adja, Adolphie,

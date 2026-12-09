@@ -88,7 +88,29 @@ C'est tout : le QR code et le lien générés par l'écran hôte pointeront auto
 
 ## 📚 Catégories
 
-26 catégories sont fournies (nombre de réponses acceptées, variantes non comptées) :
+28 catégories sont fournies, rangées en **packs** (nombre de réponses acceptées, variantes non comptées).
+
+### 📦 Packs
+Dans le salon, les catégories sont regroupées par thème. Chaque pack a une case pour **tout cocher / tout décocher**,
+un compteur (« 3/5 ») et une flèche pour l'ouvrir et (dé)cocher une catégorie précise. La sélection est **mémorisée**
+d'une partie à l'autre. Une partie ne tire que parmi les catégories cochées.
+
+| Pack | Catégories |
+|---|---|
+| 🎮 Jeux vidéo | Ubisoft, Rockstar, Call of Duty |
+| 🎬 Films & séries | Marvel, DC, Pixar, Disney, Netflix |
+| 🦸 Personnages | Super-héros, Harry Potter |
+| 🎵 Musique | 4 catégories de chanteurs/chanteuses, Genres musicaux |
+| 📱 Internet & créateurs | Streamers, Streameuses |
+| 🍔 Manger & boire | Viennoiseries, Fast-foods, Sodas, Marques d'eau |
+| 🌍 Géographie | *(à venir : Villes de France, Pays, Capitales)* — un pack vide est masqué |
+| 🎲 Divers | Couleurs, Voitures, Prénoms masculins/féminins |
+| 🔞 Adulte | Alcools, Actrices X, Insultes — **décoché par défaut**, « Tout cocher » ne le coche pas : il faut le cocher volontairement |
+| ⭐ Mes catégories | tes catégories perso créées depuis l'écran |
+
+Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit dans 🎲 Divers).
+
+### Liste des catégories
 
 | Catégorie | Réponses | Remarques |
 |---|---|---|
@@ -116,7 +138,9 @@ C'est tout : le QR code et le lien générés par l'écran hôte pointeront auto
 | 🎧 Genres musicaux | 384 | genres et sous-genres du monde entier |
 | 🎥 Streamers & youtubeurs | 193 | pseudo ou vrai nom ; francophones et internationaux ; les membres d'un duo comptent, pas le nom du duo |
 | 🎙️ Streameuses & youtubeuses | 87 | à enrichir avec tes propositions (catégorie la plus difficile à compléter de mémoire) |
-| 👦 Prénoms masculins | ≈2 760 | fichier à part `js/categories-prenoms.js` |
+| 💋 Actrices X | 86 | pack 🔞 ; noms de scène connus, France et international |
+| 🤬 Insultes | 167 | pack 🔞 ; insultes courantes + insultes « à l'ancienne » (Haddock : bachi-bouzouk, moule à gaufres…). Masculin/féminin = 1 réponse. « espèce de », « sale », « gros »… ignorés. **Pas** d'insultes visant une origine, une religion, une orientation ou un handicap |
+| 👦 Prénoms masculins | ≈2 760 | fichier à part `js/categories-prenoms.js` ; **chaque orthographe = 1 point**, toutes débloquées d'un coup (voir plus bas) |
 | 👧 Prénoms féminins | ≈2 755 | prénoms mixtes (Camille, Charlie…) dans les deux |
 
 Pour les films : titres **français et anglais** acceptés, sous-titre seul accepté (« Le Soldat de l'hiver »),
@@ -144,6 +168,10 @@ Dans `js/categories.js`, copier le bloc existant :
 | `pomme, poire` | mots séparés par des virgules (ou des retours à la ligne) |
 | `marron/brun` | **variantes** du même mot : dire l'un OU l'autre valide le mot, **compté une seule fois** |
 | `bleu marine` | les expressions de plusieurs mots sont reconnues |
+
+Options d'une catégorie :
+- `ignore: "espece sale gros"` : petits mots propres à la catégorie, ignorés (ni comptés, ni envoyés au vote) ;
+- `spellingGroups: true` : les mots qui se prononcent pareil forment un groupe ; en trouver un débloque tout le groupe (utilisé pour les prénoms).
 
 Pas besoin d'écrire les variantes de majuscules, d'accents, de tirets, d'apostrophes ou de pluriel simple
 (`Bleus`, `bléu`, `aigue marine` = `aigue-marine`…) : c'est géré automatiquement.
@@ -187,6 +215,7 @@ qui-a-la-plus-grosse/
 ├── js/
 │   ├── categories.js   Dictionnaire des catégories  ← à compléter
 │   ├── categories-prenoms.js  Prénoms masculins / féminins (générés, voir plus bas)
+│   ├── packs.js           Regroupement des catégories en packs
 │   ├── matcher.js      Normalisation + comparaison des mots au dictionnaire
 │   ├── common.js       Micro (Web Speech API), sons, réseau, utilitaires
 │   ├── host.js         Logique de jeu (l'hôte fait autorité)
@@ -240,16 +269,17 @@ qui-a-la-plus-grosse/
   - Un nom qui commence ou finit par un petit mot (« Le Soldat de l'hiver », « Jessie J ») n'est accepté que s'il est écrit tel quel dans le dictionnaire.
 - **Prénoms**
   - Générés depuis les listes de prénoms de la bibliothèque open source [faker-js](https://github.com/faker-js/faker) (MIT), complétées à la main. Les données INSEE n'étaient pas accessibles depuis l'environnement de développement.
+  - **Orthographes (décision de l'auteur)** : chaque orthographe compte comme un prénom. Dire « Lucas » débloque **d'un coup** Lucas, Luca, Lucca, Luka, Lukas → **+5**. Les orthographes débloquées s'affichent en **jaune**. Les groupes sont calculés automatiquement par une clé phonétique française (`phonetic()` dans `js/matcher.js`) ; Sarah ≠ Zahra, Anaïs ≠ Anne.
   - Les prénoms composés courants (Jean-Pierre, Marie-Claire…) comptent pour **un seul** prénom. Dire « Jean » puis « Pierre » avec une pause = 2 prénoms ; « Jean Pierre » d'un trait = Jean-Pierre.
 - **iPhone** : Safari n'accepte de lancer la reconnaissance vocale que **directement** dans un toucher de l'écran. Le micro ne démarre donc pas tout seul au décompte sur iPhone : le joueur appuie sur « 🎤 Activer le micro ». (Bug corrigé en version 5 : le bouton faisait une attente avant de lancer le micro, ce que Safari refusait → « Micro refusé ».)
 - **Numéro de version** : `APP_VERSION` dans `js/common.js` est affiché en haut à droite. À chaque mise en ligne, l'augmenter **et** remplacer `?v=N` dans les balises `<script>`/`<link>` des pages HTML, pour que les téléphones chargent les nouveaux fichiers au lieu de l'ancienne version en cache.
+- **Pack 🔞 Adulte** : décoché par défaut (le jeu passe en stream), y compris pour les sélections déjà mémorisées.
+- **Insultes** : pas d'insultes visant un groupe (origine, religion, orientation, handicap).
 - **Classements à valider** : Christine and the Queens rangé chez les chanteurs (l'artiste se présente comme un homme) ; Céline Dion dans les francophones.
 
 ### À faire (demandé, pas encore développé)
-- [ ] **Packs de catégories** : regrouper les catégories par thème (Jeux vidéo, Géographie, Musique, Films & séries…) avec cocher / décocher tout un pack, et la possibilité d'ouvrir le pack pour (dé)cocher une catégorie précise. *Questions en cours avec l'auteur avant de développer.*
-- [ ] Nouvelles catégories : **Fruits**, **Villes de France**, **Pays du monde**, **Capitales du monde**, **Personnages historiques**, **Animés**, **Personnages de One Piece**, **Personnages de Naruto**, **Personnages de Dragon Ball Z**.
+- [ ] Nouvelles catégories : **Fruits** (→ Manger & boire), **Villes de France**, **Pays du monde**, **Capitales du monde** (→ Géographie), **Personnages historiques**, **Personnages de One Piece**, **Personnages de Naruto**, **Personnages de Dragon Ball Z** (→ Personnages), **Animés** (pack à décider).
 - [ ] Micro iPhone : résoudre le `service-not-allowed` (voir Dépannage) ; sinon développer l'option de secours « ce joueur parle dans le micro de l'écran principal »
-- [ ] Décider : orthographes multiples d'un prénom (proposition : toutes les orthographes = 1 seule réponse)
 - [ ] Tester en conditions réelles (micro + téléphones) et ajouter les variantes mal reconnues (voir « 👂 Ce que le micro a entendu » en fin de manche).
 
 ### Historique des versions
@@ -262,6 +292,7 @@ qui-a-la-plus-grosse/
 | 5 | Correctif micro iPhone (démarrage direct au toucher) + messages d'aide selon la cause du refus |
 | 6 | Diagnostic micro détaillé (« Tester mon micro », aussi avant de rejoindre), numéro de version affiché en haut à droite, chargement forcé des nouveaux fichiers (`?v=6`) |
 | 7 | Streamers & youtubeurs, Streameuses & youtubeuses |
+| 8 | **Packs** de catégories (accordéon, tout cocher/décocher, mémorisé) ; pack 🔞 Adulte décoché par défaut ; Actrices X, Insultes ; prénoms : chaque orthographe = 1 point, débloquées d'un coup |
 
 ---
 

@@ -3,7 +3,7 @@
  */
 (function () {
   const PEER_PREFIX = "qalpg-v1-";
-  const APP_VERSION = "7"; // à augmenter à chaque mise en ligne (affiché en haut à droite)
+  const APP_VERSION = "8"; // à augmenter à chaque mise en ligne (affiché en haut à droite)
   const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
   /* ---------------- Aides ---------------- */
