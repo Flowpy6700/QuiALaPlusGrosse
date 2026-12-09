@@ -13,6 +13,7 @@
     "oui non encore apres après ca ça c est j je tu il elle on nous vous ils elles a au aux en y " +
     "ah oh eh hein mais donc car ni que qui quoi comment ensuite enfin truc machin chose attends " +
     "attend euhm mmh pff ok okay bref genre style mot mots couleur couleurs plus moins tres très " +
+    "eau eaux marque marques source sources gazeuse gazeuses petillante petillantes plate plates minerale minerales " +
     "s t m n qu"
   ).split(/\s+/).map(w => w.normalize("NFD").replace(/[̀-ͯ]/g, "")));
 

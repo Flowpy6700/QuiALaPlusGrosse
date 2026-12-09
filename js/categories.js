@@ -28,6 +28,21 @@ window.QALPG_CATEGORIES = [
       opale, glauque, zinzolin, nude, fluo, rose bonbon, rose fuchsia, rouge sang, rouge cerise, vert kaki,
       gris souris, bleu lavande, orange brûlé, jaune moutarde, blanc neige, noir de jais/jais, vert lime/lime,
       bleu acier, gris acier, cappuccino, café, sienne, vert militaire, bleu horizon, rose poudré, vieux rose,
-      bleu klein, magenta, mangue, pistache, rose saumon`
+      bleu klein, mangue, pistache, rose saumon`
+  },
+  {
+    id: "eaux", name: "Marques d'eau", emoji: "💧",
+    // eaux plates ET pétillantes / gazeuses
+    words: `evian, vittel/vitel, volvic, contrex/contrexéville, hépar/épar, cristaline/cristalline, thonon,
+      courmayeur, mont roucous, abatilles/les abatilles, wattwiller, carola, celtic, ogeu, plancoët,
+      saint-amand, arvie, rozana, saint-yorre/vichy saint-yorre, vichy célestins/célestins/vichy,
+      badoit, perrier, salvetat/la salvetat, quézac, châteldon, saint-géron, vals/eau de vals, alet,
+      montcalm, lisbeth, aquarel, nestlé pure life/pure life, valvert, spa, chaudfontaine, bru, henniez,
+      san pellegrino/pellegrino/saint-pellegrino, acqua panna/panna, ferrarelle, san benedetto, levissima,
+      sant'anna, uliveto, rocchetta, lete, fiuggi, gerolsteiner, apollinaris, vöslauer, font vella,
+      lanjarón, solán de cabras, vichy catalán, bezoya, luso, pedras salgadas, fiji, voss, smartwater,
+      dasani, aquafina, poland spring, arrowhead, deer park, essentia, icelandic glacial, highland spring,
+      buxton, topo chico, ciel, peñafiel, sidi ali, oulmès, sidi harazem, aïn saïss, saïda, ifri,
+      lalla khedidja, guedila, safia, mont-dore, saint-alban, hydroxydase, vernière`
   }
 ];
