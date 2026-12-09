@@ -3,6 +3,7 @@
  */
 (function () {
   const PEER_PREFIX = "qalpg-v1-";
+  const APP_VERSION = "6"; // à augmenter à chaque mise en ligne (affiché en haut à droite)
   const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
   /* ---------------- Aides ---------------- */
@@ -155,6 +156,57 @@
     return "Autorise le micro : clique sur l'icône 🔒 / 🎤 dans la barre d'adresse, puis réessaie.";
   }
 
+  /** Navigateur intégré à une appli (Snapchat, Instagram, Facebook, appli Google...) : pas de reconnaissance vocale. */
+  function inAppBrowser() {
+    return /FBAN|FBAV|Instagram|Snapchat|Line\/|GSA\/|TikTok|musical_ly|Twitter|LinkedInApp|wv\)/.test(navigator.userAgent);
+  }
+
+  /**
+   * Diagnostic complet du micro, à appeler DIRECTEMENT dans un clic (obligatoire sur iPhone).
+   * Écrit le résultat dans l'élément `out`.
+   */
+  function micDiagnostic(out, seconds = 7) {
+    const ua = navigator.userAgent;
+    const browser = /CriOS/.test(ua) ? "Chrome iOS" : /FxiOS/.test(ua) ? "Firefox iOS" : /EdgiOS|Edg\//.test(ua) ? "Edge"
+      : /Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : /Firefox\//.test(ua) ? "Firefox" : "navigateur inconnu";
+    const info = `[v${APP_VERSION} · ${browser}${isIOS ? " · iPhone/iPad" : ""}${inAppBrowser() ? " · navigateur d'appli" : ""}]`;
+    const show = (html) => { out.innerHTML = html + `<br><span class="muted small">${info}</span>`; };
+    if (inAppBrowser()) {
+      show("❌ Le jeu est ouvert dans le navigateur d'une appli (Snapchat, Instagram…). Ouvre le lien dans <b>Safari</b> (iPhone) ou <b>Chrome</b> (Android) : menu ⋯ › « Ouvrir dans le navigateur ».");
+      return;
+    }
+    if (!SR) {
+      show("❌ Ce navigateur ne gère pas la reconnaissance vocale. " + (isIOS ? "Sur iPhone, utilise <b>Safari</b>." : "Utilise <b>Chrome</b> ou <b>Edge</b>."));
+      return;
+    }
+    show("🎤 Parle maintenant…");
+    let heard = false;
+    const l = new Listener({
+      onFinal: (t) => { heard = true; show("✅ Ça marche ! Entendu : « " + esc(t) + " »"); },
+      onInterim: (t) => { if (t) show("💬 " + esc(t)); },
+      onState: async (st, d) => {
+        if (st === "denied") {
+          // la reconnaissance est refusée : le micro lui-même est-il accessible ?
+          let micOk = false;
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            stream.getTracks().forEach(t => t.stop()); micOk = true;
+          } catch (_) {}
+          if (micOk) show(`🚫 Le micro fonctionne, mais la <b>reconnaissance vocale</b> est refusée (code : ${esc(d)}).<br>` +
+            (isIOS ? "➡️ Sur iPhone : <b>Réglages › Général › Clavier › Dictée</b> doit être activée, et <b>Réglages › Siri</b> activé. Vérifie aussi <b>Temps d'écran › Restrictions › Siri et Dictée</b>. Puis recharge la page."
+                   : "➡️ Vérifie que la reconnaissance vocale n'est pas bloquée par le navigateur ou une extension."));
+          else show(`🚫 Le <b>micro est bloqué</b> pour ce site (code : ${esc(d)}).<br>` +
+            (isIOS ? "➡️ Safari : touche <b>aA</b> (barre d'adresse) › <b>Réglages du site web › Microphone › Autoriser</b>. Et <b>Réglages › Safari › Microphone</b> sur « Demander » ou « Autoriser ». Puis recharge la page."
+                   : "➡️ Clique sur l'icône 🔒 / 🎤 de la barre d'adresse et autorise le micro, puis recharge la page."));
+        } else if (st === "error") {
+          show(`⚠️ Erreur de reconnaissance vocale (code : ${esc(d)}).` + (d === "network" ? " Vérifie la connexion internet." : d === "audio-capture" ? " Aucun micro détecté." : d === "language-not-supported" ? " Le français n'est pas disponible pour la dictée sur cet appareil." : ""));
+        }
+      },
+    });
+    l.start(); // démarrage synchrone dans le clic
+    setTimeout(() => { l.stop(); if (!heard && /Parle maintenant/.test(out.textContent)) show("🤔 Rien entendu. Réessaie en parlant plus fort, plus près du micro."); }, seconds * 1000);
+  }
+
   /** Demande l'autorisation micro (à appeler sur un clic). */
   async function askMicPermission() {
     try {
@@ -187,5 +239,11 @@
     if (document.visibilityState === "visible" && window.__qalpgWantAwake) keepAwake();
   });
 
-  window.QALPG = { $, esc, uid, makeCode, renderInto, Sound, Listener, askMicPermission, micHelp, isIOS, Net, keepAwake, PEER_PREFIX };
+  // petit badge de version en haut à droite, pour vérifier qu'on a bien la dernière version
+  document.addEventListener("DOMContentLoaded", () => {
+    const bar = document.querySelector(".topbar-right");
+    if (bar) { const b = document.createElement("span"); b.className = "muted small"; b.textContent = "v" + APP_VERSION; bar.prepend(b); }
+  });
+
+  window.QALPG = { $, esc, uid, makeCode, renderInto, Sound, Listener, askMicPermission, micHelp, micDiagnostic, isIOS, Net, keepAwake, PEER_PREFIX, APP_VERSION };
 })();

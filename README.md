@@ -209,6 +209,7 @@ qui-a-la-plus-grosse/
 
 | Problème | Solution |
 |---|---|
+| Je ne sais pas d'où vient le souci de micro | Bouton **« 🎤 Tester mon micro »** (écran de connexion ou salon) : il indique si c'est le micro qui est bloqué, la reconnaissance vocale (Dictée/Siri sur iPhone), ou le navigateur, avec le code d'erreur et la version (vérifier qu'elle correspond à la dernière). |
 | « Micro refusé » | Cliquer sur l'icône 🔒 / 🎤 de la barre d'adresse et autoriser le micro, puis « Relancer le micro ». |
 | Le micro du téléphone ne marche pas | Vérifier que le site est en **HTTPS** (GitHub Pages). Appuyer sur « 🎤 Activer le micro ». |
 | **iPhone : « Micro refusé » alors qu'on a autorisé** | 1) Utiliser **Safari** (Chrome/Firefox sur iPhone ne font pas la reconnaissance vocale). 2) **Réglages › Général › Clavier › Dictée** doit être activée, et **Siri** activé (la reconnaissance vocale de Safari passe par la dictée d'Apple). 3) Dans Safari : **aA › Réglages du site web › Microphone › Autoriser**. 4) Si « Temps d'écran » est actif : vérifier que Siri & Dictée ne sont pas bloqués. |
@@ -238,6 +239,7 @@ qui-a-la-plus-grosse/
   - Générés depuis les listes de prénoms de la bibliothèque open source [faker-js](https://github.com/faker-js/faker) (MIT), complétées à la main. Les données INSEE n'étaient pas accessibles depuis l'environnement de développement.
   - Les prénoms composés courants (Jean-Pierre, Marie-Claire…) comptent pour **un seul** prénom. Dire « Jean » puis « Pierre » avec une pause = 2 prénoms ; « Jean Pierre » d'un trait = Jean-Pierre.
 - **iPhone** : Safari n'accepte de lancer la reconnaissance vocale que **directement** dans un toucher de l'écran. Le micro ne démarre donc pas tout seul au décompte sur iPhone : le joueur appuie sur « 🎤 Activer le micro ». (Bug corrigé en version 5 : le bouton faisait une attente avant de lancer le micro, ce que Safari refusait → « Micro refusé ».)
+- **Numéro de version** : `APP_VERSION` dans `js/common.js` est affiché en haut à droite. À chaque mise en ligne, l'augmenter **et** remplacer `?v=N` dans les balises `<script>`/`<link>` des pages HTML, pour que les téléphones chargent les nouveaux fichiers au lieu de l'ancienne version en cache.
 - **Classements à valider** : Christine and the Queens rangé chez les chanteurs (l'artiste se présente comme un homme) ; Céline Dion dans les francophones.
 
 ### À faire (demandé, pas encore développé)
@@ -255,6 +257,7 @@ qui-a-la-plus-grosse/
 | 3 | Viennoiseries, Voitures, Chanteurs/Chanteuses, Films Marvel/DC/Pixar/Disney, Super-héros ; titres longs reconnus |
 | 4 | Harry Potter, Ubisoft, Rockstar, Call of Duty, Netflix, Fast-foods, Alcools, Genres musicaux, Prénoms masculins/féminins ; recherche exacte prioritaire |
 | 5 | Correctif micro iPhone (démarrage direct au toucher) + messages d'aide selon la cause du refus |
+| 6 | Diagnostic micro détaillé (« Tester mon micro », aussi avant de rejoindre), numéro de version affiché en haut à droite, chargement forcé des nouveaux fichiers (`?v=6`) |
 
 ---
 

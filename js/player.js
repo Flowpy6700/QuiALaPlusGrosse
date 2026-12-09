@@ -3,7 +3,7 @@
  * permet de surenchérir, de parler dans le micro pendant le défi et de voter.
  */
 (function () {
-  const { $, esc, renderInto, Sound, Listener, askMicPermission, micHelp, isIOS, Net, keepAwake } = window.QALPG;
+  const { $, esc, renderInto, Sound, Listener, askMicPermission, micHelp, micDiagnostic, isIOS, Net, keepAwake } = window.QALPG;
 
   const params = new URLSearchParams(location.search);
   let code = (params.get("code") || localStorage.getItem("qalpg-last-code") || "").toUpperCase();
@@ -167,7 +167,7 @@
       <ul class="player-list compact">${S.players.map(p => `<li class="${p.id === pid ? "me" : ""}">${p.local ? "🖥️" : "📱"} ${esc(p.name)}</li>`).join("")}</ul>
       <form id="renameForm" class="row"><input id="renameInput" maxlength="20" value="${esc(myName)}" placeholder="Pseudo"><button class="btn small">✏️ Renommer</button></form>
       <button class="btn ghost" id="btnMicTest">🎤 Tester mon micro</button>
-      <div id="micTestOut" class="muted small"></div>
+      <div id="micTestOut" class="small"></div>
       ${Listener.supported() ? "" : `<p class="hint warn">⚠️ Ton navigateur ne gère pas la reconnaissance vocale. Utilise Chrome (Android) ou Safari (iPhone). Tu pourras quand même taper tes mots.</p>`}
     </div>`;
   }
@@ -209,7 +209,7 @@
   function micBlock() {
     let status;
     if (micState === "listening") status = `<div class="mic-on">🎤 Je t'écoute… parle !</div>`;
-    else if (micState === "denied") status = `<div class="err">🚫 Micro refusé.</div><p class="hint warn">${esc(micHelp(micDetail))}</p>`;
+    else if (micState === "denied") status = `<div class="err">🚫 Micro refusé (${esc(micDetail || "?")}).</div><p class="hint warn">${esc(micHelp(micDetail))}</p>`;
     else if (micState === "unsupported") status = `<div class="warn">Micro non supporté : tape tes mots ci-dessous.</div>`;
     else if (micState === "error") status = `<div class="warn">⚠️ Souci avec le micro. Réessaie, ou tape tes mots ci-dessous.</div>`;
     else status = isIOS ? `<div class="mic-on">👇 Appuie pour activer ton micro, puis parle !</div>`
@@ -304,6 +304,8 @@
         <label>Ton pseudo<input id="nameInput" maxlength="20" value="${esc(myName)}" placeholder="Pseudo" autocomplete="nickname" required></label>
         <button class="btn huge primary" type="submit">🚀 C'est parti</button>
       </form>
+      <button class="btn ghost" id="btnMicTest" type="button">🎤 Tester mon micro</button>
+      <div id="micTestOut" class="small"></div>
       <p class="hint">Astuce : autorise le micro quand le navigateur le demande, tu en auras besoin pour jouer.</p>
     </div>`);
     setTimeout(() => { const i = code ? $("#nameInput") : $("#codeInput"); i && !myName && i.focus(); }, 50);
@@ -353,16 +355,7 @@
       return;
     }
     if (e.target.id === "btnMicTest") {
-      const out = $("#micTestOut");
-      if (!Listener.supported()) { out.textContent = "❌ Reconnaissance vocale non supportée sur ce navigateur. " + (isIOS ? micHelp("") : "Utilise Chrome ou Edge."); return; }
-      out.textContent = "🎤 Parle…";
-      const l = new Listener({
-        onFinal: (t) => { out.textContent = "✅ Entendu : « " + t + " »"; },
-        onInterim: (t) => { if (t) out.textContent = "💬 " + t; },
-        onState: (st, d) => { if (st === "denied") out.textContent = "🚫 Micro refusé. " + micHelp(d); else if (st === "error") out.textContent = "⚠️ Erreur micro (" + d + ")"; },
-      });
-      l.start(); // démarré directement dans le geste (obligatoire sur iPhone)
-      setTimeout(() => l.stop(), 6000);
+      micDiagnostic($("#micTestOut")); // synchrone : obligatoire sur iPhone
     }
   });
 

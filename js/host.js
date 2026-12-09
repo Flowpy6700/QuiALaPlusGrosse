@@ -875,22 +875,7 @@
     if (e.target.id === "retryNet") { e.preventDefault(); openRoom(); }
   });
 
-  $("#btnMicTest").addEventListener("click", async () => {
-    const out = $("#micTestOut");
-    if (!Listener.supported()) { out.textContent = "❌ Reconnaissance vocale non supportée ici. Utilise Google Chrome ou Microsoft Edge."; return; }
-    out.textContent = "🎤 Dis quelques mots de la première catégorie cochée…";
-    const testIdx = M.buildIndex(enabledCats()[0]);
-    const l = new Listener({
-      onFinal: (t) => {
-        const r = M.analyze(testIdx, t);
-        out.textContent = `Entendu : « ${t} » → ${r.matched.length} mot(s) reconnu(s) ${r.matched.map(m => m.word).join(", ")}`;
-      },
-      onInterim: (t) => { if (t) out.textContent = "💬 " + t; },
-      onState: (st, d) => { if (st === "denied") out.textContent = "🚫 Micro refusé. " + window.QALPG.micHelp(d); },
-    });
-    l.start(); // directement dans le clic (obligatoire sur Safari / iPhone)
-    setTimeout(() => l.stop(), 8000);
-  });
+  $("#btnMicTest").addEventListener("click", () => window.QALPG.micDiagnostic($("#micTestOut"), 8));
 
   window.addEventListener("beforeunload", (e) => {
     if (S.phase !== "lobby" && S.phase !== "gameEnd") { e.preventDefault(); e.returnValue = ""; }
