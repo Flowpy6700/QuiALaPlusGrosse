@@ -601,5 +601,52 @@ window.QALPG_CATEGORIES = [
       rock occitan, rock français, pop française, nouvelle chanson française, électro-chaâbi, raï'n'b/rai n b,
       néo-raï, afro-zouk, zouk rétro, dancehall français, reggae français, rap belge, rap québécois, k-hip-hop,
       j-hip-hop, kawaii metal, city funk, future funk, slowed and reverb/slowed + reverb, hyper techno`
+  },
+  {
+    id: "streamers", name: "Streamers & youtubeurs", emoji: "🎥",
+    // Pseudo OU vrai nom (Squeezie = Lucas Hauchard). Francophones et internationaux. Les duos/groupes ne comptent pas, leurs membres si.
+    words: `squeezie/lucas hauchard, cyprien/cyprien iov, norman/norman thavaud/norman fait des vidéos,
+      mister v/yvick letexier, amixem/maxime chabroud, michou, inoxtag/inox, gotaga/corentin houssein, zerator/adrien nougaret,
+      kameto/kamel kebir, locklear, domingo, antoine daniel, mastu, joyca, tibo inshape/tiboinshape,
+      seb la frite/seb, mcfly, carlito, hugo décrypte/hugodecrypte/hugo travers, fuze iii/fuze 3/fuze trois, laink,
+      terracid, aypierre, siphano, ponce, etoiles, zack nani, lebouseuh, maxildan, jiraya, rivenzi, doigby, mynthos,
+      sardoche, byilhan, valouzz, poisson fécond, kevin tran, henry tran, le rire jaune, mathieu sommet, jhon rachid,
+      le grand jd, hugo tout seul, ludovik, vinsky, doc seven, dr nozman, e-penser, micode, mamytwink, feldup,
+      joueur du grenier/le joueur du grenier/jdg/frédéric molas, sébastien rassiat, bob lennon, fanta,
+      mistermv/mister mv, alphacast, ultia, skyyart, corobizar, chowh1, mickalow, theodort, anyme/anyme023, nikof,
+      gom4rt, shaunz, rebeudeter, vilebrequin, sylvain lyve, pierre chabrier, rémi gaillard, hctuan, benzaie,
+      links the sun, pierre croce, léo grasset/dirty biology, la chaîne de jamy/jamy/jamy gourmaud,
+      nota bene/benjamin brillaud, le fossoyeur de films/fossoyeur de films, durendal, le roi des rats, mister jday,
+      misterjday, akim omiri, billy, gius, mrbeast/mr beast/jimmy donaldson, pewdiepie/felix kjellberg, ninja, xqc,
+      kai cenat, ishowspeed/speed, markiplier, jacksepticeye, dream, technoblade, logan paul, jake paul, ksi, shroud,
+      timthetatman, drdisrespect/dr disrespect, ibai/ibai llanos, auronplay, elrubius/rubius, thegrefg/grefg,
+      vegetta777/vegetta, willyrex, casey neistat, mkbhd/marques brownlee, linus tech tips/linus, mark rober,
+      kwebbelkop, ludwig, asmongold, hasanabi/hasan piker, tfue, myth, summit1g, lirik, sodapoppin, forsen, tyler1,
+      adin ross, miniminter, zerkaa, vikkstar, behzinga, tbjzl, w2s, ian hecox, anthony padilla, philip defranco,
+      shane dawson, david dobrik, unspeakable, prestonplayz/preston, ali-a, jschlatt,
+      moistcr1tikal/penguinz0/charlie, jerma985/jerma, caseoh, sketch, duke dennis, agent00, fanum, clix, bugha,
+      nickmercs, sypherpk, lazarbeam, muselk, vanossgaming/vanoss, h2o delirious, ssundee, mumbo jumbo, grian,
+      stampy, dantdm, captainsparklez, tommyinnit, tubbo, ranboo, wilbur soot, quackity, georgenotfound, sapnap,
+      karl jacobs, badboyhalo, skeppy, philza, luisito comunica, fernanfloo, holasoygerman/germán garmendia, spreen,
+      juan guarnizo, sykkuno, corpse husband, mr whosetheboss, ryan trahan, airrack, zhc, typical gamer,
+      nigahiga/ryan higa, jacksfilms, game theorist/matpat, vsauce/michael stevens, veritasium/derek muller,
+      cocadmin, tom scott`
+  },
+  {
+    id: "streameuses", name: "Streameuses & youtubeuses", emoji: "🎙️",
+    // Pseudo OU vrai nom. Francophones et internationales.
+    words: `natoo/natoo officiel/nathalie odzierejko, maghla, baghera jones/baghera,
+      léna situations/lena situations/léna mahfouf/lena mahfouf, enjoyphoenix/marie lopez, horia,
+      juju fitcats/jujufitcats, emma cakecup/emmacakecup, sananas, lufy, andy raconte, kayane, swann périssé,
+      inès reg, clara marz, louise aubery/my better self, sissy mua, poupette kenza, pokimane, valkyrae, amouranth,
+      qtcinderella, kkatamina, emiru, fuslie, lilypichu, lilly singh/iisuperwomanii, emma chamberlain, zoella,
+      nikkietutorials/nikkie de jager, michelle phan, jenna marbles, bethany mota, ijustine, rosanna pansino,
+      liza koshy, tana mongeau, jojo siwa, charli d'amelio, addison rae, safiya nygaard, jaiden animations,
+      lauren riihimaki/laurdiy, simply nailogical, rivers/samy rivers, ari gameplays, paula gonu, dulceida, yuya,
+      kika nieto, loserfruit, sssniperwolf, alinity, kandyland, kittyplays, sweet anita, hafu, cinna, ironmouse,
+      shylily, gawr gura, emma langevin, marion seclin, lola dubini, juste zoé/juste zoe, solange te parle,
+      caroline receveur, fatou guinea, miranda sings/colleen ballinger, grav3yardgirl/bunny meyer, lele pons, hannah stocking,
+      rebecca zamolo, lexi rivera, brooke monk, bella poarch, dixie d'amelio, tati westbrook, jaclyn hill, huda kattan, brookeab,
+      neekolul, natsumiii, maya higa, sydeon, hachubby, lolalolita`
   }
 ];
