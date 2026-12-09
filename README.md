@@ -123,7 +123,7 @@ C'est tout : le QR code et le lien générés par l'écran hôte pointeront auto
 
 ## 📚 Catégories
 
-79 catégories sont fournies, rangées en **packs** (nombre de réponses acceptées, variantes non comptées).
+82 catégories sont fournies, rangées en **packs** (nombre de réponses acceptées, variantes non comptées).
 
 ### 📦 Packs
 Dans le salon, les catégories sont regroupées par thème. Chaque pack a une case pour **tout cocher / tout décocher**,
@@ -144,7 +144,7 @@ d'une partie à l'autre. Une partie ne tire que parmi les catégories cochées.
 | ⚽ Sport | Sports, Footballeurs, Clubs de foot, Marques de sport |
 | 🛍️ Marques | Marques de vêtements, Marques de jouets, Marques High-Tech |
 | 🎲 Divers | Couleurs, Voitures, Vêtements, Fêtes, Moyens de transport, Mots anglais utilisés en français, Prénoms masculins/féminins |
-| 🔞 Adulte | Alcools, Actrices X, Insultes — **décoché par défaut**, « Tout cocher » ne le coche pas : il faut le cocher volontairement |
+| 🔞 Adulte | Alcools, Actrices X, Insultes, Sites pornographiques, Catégories pornographiques, Positions sexuelles — **décoché par défaut**, « Tout cocher » ne le coche pas : il faut le cocher volontairement |
 | ⭐ Mes catégories | tes catégories perso créées depuis l'écran |
 
 Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit dans 🎲 Divers).
@@ -179,6 +179,9 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🎙️ Streameuses & youtubeuses | 87 | à enrichir avec tes propositions (catégorie la plus difficile à compléter de mémoire) |
 | 💋 Actrices X | 86 | pack 🔞 ; noms de scène connus, France et international |
 | 🤬 Insultes | 167 | pack 🔞 ; insultes courantes + insultes « à l'ancienne » (Haddock : bachi-bouzouk, moule à gaufres…). Masculin/féminin = 1 réponse. « espèce de », « sale », « gros »… ignorés. **Pas** d'insultes visant une origine, une religion, une orientation ou un handicap |
+| 🔞 Sites pornographiques | 127 | pack 🔞 ; sites gratuits, payants, studios, plateformes de créateurs et de cams |
+| 🔞 Catégories pornographiques | 146 | pack 🔞 ; mots français **ou** anglais = 1 réponse (fellation = blowjob). **Exclu** : tout ce qui évoque des mineurs, l'inceste, l'absence de consentement (caméra cachée, fuites, faux de célébrités) |
+| 🔥 Positions sexuelles | 113 | pack 🔞 ; nom français **ou** anglais = 1 réponse (levrette = doggy style, andromaque = cowgirl) |
 | 🍓 Fruits | 136 | fruits à coque et tomate/rhubarbe inclus ; quelques variétés connues (Granny, Golden, Pink Lady…) |
 | 🏙️ Villes de France | 367 | métropole, Corse et outre-mer ; « ville de » ignoré |
 | 🗺️ Pays du monde | 197 | 193 pays de l'ONU + Vatican, Palestine, Kosovo, Taïwan ; Angleterre/Écosse/Pays de Galles = Royaume-Uni (1 réponse) |
@@ -281,6 +284,15 @@ Pas besoin d'écrire les variantes de majuscules, d'accents, de tirets, d'apostr
 7. Les mots inconnus sont mis de côté pour le **vote de fin de manche**.
 8. Si la reconnaissance propose plusieurs interprétations, les alternatives sont aussi testées pour
    « rattraper » un mot mal entendu.
+9. **Correspondance phonétique** (v16) : chaque réponse du dictionnaire a une **empreinte sonore** calculée
+   automatiquement (« ch »/« sh », « k »/« c »/« qu », « au »/« eau »/« o », « y »/« i », lettres doublées et
+   finales muettes, mots collés ou séparés…). Si le micro écrit un mot qui **se prononce pareil**, c'est la
+   **bonne orthographe** qui s'affiche : `nino` → Ninho, `squeezy` → Squeezie, `embappé` → Mbappé,
+   `rouje` → rouge, `bordo` → Bordeaux, `pikatchou` → Pikachu, `braking bad` → Breaking Bad.
+   À partir de 6 sons, **1 son d'écart** est toléré, seulement si une seule réponse correspond.
+   Si deux réponses différentes se prononcent pareil, aucune n'est choisie (le mot part au vote).
+   Ça vaut pour **toutes** les catégories, y compris celles ajoutées plus tard et les catégories perso.
+   Les interjections (« merde », « putain », « allez », « je sais pas »…) ne sont jamais prises pour une réponse.
 
 ### Navigateurs compatibles (reconnaissance vocale)
 | Navigateur | Support |
@@ -398,6 +410,7 @@ qui-a-la-plus-grosse/
 | 13 | Correctif : profil qui clignotait (reconnexion en boucle après une coupure) ; un même joueur ouvert dans 2 onglets ne se bat plus pour la place |
 | 14 | **Jokers** : 18 jokers (un par joueur, tiré au hasard), phase d'activation au début de chaque manche, annonces, effets sur le défi et les scores |
 | 15 | 21 catégories : Légumes, Épices & herbes, Régions, Départements, Races de chiens, Langues, Mythologie, Footballeurs, Clubs de foot, Marques de sport, de vêtements, de jouets, High-Tech, Séries TV, Star Wars, Personnages Disney, Contes & légendes, Rappeurs français, Rappeurs US, Moyens de transport, Mots anglais ; pack 🛍️ Marques |
+| 16 | **Correspondance phonétique** automatique (mot mal écrit par le micro → bonne orthographe) pour toutes les catégories ; Sites pornographiques, Catégories pornographiques, Positions sexuelles (pack 🔞) |
 
 ---
 

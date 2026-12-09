@@ -16,6 +16,6 @@ window.QALPG_PACKS = [
   { id: "sport", name: "Sport", emoji: "⚽", cats: ["sports", "footballeurs", "clubs-foot", "marques-sport"] },
   { id: "marques", name: "Marques", emoji: "🛍️", cats: ["marques-vetements", "marques-jouets", "marques-hightech"] },
   { id: "divers", name: "Divers", emoji: "🎲", cats: ["couleurs", "voitures", "vetements", "fetes", "transports", "mots-anglais", "prenoms-masculins", "prenoms-feminins"] },
-  { id: "adulte", name: "Adulte", emoji: "🔞", cats: ["alcools", "actrices-x", "insultes"] },
+  { id: "adulte", name: "Adulte", emoji: "🔞", cats: ["alcools", "actrices-x", "insultes", "sites-x", "categories-x", "positions-sexuelles"] },
   { id: "mes-categories", name: "Mes catégories", emoji: "⭐", cats: [], custom: true },
 ];

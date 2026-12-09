@@ -15,6 +15,7 @@
     "attend euhm mmh pff ok okay bref genre style mot mots couleur couleurs plus moins tres très " +
     "eau eaux marque marques source sources gazeuse gazeuses petillante petillantes plate plates minerale minerales " +
     "soda sodas zero light max diet sans sucre gout saveur canette bouteille " +
+    "merde putain mince zut puree allez vas sais pas deja franchement attendez " +
     "s t m n qu"
   ).split(/\s+/).map(w => w.normalize("NFD").replace(/[̀-ͯ]/g, "")));
 
@@ -68,7 +69,7 @@
    * ont la même clé (Lucas = Luca = Lukas = Luka ; Mohamed = Mohammed ; Kevin = Kévin = Kevyn).
    * Utilisée pour les catégories marquées spellingGroups (prénoms).
    */
-  function phonetic(word) {
+  function phonetic(word, loose) {
     // tréma et accent grave gardés en repère avant d'enlever les accents : Anaïs ≠ Anne, Naël ≠ Neil, Inès (s prononcé)
     let w = String(word || "").toLowerCase().replace(/ï/g, "1").replace(/ë/g, "2").replace(/è/g, "3");
     w = w.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z123]/g, "");
@@ -78,7 +79,11 @@
     const R = [
       [/sch|sh|ch/g, "X"], [/ph/g, "f"], [/th/g, "t"], [/ck|cq|qu|q/g, "k"],
       [/gu(?=[eiy])/g, "g"], [/g(?=[eiy])/g, "j"], [/c(?=[eiy])/g, "s"], [/c/g, "k"],
+      ...(loose ? [[/(?<=eau|au|ou|eu)x$/, ""]] : []),
       [/x/g, "ks"], [/y/g, "i"], [/w/g, "v"], [/h/g, ""],
+      ...(loose ? [
+        [/ee|ea(?!u)/g, "i"], [/gn/g, "ni"], [/tion/g, "sion"], [/z/g, "s"], [/tX/g, "X"], [/^e(?=[mn][bp])/, ""],
+      ] : []),
       [/([a-zX])\1+/g, "$1"],
       [/eau|au/g, "o"], [/ou|oo/g, "U"], [/(ai|ei|ae|ey)(?![aeiou])/g, "e"], [/3/g, "e"],
       [/(ain|ein|in|im|un|um)(?![aeiouAEIOU12])/g, "I"],
@@ -89,8 +94,15 @@
     if (finalS) w = w.replace(/s$/, "");
     w = w.replace(/(?<=.)[tdxz]+$/, "");    // consonnes finales muettes (Arnaud, Margot, Eliott)
     w = w.replace(/(?<=..)e$/, "");          // e final muet (Jérôme, Maxime)
+    if (loose) w = w.replace(/U/g, "u");
     w = w.replace(/([a-zA-Z])\1+/g, "$1");
     return w;
+  }
+
+  /** Empreinte sonore d'une expression : mots collés, pluriels retirés (« Mister V » ≈ « mistervé »). */
+  function phonPhrase(toks) {
+    const parts = toks.map((t) => phonetic(tokenKey(t), true));
+    return parts.some((p) => !p) ? "" : parts.join("");   // un nombre (« 69 ») ne s'écrit pas en sons : pas d'empreinte
   }
 
   /** Construit l'index d'une catégorie à partir de sa chaîne "words". */
@@ -98,6 +110,8 @@
     const index = new Map();      // clé normalisée (sans pluriel) -> mot canonique
     const exact = new Map();      // forme normalisée exacte -> mot canonique (prioritaire : Lucas ≠ Luca)
     const keys = [];              // pour la recherche floue
+    const phon = new Map();       // empreinte sonore -> mot canonique (null si deux réponses différentes se prononcent pareil)
+    const phonKeys = [];
     let maxLen = 1;
     const entries = String(category.words || "")
       .split(/[,\n;]+/).map(s => s.trim()).filter(Boolean);
@@ -115,6 +129,11 @@
           keys.push({ key, len: toks.length });
         }
         maxLen = Math.max(maxLen, toks.length);
+        const pk = phonPhrase(toks);
+        if (pk.length >= 3) {
+          if (!phon.has(pk)) { phon.set(pk, canonical); phonKeys.push({ key: pk, len: toks.length }); }
+          else if (phon.get(pk) !== canonical && !category.spellingGroups) phon.set(pk, null);
+        }
       }
     }
     // groupes d'orthographes (prénoms) : mot canonique -> tous les mots qui se prononcent pareil
@@ -132,7 +151,7 @@
       for (const list of byKey.values()) if (list.length > 1) for (const w of list) groups.set(w, list);
     }
     const ignore = new Set(baseNormalize(category.ignore || "").split(" ").filter(Boolean));
-    return { ignore, index, exact, keys, groups, maxLen: Math.min(maxLen, 12), size: entries.length };
+    return { ignore, index, exact, keys, phon, phonKeys, groups, maxLen: Math.min(maxLen, 12), size: entries.length };
   }
 
   function lookupExact(idx, toks) {
@@ -162,6 +181,28 @@
           if (d <= allowed && d < bestD) { bestD = d; best = k.key; if (d === 1) break; }
         }
         if (best !== null) return idx.index.get(best);
+      }
+    }
+    // même prononciation, autre orthographe (« Nino » -> Ninho, « squeezy » -> Squeezie)
+    if (idx.phon) {
+      const pk = phonPhrase(toks);
+      if (pk.length >= 3) {
+        const hit = idx.phon.get(pk);
+        if (hit) return hit;
+        // prononciation très proche (1 son de différence) pour les mots assez longs
+        if (hit === undefined && toks.length <= 2 && pk.length >= 6) {
+          let best = null, n = 0;
+          for (const k of idx.phonKeys) {
+            if (k.key.length < 6 || Math.abs(k.key.length - pk.length) > 1) continue;
+            if (levenshtein(pk, k.key, 1) <= 1) {
+              const w = idx.phon.get(k.key);
+              if (!w) continue;
+              if (best && best !== w) { n = 2; break; }
+              best = w; n = 1;
+            }
+          }
+          if (n === 1) return best;
+        }
       }
     }
     return null;
