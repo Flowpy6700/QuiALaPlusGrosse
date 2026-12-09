@@ -65,7 +65,8 @@
 
   /** Construit l'index d'une catégorie à partir de sa chaîne "words". */
   function buildIndex(category) {
-    const index = new Map();      // clé normalisée -> mot canonique
+    const index = new Map();      // clé normalisée (sans pluriel) -> mot canonique
+    const exact = new Map();      // forme normalisée exacte -> mot canonique (prioritaire : Lucas ≠ Luca)
     const keys = [];              // pour la recherche floue
     let maxLen = 1;
     const entries = String(category.words || "")
@@ -77,6 +78,8 @@
         const toks = baseNormalize(v).split(" ").filter(Boolean);
         if (!toks.length) continue;
         const key = phraseKey(toks);
+        const ex = toks.join(" ");
+        if (!exact.has(ex)) exact.set(ex, canonical);
         if (!index.has(key)) {
           index.set(key, canonical);
           keys.push({ key, len: toks.length });
@@ -84,14 +87,16 @@
         maxLen = Math.max(maxLen, toks.length);
       }
     }
-    return { index, keys, maxLen: Math.min(maxLen, 12), size: entries.length };
+    return { index, exact, keys, maxLen: Math.min(maxLen, 12), size: entries.length };
   }
 
   function lookupExact(idx, toks) {
-    return idx.index.get(phraseKey(toks)) || null;
+    return idx.exact.get(toks.join(" ")) || idx.index.get(phraseKey(toks)) || null;
   }
 
   function lookup(idx, toks) {
+    const ex = idx.exact.get(toks.join(" "));
+    if (ex) return ex;
     const key = phraseKey(toks);
     if (idx.index.has(key)) return idx.index.get(key);
     // chevaux -> cheval

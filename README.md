@@ -88,7 +88,7 @@ C'est tout : le QR code et le lien générés par l'écran hôte pointeront auto
 
 ## 📚 Catégories
 
-14 catégories sont fournies (nombre de réponses acceptées, variantes non comptées) :
+24 catégories sont fournies (nombre de réponses acceptées, variantes non comptées) :
 
 | Catégorie | Réponses | Remarques |
 |---|---|---|
@@ -97,15 +97,25 @@ C'est tout : le QR code et le lien générés par l'écran hôte pointeront auto
 | 🥤 Sodas | 89 | marques + types (limonade, tonic…). Zero / Light / Max = même marque. Pas d'Oasis/Ice Tea (non gazeux) ni Red Bull/Monster |
 | 🥐 Viennoiseries | 50 | pain au chocolat = chocolatine (compté une fois) |
 | 🚗 Marques de voiture | 122 | |
-| 👩‍🎤 Chanteuses internationales | ≈145 | |
-| 👨‍🎤 Chanteurs internationaux | ≈208 | |
-| 🎙️ Chanteurs francophones | ≈160 | France, Belgique, Suisse, Québec, Afrique |
-| 🎤 Chanteuses francophones | ≈125 | |
+| 👩‍🎤 Chanteuses internationales | 147 | |
+| 👨‍🎤 Chanteurs internationaux | 208 | |
+| 🎙️ Chanteurs francophones | 167 | France, Belgique, Suisse, Québec, Afrique |
+| 🎤 Chanteuses francophones | 131 | |
 | 🕷️ Films Marvel | 79 | MCU + X-Men, Spider-Man Sony, Venom, Blade, 4 Fantastiques… |
 | 🦇 Films DC Comics | 48 | |
-| 🦸 Super-héros & super-héroïnes | ≈190 | Marvel, DC et autres ; anti-héros acceptés (Deadpool, Venom…) |
+| 🦸 Super-héros & super-héroïnes | 192 | Marvel, DC et autres ; anti-héros acceptés (Deadpool, Venom…) |
 | 💡 Films Pixar | 31 | |
 | 🏰 Films Disney (hors Pixar) | 116 | animation + suites + prises de vues réelles ; un remake = même titre = 1 seule réponse |
+| ⚡ Personnages d'Harry Potter | 160 | noms français et anglais (Rogue = Snape) ; Animaux fantastiques inclus |
+| 🎮 Jeux vidéo Ubisoft | 108 | chaque épisode compte (Far Cry 3 ≠ Far Cry 4) |
+| 🌟 Jeux Rockstar Games | 43 | GTA 5 = GTA V = GTA cinq |
+| 🪖 Jeux Call of Duty | 37 | « Call of Duty » devant le titre facultatif ; MW2 (2009) et MWII (2022) = même titre |
+| 📺 Séries Netflix | 173 | séries originales + séries vendues comme « Netflix » en France |
+| 🍔 Fast-foods | 97 | burgers, poulet, pizza, tacos, sandwichs, cafés à emporter |
+| 🍷 Alcools | 258 | types, grandes marques et grandes appellations de vin ; **pas** les cocktails |
+| 🎧 Genres musicaux | 384 | genres et sous-genres du monde entier |
+| 👦 Prénoms masculins | ≈2 760 | fichier à part `js/categories-prenoms.js` |
+| 👧 Prénoms féminins | ≈2 755 | prénoms mixtes (Camille, Charlie…) dans les deux |
 
 Pour les films : titres **français et anglais** acceptés, sous-titre seul accepté (« Le Soldat de l'hiver »),
 et les suites se disent avec le numéro, en chiffre ou en lettres (« Iron Man 2 » / « Iron Man deux »).
@@ -174,6 +184,7 @@ qui-a-la-plus-grosse/
 ├── css/style.css       Style (thème sombre néon, pensé pour le stream)
 ├── js/
 │   ├── categories.js   Dictionnaire des catégories  ← à compléter
+│   ├── categories-prenoms.js  Prénoms masculins / féminins (générés, voir plus bas)
 │   ├── matcher.js      Normalisation + comparaison des mots au dictionnaire
 │   ├── common.js       Micro (Web Speech API), sons, réseau, utilitaires
 │   ├── host.js         Logique de jeu (l'hôte fait autorité)
@@ -204,6 +215,40 @@ qui-a-la-plus-grosse/
 | « Problème réseau » sur l'hôte | Certains réseaux (entreprise, école) bloquent WebRTC / PeerJS. Cliquer sur « réessayer » ou changer de réseau (4G). Le jeu 100 % local fonctionne sans réseau de jeu. |
 | Les mots arrivent par paquets | Normal : la reconnaissance valide les mots après une très courte pause. Le texte en cours s'affiche en gris (💬). |
 | Le chrono ralentit | Garder l'onglet de l'écran hôte **visible** (les navigateurs ralentissent les onglets en arrière-plan). Dans OBS, capturer la fenêtre plutôt que de mettre l'onglet en arrière-plan. |
+
+---
+
+## 🧭 Suivi du projet (décisions & prochaines étapes)
+
+> Section mise à jour à chaque échange : c'est la référence pour ne pas perdre le fil.
+
+### Règles et décisions actées
+- **Reconnaissance des réponses**
+  - Une réponse et ses variantes (« marron/brun ») ne comptent **qu'une fois**.
+  - Les **déclinaisons** ne comptent pas en plus (Coca Zero = Coca-Cola, Pepsi Max = Pepsi).
+  - **Titres de films / jeux** : titres français et anglais acceptés, sous-titre seul accepté, suites dites avec le numéro en chiffre ou en lettres.
+  - **Personnes** : nom complet ou nom de scène connu ; le prénom seul ne compte que s'il n'est pas ambigu (Hermione, Dobby).
+  - Les petits mots autour d'une réponse sont ignorés (« euh », « eau », « gazeuse », « zero »…).
+- **Moteur de reconnaissance**
+  - Il essaie d'abord la forme **exacte** (Lucas ≠ Luca), puis sans pluriel, puis avec une petite tolérance aux fautes.
+  - Un nom qui commence ou finit par un petit mot (« Le Soldat de l'hiver », « Jessie J ») n'est accepté que s'il est écrit tel quel dans le dictionnaire.
+- **Prénoms**
+  - Générés depuis les listes de prénoms de la bibliothèque open source [faker-js](https://github.com/faker-js/faker) (MIT), complétées à la main. Les données INSEE n'étaient pas accessibles depuis l'environnement de développement.
+  - Les prénoms composés courants (Jean-Pierre, Marie-Claire…) comptent pour **un seul** prénom. Dire « Jean » puis « Pierre » avec une pause = 2 prénoms ; « Jean Pierre » d'un trait = Jean-Pierre.
+- **Classements à valider** : Christine and the Queens rangé chez les chanteurs (l'artiste se présente comme un homme) ; Céline Dion dans les francophones.
+
+### À faire (demandé, pas encore développé)
+- [ ] **Packs de catégories** : regrouper les catégories par thème (Jeux vidéo, Géographie, Musique, Films & séries…) avec cocher / décocher tout un pack, et la possibilité d'ouvrir le pack pour (dé)cocher une catégorie précise. *Questions en cours avec l'auteur avant de développer.*
+- [ ] Nouvelles catégories : **Fruits**, **Villes de France**, **Pays du monde**, **Capitales du monde**, **Personnages historiques**, **Animés**, **Personnages de One Piece**, **Personnages de Naruto**, **Personnages de Dragon Ball Z**.
+- [ ] Tester en conditions réelles (micro + téléphones) et ajouter les variantes mal reconnues (voir « 👂 Ce que le micro a entendu » en fin de manche).
+
+### Historique des versions
+| Version | Contenu |
+|---|---|
+| 1 | Jeu jouable : salon, QR code, enchères, défi au micro, votes, scores ; catégorie Couleurs |
+| 2 | Marques d'eau, Sodas |
+| 3 | Viennoiseries, Voitures, Chanteurs/Chanteuses, Films Marvel/DC/Pixar/Disney, Super-héros ; titres longs reconnus |
+| 4 | Harry Potter, Ubisoft, Rockstar, Call of Duty, Netflix, Fast-foods, Alcools, Genres musicaux, Prénoms masculins/féminins ; recherche exacte prioritaire |
 
 ---
 
