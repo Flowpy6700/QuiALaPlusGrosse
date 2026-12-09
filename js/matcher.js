@@ -14,6 +14,7 @@
     "ah oh eh hein mais donc car ni que qui quoi comment ensuite enfin truc machin chose attends " +
     "attend euhm mmh pff ok okay bref genre style mot mots couleur couleurs plus moins tres très " +
     "eau eaux marque marques source sources gazeuse gazeuses petillante petillantes plate plates minerale minerales " +
+    "soda sodas zero light max diet sans sucre gout saveur canette bouteille " +
     "s t m n qu"
   ).split(/\s+/).map(w => w.normalize("NFD").replace(/[̀-ͯ]/g, "")));
 

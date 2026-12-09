@@ -44,5 +44,22 @@ window.QALPG_CATEGORIES = [
       dasani, aquafina, poland spring, arrowhead, deer park, essentia, icelandic glacial, highland spring,
       buxton, topo chico, ciel, peñafiel, sidi ali, oulmès, sidi harazem, aïn saïss, saïda, ifri,
       lalla khedidja, guedila, safia, mont-dore, saint-alban, hydroxydase, vernière`
+  },
+  {
+    id: "sodas", name: "Sodas", emoji: "🥤",
+    // boissons gazeuses : marques + types génériques. Les déclinaisons (zero, light, cherry...)
+    // sont des variantes de la marque : elles ne comptent pas en plus.
+    words: `coca-cola/coca/coke/coca zero/coca-cola zero/coca light/coca cherry/cherry coke,
+      pepsi/pepsi cola/pepsi max, fanta, sprite, 7up/seven up/7 up, orangina, schweppes, dr pepper,
+      canada dry, mountain dew/mtn dew, mirinda, gini, pschitt, finley, lorina, breizh cola, corsica cola,
+      meuh cola, elsass cola, mecca cola, qibla cola, afri cola, fritz-kola/fritz kola, club-mate/club mate,
+      bionade, almdudler, fever-tree/fever tree, sinalco, vimto, irn-bru/irn bru, tango, lilt, barr,
+      inca kola, guaraná antarctica/guarana, kuat, jarritos, sidral mundet, squirt, a&w, mug, barq's/barqs,
+      sunkist, crush, shasta, big red, rc cola/royal crown, faygo, jones soda, fresca, sierra mist,
+      starry, mello yello, pibb, cheerwine, vernors, hamoud boualem/hamoud, selecto, chinotto, lemonsoda,
+      gazosa, kas, la casera, ramune, calpis/calpico, mitsuya cider, thums up, limca, kinley, appletiser,
+      bundaberg, san pellegrino aranciata/aranciata, lemonaid, fentimans, el tony/el tony mate, ting,
+      tab, pepsi twist, crystal pepsi,
+      limonade, cola, tonic, ginger ale, ginger beer, root beer, cream soda, orangeade, bitter, soda à l'orange`
   }
 ];
