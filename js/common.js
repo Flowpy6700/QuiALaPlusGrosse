@@ -3,7 +3,7 @@
  */
 (function () {
   const PEER_PREFIX = "qalpg-v1-";
-  const APP_VERSION = "19"; // à augmenter à chaque mise en ligne (affiché en haut à droite)
+  const APP_VERSION = "20"; // à augmenter à chaque mise en ligne (affiché en haut à droite)
   const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
   /* ---------------- Aides ---------------- */
@@ -47,18 +47,93 @@
       o.start(t); o.stop(t + dur + 0.02);
     } catch (_) {}
   }
+  function ctx() { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); return actx; }
+  let noiseBuf = null;
+  function noise() {
+    const c = ctx();
+    if (!noiseBuf) {
+      noiseBuf = c.createBuffer(1, c.sampleRate, c.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const n = c.createBufferSource(); n.buffer = noiseBuf; return n;
+  }
+  // coup de bruit filtré (caisse claire, cymbale) envoyé sur « out »
+  function hit(out, t, { vol = 0.2, dur = 0.08, type = "bandpass", freq = 1800, q = 0.8 } = {}) {
+    const c = ctx(), n = noise(), f = c.createBiquadFilter(), g = c.createGain();
+    f.type = type; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    n.connect(f).connect(g).connect(out);
+    n.start(t, Math.random() * 0.5); n.stop(t + dur + 0.02);
+  }
+  // son grave qui « tombe » (grosse caisse, battement de cœur)
+  function thump(out, t, { freq = 90, vol = 0.5, dur = 0.25 } = {}) {
+    const c = ctx(), o = c.createOscillator(), g = c.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(freq * 0.45, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(out); o.start(t); o.stop(t + dur + 0.02);
+  }
+  let rollBus = null;
+  function stopRoll() {
+    if (!rollBus) return;
+    try { rollBus.gain.cancelScheduledValues(0); rollBus.gain.setValueAtTime(0, ctx().currentTime); rollBus.disconnect(); } catch (_) {}
+    rollBus = null;
+  }
+
   const Sound = {
     muted: localStorage.getItem("qalpg-muted") === "1",
+    ambiance: localStorage.getItem("qalpg-ambiance") !== "0",
+    stopRoll,
+    /** Roulement de tambour qui monte pendant « secs » secondes (décompte 3-2-1). */
+    drumroll(secs = 3) {
+      if (this.muted || !this.ambiance) { [0, 1, 2].slice(0, secs).forEach((i) => beep(520, 0.15, "square", 0.12, i)); return; }
+      try {
+        stopRoll();
+        const c = ctx(); rollBus = c.createGain(); rollBus.connect(c.destination);
+        const t0 = c.currentTime + 0.02;
+        for (let t = 0; t < secs - 0.05; t += 0.045) {
+          const k = t / secs;
+          hit(rollBus, t0 + t, { vol: 0.04 + 0.22 * k * k, dur: 0.07, freq: 1500 + 600 * k });
+        }
+        for (let i = 0; i < secs; i++) thump(rollBus, t0 + i, { freq: 120 + i * 20, vol: 0.45 });  // un coup grave par chiffre
+      } catch (_) {}
+    },
+    /** Battement de tension pour les 10 dernières secondes (r = secondes restantes). */
+    tension(r) {
+      if (this.muted || r <= 0 || r > 10) return;
+      if (!this.ambiance) { if (r <= 5) beep(520, 0.15, "square", 0.12); return; }
+      try {
+        const c = ctx(), t = c.currentTime + 0.01, out = c.destination;
+        const base = 70 + (10 - r) * 6;                       // le cœur monte dans les graves
+        thump(out, t, { freq: base, vol: 0.55, dur: 0.22 });
+        thump(out, t + 0.22, { freq: base * 0.9, vol: 0.4, dur: 0.2 });
+        if (r <= 5) { thump(out, t + 0.5, { freq: base, vol: 0.5, dur: 0.18 }); thump(out, t + 0.68, { freq: base * 0.9, vol: 0.35, dur: 0.16 }); }
+        // note aiguue qui monte d'un demi-ton à chaque seconde
+        beep(440 * Math.pow(2, (10 - r) / 12), r <= 3 ? 0.12 : 0.08, "triangle", r <= 3 ? 0.1 : 0.06);
+        if (r <= 3) beep(440 * Math.pow(2, (10 - r) / 12), 0.08, "triangle", 0.08, 0.5);
+      } catch (_) {}
+    },
+    setAmbiance(on) { this.ambiance = !!on; localStorage.setItem("qalpg-ambiance", on ? "1" : "0"); },
     play(name) {
       if (this.muted) return;
       switch (name) {
         case "tick": beep(520, 0.15, "square", 0.12); break;
-        case "go": beep(880, 0.35, "square", 0.15); break;
+        case "go":
+          stopRoll();
+          beep(880, 0.35, "square", 0.15);
+          if (this.ambiance) try { const c = ctx(), t = c.currentTime + 0.01; hit(c.destination, t, { vol: 0.35, dur: 1.2, type: "highpass", freq: 5000, q: 0.5 }); thump(c.destination, t, { freq: 110, vol: 0.6, dur: 0.35 }); } catch (_) {}
+          break;
+        case "goal": [784, 1047].forEach((f, i) => beep(f, 0.22, "square", 0.13, i * 0.12)); break;
+        case "record":
+          [523, 659, 784, 1047, 1319].forEach((f, i) => beep(f, 0.14, "square", 0.11, i * 0.08));
+          [523, 659, 784, 1047].forEach((f) => beep(f, 0.7, "sawtooth", 0.05, 0.45));
+          if (this.ambiance) try { const c = ctx(); hit(c.destination, c.currentTime + 0.45, { vol: 0.3, dur: 1, type: "highpass", freq: 5000, q: 0.5 }); } catch (_) {}
+          break;
         case "word": beep(990, 0.08, "sine", 0.18); beep(1320, 0.1, "sine", 0.15, 0.07); break;
         case "dupe": beep(300, 0.1, "triangle", 0.15); break;
         case "bid": beep(700, 0.08, "triangle", 0.18); break;
         case "pass": beep(250, 0.18, "sawtooth", 0.08); break;
-        case "end": beep(440, 0.2, "square", 0.12); beep(330, 0.4, "square", 0.12, 0.2); break;
+        case "end": stopRoll(); beep(440, 0.2, "square", 0.12); beep(330, 0.4, "square", 0.12, 0.2); break;
         case "win": [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.18, "square", 0.12, i * 0.12)); break;
         case "lose": [400, 350, 300, 220].forEach((f, i) => beep(f, 0.25, "sawtooth", 0.08, i * 0.18)); break;
         case "join": beep(600, 0.08); beep(900, 0.1, "sine", 0.2, 0.08); break;

@@ -17,7 +17,7 @@
   let welcomedConn = null;   // connexion sur laquelle l'hôte nous a accueillis (« welcome »)            // dernier message reçu de l'hôte (pour détecter une connexion morte)
   let listener = null, micState = "", micDetail = "", myInterim = "", flushing = false;
   let lastInterimSent = 0;
-  let prevPhase = null, prevBidder = null;
+  let prevPhase = null, prevBidder = null, prevRemaining = null, prevRecord = false, prevGoal = false;
   let myJoker = null;        // mon joker (secret : envoyé par l'hôte à moi seul)
   const JK = window.QALPG_JOKER;
   const app = $("#app");
@@ -187,10 +187,17 @@
     if (S.phase !== prevPhase) {
       if (S.phase === "challenge") Sound.play("go");
       if (S.phase === "roundEnd" && S.result) Sound.play(S.result.success ? "win" : "lose");
-      if (S.phase === "countdown") Sound.play("tick");
+      if (S.phase === "countdown") Sound.drumroll(Math.max(1, S.countdown || 3));
       if (S.phase === "jokers" && S.jkDeciders.includes(pid)) { navigator.vibrate?.([60, 40, 60]); Sound.play("joker"); }
       if (S.phase === "jokerReveal") Sound.play("joker");
-    } else if (S.phase === "countdown") Sound.play("tick");
+    }
+    // ambiance pendant le défi, sauf sur le téléphone de celui qui parle (son micro l'entendrait)
+    if (S.phase === "challenge" && S.challenger !== pid) {
+      if (S.remaining !== prevRemaining) Sound.tension(S.remaining);
+      if (S.recordPlayed && !prevRecord) Sound.play("record");
+      else if (S.goalPlayed && !prevGoal) Sound.play("goal");
+    }
+    prevRemaining = S.remaining; prevRecord = !!S.recordPlayed; prevGoal = !!S.goalPlayed;
     if (S.phase === "bidding" && S.currentBidder === pid && prevBidder !== pid) {
       navigator.vibrate?.([80, 60, 80]);
       Sound.play("bid");

@@ -59,6 +59,13 @@ En cas de coupure, le téléphone **se reconnecte tout seul** et retrouve son sc
   pendant 1 à 4 secondes : le micro arrête d'écouter (ce qui est dit **après** la fin ne compte pas), mais tout ce qui a été dit
   **avant** la fin est analysé et compté, puis on passe à la vérification.
 
+### Ambiance sonore 🥁
+- **3-2-1** : roulement de tambour qui monte, un coup grave par chiffre, cymbale au « go ».
+- **Objectif atteint** : petit « ding-ding » ; **annonce dépassée** : fanfare « record » + bandeau 🔥 « Annonce dépassée ! ».
+- **10 dernières secondes** : battement de cœur de plus en plus grave et rapide, note aiguë qui monte d'un demi-ton chaque seconde (double à 5 s, plus forte à 3 s).
+- Sons **graves et courts** pour gêner le moins possible le micro. Les téléphones jouent l'ambiance, **sauf celui du joueur qui parle**.
+- Case **🥁 Ambiance sonore** dans le salon (mémorisée) : décochée, on garde les bips simples. Le bouton 🔇 coupe tout.
+
 ### 4. Les jokers 🃏
 Option du salon (**🃏 Jokers**, activée par défaut). En début de partie, chaque joueur reçoit **un joker tiré au hasard**, pour toute la partie.
 Sur téléphone il reste **secret** ; les joueurs de l'écran principal ont leur joker affiché en clair (choix assumé pour le stream).
@@ -435,6 +442,7 @@ qui-a-la-plus-grosse/
 | 17 | Films d'horreur, Comédies françaises, Chaînes de télé, Philosophes, Peintres, Présidents français, Théories du complot, Sauces, Sextoys, Bières |
 | 18 | **Toutes les suites** des sagas de films (horreur, comédies, animation, Pixar, Disney) ; un film se dit par son titre **ou** par son numéro (« Saw 7 » = Saw 3D, « Freddy 3 », « Shrek 3 ») ; nombres en lettres = en chiffres partout (« Saw sept » = « Saw 7 ») |
 | 19 | Noms **coupés ou recollés** par le micro reconnus (« kaka shi » → Kakashi, « rocklee » → Rock Lee), y compris à cheval sur deux phrases ; une approximation n'avale plus une bonne réponse voisine |
+| 20 | **Ambiance sonore** : roulement de tambour pendant le 3-2-1 (+ cymbale au départ), son « objectif atteint » puis fanfare « record » quand l'annonce est dépassée (+ bandeau 🔥), battement de cœur qui accélère et note qui monte pendant les 10 dernières secondes ; case « 🥁 Ambiance sonore » dans le salon |
 
 ---
 

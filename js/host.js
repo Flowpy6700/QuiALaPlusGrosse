@@ -329,7 +329,7 @@
     S.order = active.slice(start).concat(active.slice(0, start)).map(p => p.id);
     S.passed = []; S.highestBid = 0; S.highestBidder = null; S.currentBidder = null;
     S.challenger = null; S.target = 0; S.found = []; S.rejected = []; S.dupes = 0;
-    S.interim = ""; S.heard = []; S.result = null; S.lastEvent = null; S.micState = "";
+    S.interim = ""; S.heard = []; S.result = null; S.lastEvent = null; S.micState = ""; S.goalPlayed = false; S.recordPlayed = false; S.recordAt = 0;
     S.announce = []; S.notes = []; S.banned = []; S.letter = null; S.letterHits = [];
     S.jkDeciders = []; S.jkDecided = []; S.pickBy = null; S.pickOptions = [];
     S.curDuration = S.duration;
@@ -572,13 +572,13 @@
     }
     if (mods && mods.forced && mods.forced.target === pid) S.notes.unshift(`👉 Ce sera toi : objectif imposé de ${S.target} mots`);
     S.phase = "countdown"; S.countdown = 3; S.remaining = S.curDuration;
-    Sound.play("tick");
+    Sound.drumroll(3);
     update();
     const p = P(pid);
     if (p && p.local) startLocalMic(); // on « chauffe » le micro pendant le décompte
     const step = () => {
       S.countdown--;
-      if (S.countdown > 0) { Sound.play("tick"); update(); later(step, 1000); }
+      if (S.countdown > 0) { update(); later(step, 1000); }
       else startChallenge();
     };
     later(step, 1000);
@@ -702,7 +702,11 @@
       }
     }
     S.lastEvent = { type: "word", word, at: Date.now() };
-    Sound.play("word");
+    const count = S.found.length;
+    if (S.target && count >= S.target && !S.goalPlayed) { S.goalPlayed = true; Sound.play("goal"); }
+    else if (S.target && count > S.target && !S.recordPlayed) {
+      S.recordPlayed = true; S.recordAt = Date.now(); Sound.play("record");
+    } else Sound.play("word");
   }
 
   function validCount() {
@@ -852,7 +856,7 @@
       const r = Math.max(0, Math.ceil((endAt - now) / 1000));
       if (r !== S.remaining) {
         S.remaining = r;
-        if (r <= 5 && r > 0) Sound.play("tick");
+        Sound.tension(r);
         update();
       }
       if (now >= endAt) endChallenge();
@@ -957,6 +961,7 @@
     settings.duration = clamp($("#setDuration").value, 10, 300, 60);
     settings.bidTime = clamp($("#setBidTime").value, 0, 120, 20);
     settings.jokers = $("#setJokers").checked;
+    Sound.setAmbiance($("#setAmbiance").checked);
     saveSettings();
   }
 
@@ -1163,6 +1168,7 @@
         </div>
       </div>
       ${S.phase === "finishing" ? `<div class="flash finishing">⏱️ Temps écoulé ! Analyse des derniers mots…</div>` : ""}
+      ${S.recordAt && Date.now() - S.recordAt < 2500 ? `<div class="flash record">🔥 Annonce dépassée ! Chaque mot en plus rapporte</div>` : ""}
       ${lastWord && lastWord.type === "dupe" ? `<div class="flash pass">Déjà dit : ${esc(lastWord.word)}</div>` : ""}
       ${lastWord && lastWord.type === "letter" ? `<div class="flash pass">🔤 Lettre interdite : ${esc(lastWord.word)} ne compte pas !</div>` : ""}
       ${notesHtml(true)}
@@ -1360,7 +1366,8 @@
   });
   $("#ccCancel").addEventListener("click", () => { $("#customCatForm").reset(); $("#ccId").value = ""; $(".custom-cat").open = false; });
 
-  ["#setRounds", "#setDuration", "#setBidTime", "#setJokers"].forEach(s => $(s).addEventListener("change", readSettings));
+  ["#setRounds", "#setDuration", "#setBidTime", "#setJokers", "#setAmbiance"].forEach(s => $(s).addEventListener("change", readSettings));
+  $("#setAmbiance").checked = Sound.ambiance;
   $("#setJokers").checked = settings.jokers !== false;
   $("#btnStart").addEventListener("click", () => {
     if (S.round > 0 && S.round < S.totalRounds && !confirm("Une partie est en cours. Recommencer de zéro (scores remis à 0) ?")) return;
