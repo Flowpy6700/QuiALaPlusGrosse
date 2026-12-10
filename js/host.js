@@ -12,7 +12,7 @@
   const SS_STATE = "qalpg-host-state";
 
   /* ===================== État ===================== */
-  const defaults = { rounds: 5, duration: 60, bidTime: 20, disabled: [], adultOn: [], jokers: true };
+  const defaults = { rounds: 5, duration: 60, bidTime: 20, disabled: [], adultOn: [], jokers: true, voiceBids: true };
   const settings = Object.assign({}, defaults, safeJSON(localStorage.getItem(LS_SETTINGS)) || {});
   // Migration (v8) : on mémorise désormais les catégories DÉCOCHÉES, pour que les nouvelles
   // catégories ajoutées dans une mise à jour soient cochées d'office.
@@ -259,9 +259,11 @@
       case "bid": placeBid(pid, Number(msg.value)); break;
       case "pass": pass(pid); break;
       case "speech":
+        if (S.phase === "bidding" && pid === S.currentBidder && S.voiceBids) { voiceBid(pid, msg.text, msg.alts); break; }
         if (pid === S.challenger && (S.phase === "challenge" || S.phase === "finishing")) handleSpeech(msg.text, msg.alts, "voix");
         break;
       case "interim":
+        if (S.phase === "bidding" && pid === S.currentBidder) { S.bidHeard = String(msg.text || "").slice(0, 80); update(); break; }
         if (pid === S.challenger && (S.phase === "challenge" || S.phase === "finishing")) { S.interim = String(msg.text || "").slice(0, 200); update(); }
         break;
       case "mic":
@@ -303,6 +305,7 @@
     }
     S.totalRounds = settings.rounds;
     S.duration = settings.duration;
+    S.voiceBids = settings.voiceBids !== false;
     if (!resume) dealJokers();
     else if (settings.jokers) S.players.forEach(p => { if (!(p.id in hand)) { const pool = jokerPool(); hand[p.id] = pool[Math.floor(Math.random() * pool.length)]; } });
     else hand = {};
@@ -512,7 +515,9 @@
   }
 
   function setBidder(pid) {
-    S.currentBidder = pid;
+    S.currentBidder = pid; S.bidHeard = ""; S.voiceMsg = null;
+    const p = P(pid);
+    if (S.voiceBids && p && p.local) startLocalMic();   // joueur sur l'écran principal : le micro du PC écoute son annonce
     if (settings.bidTime > 0) { bidEndAt = Date.now() + settings.bidTime * 1000; S.bidRemaining = settings.bidTime; }
     else { bidEndAt = 0; S.bidRemaining = null; }
     update();
@@ -526,6 +531,20 @@
     S.lastEvent = { type: "bid", pid, value, at: Date.now() };
     Sound.play("bid");
     advance();
+  }
+
+  /** Annonce dite au micro (« 7 », « douze », « plus un », « stop »). Les boutons restent utilisables. */
+  function voiceBid(pid, text, alts) {
+    if (S.phase !== "bidding" || pid !== S.currentBidder) return;
+    let r = null;
+    for (const t of [text, ...(alts || [])]) { r = window.QALPG.parseBid(t, S.highestBid); if (r && !r.low) break; }
+    S.bidHeard = String(text || "").slice(0, 80);
+    if (!r) { update(); return; }
+    if (r.pass) {
+      if (!S.highestBid) { S.voiceMsg = { text: "Tu ouvres les enchères : annonce au moins 1 !", at: Date.now() }; update(); return; }
+      S.bidHeard = ""; pass(pid);
+    } else if (r.low) { S.voiceMsg = { text: `« ${r.low} », c'est trop bas : il faut au moins ${S.highestBid + 1}`, at: Date.now() }; Sound.play("dupe"); update(); }
+    else { S.bidHeard = ""; placeBid(pid, r.bid); }
   }
 
   function pass(pid) {
@@ -809,10 +828,13 @@
     if (listener) return listener;
     listener = new Listener({
       onFinal: (t, alts) => {
+        const cb = P(S.currentBidder);
+        if (S.phase === "bidding" && cb && cb.local && S.voiceBids) { voiceBid(cb.id, t, alts); return; }
         const ch = P(S.challenger);
         if (ch && ch.local && (S.phase === "challenge" || S.phase === "finishing")) handleSpeech(t, alts, "voix");
       },
       onInterim: (t) => {
+        if (S.phase === "bidding" && P(S.currentBidder)?.local) { S.bidHeard = t; update(); return; }
         if (S.phase === "challenge" || S.phase === "finishing") { S.interim = t; update(); }
       },
       onState: (st, detail) => { S.micState = st + (detail ? " (" + detail + ")" : ""); update(); },
@@ -961,6 +983,7 @@
     settings.duration = clamp($("#setDuration").value, 10, 300, 60);
     settings.bidTime = clamp($("#setBidTime").value, 0, 120, 20);
     settings.jokers = $("#setJokers").checked;
+    settings.voiceBids = $("#setVoiceBids").checked;
     Sound.setAmbiance($("#setAmbiance").checked);
     saveSettings();
   }
@@ -1113,6 +1136,8 @@
       <div class="turn-box">
         <div class="turn-name">Au tour de <b>${esc(cur?.name || "?")}</b> ${S.bidRemaining != null ? `<span class="pill ${S.bidRemaining <= 5 ? "danger" : ""}">⏱️ ${S.bidRemaining}s</span>` : ""}</div>
         ${cur && !cur.local ? `<div class="muted small">Il/elle répond sur son téléphone… (tu peux aussi répondre à sa place ici)</div>` : ""}
+        ${S.voiceBids ? `<div class="voice-bid">🎤 Dis ton annonce : <b>« ${next} ! »</b>, <b>« plus un »</b> ou <b>« stop ! »</b> — ou clique${S.bidHeard ? ` <span class="muted">· entendu : « ${esc(S.bidHeard)} »</span>` : ""}</div>` : ""}
+        ${S.voiceMsg && Date.now() - S.voiceMsg.at < 3000 ? `<div class="flash pass">${esc(S.voiceMsg.text)}</div>` : ""}
         <div class="bid-buttons">
           <button class="btn big primary" data-act="bid" data-v="${next}">J'en cite ${next} !</button>
           <button class="btn" data-act="bid" data-v="${next + 1}">${next + 1}</button>
@@ -1366,8 +1391,9 @@
   });
   $("#ccCancel").addEventListener("click", () => { $("#customCatForm").reset(); $("#ccId").value = ""; $(".custom-cat").open = false; });
 
-  ["#setRounds", "#setDuration", "#setBidTime", "#setJokers", "#setAmbiance"].forEach(s => $(s).addEventListener("change", readSettings));
+  ["#setRounds", "#setDuration", "#setBidTime", "#setJokers", "#setAmbiance", "#setVoiceBids"].forEach(s => $(s).addEventListener("change", readSettings));
   $("#setAmbiance").checked = Sound.ambiance;
+  $("#setVoiceBids").checked = settings.voiceBids !== false;
   $("#setJokers").checked = settings.jokers !== false;
   $("#btnStart").addEventListener("click", () => {
     if (S.round > 0 && S.round < S.totalRounds && !confirm("Une partie est en cours. Recommencer de zéro (scores remis à 0) ?")) return;
@@ -1393,7 +1419,7 @@
   });
 
   // Pour les tests automatisés / la console
-  window.__qalpgHost = { S, handleSpeech, addLocal, placeBid, pass, endChallenge, finalizeRound, afterRound, startGame , onJoker, resolveJokers, onPick, proceedRound, setHand: (h) => { hand = h; update(); }, getHand: () => hand, getMods: () => mods };
+  window.__qalpgHost = { S, handleSpeech, voiceBid, addLocal, placeBid, pass, endChallenge, finalizeRound, afterRound, startGame , onJoker, resolveJokers, onPick, proceedRound, setHand: (h) => { hand = h; update(); }, getHand: () => hand, getMods: () => mods };
 
   /* ===================== Démarrage ===================== */
   restore();

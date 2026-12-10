@@ -254,6 +254,7 @@ body.player .center-stack { gap: 12px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
+.voice-bid { margin: 8px 0; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.06); font-size: .95em; }
 .flash.record { background: linear-gradient(90deg, #ff6a00, #ffcc00); color: #1a0d00; font-weight: 800; }
 .flash.finishing { padding: 10px 14px; border-radius: 12px; background: rgba(255, 200, 60, 0.15); border: 1px solid rgba(255, 200, 60, 0.5); color: #ffd36b; }
 

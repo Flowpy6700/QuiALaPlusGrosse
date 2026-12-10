@@ -59,6 +59,14 @@ En cas de coupure, le téléphone **se reconnecte tout seul** et retrouve son sc
   pendant 1 à 4 secondes : le micro arrête d'écouter (ce qui est dit **après** la fin ne compte pas), mais tout ce qui a été dit
   **avant** la fin est analysé et compté, puis on passe à la vérification.
 
+### Annonces à la voix 🗣️
+- Pendant ton tour d'enchère, dis ton annonce : **« 7 ! »**, « j'en cite douze », « vingt et un », « quatre-vingt-dix », **« plus un »** / « plus deux » (au-dessus de l'annonce actuelle), ou **« stop ! »** / « je passe » / « je m'arrête » / « je me couche ».
+- Les **boutons restent toujours là** : on parle ou on clique, au choix.
+- **Joueur sur l'écran principal** : le micro du PC écoute pendant son tour. **Joueur sur téléphone** : son micro écoute pendant son tour (sur iPhone, appuyer sur « 🎤 Annoncer à la voix »). Bouton « Plutôt cliquer » pour couper la voix sur son téléphone (mémorisé).
+- Une annonce **trop basse** est refusée avec un message (« « 3 », c'est trop bas : il faut au moins 6 »). Le premier joueur ne peut pas dire « stop ».
+- Homophones courants acceptés quand on dit juste le nombre (« cette » → 7). « Oui » n'est jamais pris pour « huit ».
+- Case **🗣️ Annonces à la voix** dans le salon pour désactiver la fonction pour tout le monde.
+
 ### Ambiance sonore 🥁
 - **3-2-1** : roulement de tambour qui monte, un coup grave par chiffre, cymbale au « go ».
 - **Objectif atteint** : petit « ding-ding » ; **annonce dépassée** : fanfare « record » + bandeau 🔥 « Annonce dépassée ! ».
@@ -443,6 +451,7 @@ qui-a-la-plus-grosse/
 | 18 | **Toutes les suites** des sagas de films (horreur, comédies, animation, Pixar, Disney) ; un film se dit par son titre **ou** par son numéro (« Saw 7 » = Saw 3D, « Freddy 3 », « Shrek 3 ») ; nombres en lettres = en chiffres partout (« Saw sept » = « Saw 7 ») |
 | 19 | Noms **coupés ou recollés** par le micro reconnus (« kaka shi » → Kakashi, « rocklee » → Rock Lee), y compris à cheval sur deux phrases ; une approximation n'avale plus une bonne réponse voisine |
 | 20 | **Ambiance sonore** : roulement de tambour pendant le 3-2-1 (+ cymbale au départ), son « objectif atteint » puis fanfare « record » quand l'annonce est dépassée (+ bandeau 🔥), battement de cœur qui accélère et note qui monte pendant les 10 dernières secondes ; case « 🥁 Ambiance sonore » dans le salon |
+| 21 | **Annonces à la voix** pendant les enchères (« 7 ! », « douze », « vingt et un », « plus un », « stop ! », « je passe ») ; les boutons restent utilisables ; case « 🗣️ Annonces à la voix » dans le salon, et chaque joueur peut couper la voix sur son téléphone |
 
 ---
 

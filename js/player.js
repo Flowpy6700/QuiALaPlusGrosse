@@ -17,6 +17,7 @@
   let welcomedConn = null;   // connexion sur laquelle l'hôte nous a accueillis (« welcome »)            // dernier message reçu de l'hôte (pour détecter une connexion morte)
   let listener = null, micState = "", micDetail = "", myInterim = "", flushing = false;
   let lastInterimSent = 0;
+  let myVoice = localStorage.getItem("qalpg-voicebid") !== "0";   // ce joueur veut annoncer à la voix
   let prevPhase = null, prevBidder = null, prevRemaining = null, prevRecord = false, prevGoal = false;
   let myJoker = null;        // mon joker (secret : envoyé par l'hôte à moi seul)
   const JK = window.QALPG_JOKER;
@@ -179,8 +180,11 @@
         if (listener && listener.active) listener.finish(() => send({ t: "flushed" }), 4000);
         else send({ t: "flushed" });
       }
+    } else if (S.phase === "bidding" && S.currentBidder === pid && S.voiceBids && myVoice) {
+      // mon tour d'enchère : le micro écoute « 7 ! » ou « stop ! » (sur iPhone, il faut appuyer sur le bouton)
+      if ((!listener || !listener.active) && !isIOS && prevBidder !== pid) startMic();
     } else if (listener && listener.active && S.phase !== "challenge") {
-      setTimeout(() => { if (!S || S.phase !== "challenge") stopMic(); }, 1500);
+      setTimeout(() => { if (!S || (S.phase !== "challenge" && !(S.phase === "bidding" && S.currentBidder === pid && myVoice))) stopMic(); }, 1500);
     }
     if (S.phase !== "finishing") flushing = false;
     // sons & vibrations
@@ -300,6 +304,13 @@
         </div>
         <div class="row"><input id="customBid" type="number" inputmode="numeric" min="${next}" max="999" placeholder="Autre : ${next}+"><button class="btn" data-act="bidCustom">OK</button></div>
         <button class="btn big danger" data-act="pass" ${S.highestBid ? "" : "disabled"}>🏳️ Je m'arrête</button>
+        ${S.voiceBids ? (myVoice
+          ? (listener && listener.active && micState === "listening"
+              ? `<div class="voice-bid">🎤 Je t'écoute : dis <b>« ${next} ! »</b> ou <b>« stop ! »</b><br><span id="myInterim" class="muted">${myInterim ? "💬 " + esc(myInterim) : ""}</span></div>`
+              : `<button class="btn big" data-act="voiceBid">🎤 Annoncer à la voix</button>`)
+            + `<button class="btn small ghost" data-act="voiceToggle">Plutôt cliquer (couper la voix)</button>`
+          : `<button class="btn small ghost" data-act="voiceToggle">🎤 Annoncer à la voix</button>`) : ""}
+        ${S.voiceMsg && Date.now() - S.voiceMsg.at < 3000 ? `<p class="warn">${esc(S.voiceMsg.text)}</p>` : ""}
         ${S.highestBid ? "" : `<p class="hint">Tu ouvres les enchères : annonce au moins 1.</p>`}
       </div>`;
     else body = `<p>Au tour de <b>${esc(nameOf(S.currentBidder))}</b>…</p>`;
@@ -459,6 +470,12 @@
       else if (act === "pass") send({ t: "pass" });
       // iPhone : la reconnaissance doit démarrer DIRECTEMENT dans le geste (pas après un await / setTimeout)
       else if (act === "mic") { if (listener) listener.stop(); startMic(); }
+      else if (act === "voiceBid") { if (listener) listener.stop(); startMic(); render(); }
+      else if (act === "voiceToggle") {
+        myVoice = !myVoice; localStorage.setItem("qalpg-voicebid", myVoice ? "1" : "0");
+        if (myVoice) { if (listener) listener.stop(); startMic(); } else stopMic();
+        render();
+      }
       else if (act === "done") send({ t: "done" });
       else if (act === "vote") send({ t: "vote", w: b.dataset.w, yes: b.dataset.yes === "1" });
       else if (act === "jkUse") send({ t: "joker", use: true, target: b.dataset.target || null, announce: b.dataset.announce === "1" });

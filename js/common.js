@@ -3,7 +3,7 @@
  */
 (function () {
   const PEER_PREFIX = "qalpg-v1-";
-  const APP_VERSION = "20"; // à augmenter à chaque mise en ligne (affiché en haut à droite)
+  const APP_VERSION = "21"; // à augmenter à chaque mise en ligne (affiché en haut à droite)
   const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
   /* ---------------- Aides ---------------- */
@@ -142,6 +142,54 @@
     },
     toggle() { this.muted = !this.muted; localStorage.setItem("qalpg-muted", this.muted ? "1" : "0"); return this.muted; }
   };
+
+  /* ---------------- Annonces à la voix ---------------- */
+  const UNITS = { zero: 0, un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10,
+    onze: 11, douze: 12, treize: 13, quatorze: 14, quinze: 15, seize: 16 };
+  const TENS = { vingt: 20, vingts: 20, trente: 30, quarante: 40, cinquante: 50, soixante: 60 };
+  // homophones fréquents quand on dit juste un nombre (« sept » écrit « cette »)
+  const ALONE = { cette: 7, set: 7, sete: 7, cet: 7, dis: 10, dit: 10, sis: 6, sank: 5, huite: 8, nef: 9 };
+  /**
+   * Comprend une annonce dite au micro : { bid: n } | { pass: true } | { low: n } (trop bas) | null.
+   * « 7 », « sept », « j'en cite douze », « vingt-trois », « quatre-vingt-dix », « plus un », « stop », « je passe ».
+   */
+  function parseBid(text, current) {
+    const t = String(text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/['’\-.,!?;:]+/g, " ").replace(/\s+/g, " ").trim();
+    if (!t) return null;
+    if (/\b(stop|stoppe|je passe|passe|je m arrete|j arrete|arrete|je me couche|couche|je lache|j abandonne|abandon|non merci|pas plus|c est tout)\b/.test(t)) return { pass: true };
+    const toks = t.split(" ");
+    if (toks.length === 1 && ALONE[toks[0]] != null) return check(ALONE[toks[0]], current);
+    const m = t.match(/(?:^|\s)(?:plus|\+)\s*(\d+|un|une|deux|trois|quatre|cinq)\b/) || t.match(/^\+(\d+)$/);
+    if (m) return check(current + (/\d/.test(m[1]) ? +m[1] : UNITS[m[1]]), current);
+    // nombres écrits en chiffres ou en lettres : on garde le dernier dit
+    let found = null, cur = null;
+    const flush = () => { if (cur != null) found = cur; cur = null; };
+    for (let i = 0; i < toks.length; i++) {
+      const w = toks[i];
+      if (/^\d+$/.test(w)) { flush(); found = +w; continue; }
+      if (w === "et" && cur != null && i + 1 < toks.length && (UNITS[toks[i + 1]] === 1 || toks[i + 1] === "onze")) continue;
+      if (w === "cent" || w === "cents") { cur = (cur || 1) * 100; continue; }
+      if (TENS[w] != null) {
+        if (w.startsWith("vingt") && cur != null && cur % 100 === 4) cur += 76;          // quatre-vingt
+        else cur = (cur || 0) + TENS[w];
+        continue;
+      }
+      if (UNITS[w] != null) {
+        if ((w === "un" || w === "une") && cur == null && toks.length > 3) { flush(); continue; } // « un » article
+        if (cur != null && cur % 10 === 0 && cur % 100 !== 0 || cur != null && cur % 100 === 0 && cur > 0) cur += UNITS[w];
+        else { flush(); cur = UNITS[w]; }
+        continue;
+      }
+      flush();
+    }
+    flush();
+    return found == null ? null : check(found, current);
+  }
+  function check(n, current) {
+    if (!isFinite(n) || n <= 0 || n > 999) return null;
+    return n > current ? { bid: n } : { low: n };
+  }
 
   /* ---------------- Micro ---------------- */
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -357,5 +405,5 @@
     if (bar) { const b = document.createElement("span"); b.className = "muted small"; b.textContent = "v" + APP_VERSION; bar.prepend(b); }
   });
 
-  window.QALPG = { $, esc, uid, makeCode, renderInto, Sound, Listener, askMicPermission, micHelp, micDiagnostic, isIOS, Net, keepAwake, PEER_PREFIX, APP_VERSION };
+  window.QALPG = { $, esc, uid, makeCode, renderInto, Sound, parseBid, Listener, askMicPermission, micHelp, micDiagnostic, isIOS, Net, keepAwake, PEER_PREFIX, APP_VERSION };
 })();
