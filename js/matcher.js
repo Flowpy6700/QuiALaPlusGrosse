@@ -115,6 +115,8 @@
     const keys = [];              // pour la recherche floue
     const phon = new Map();       // empreinte sonore -> mot canonique (null si deux réponses différentes se prononcent pareil)
     const phonKeys = [];
+    const compact = new Map();    // réponse sans espaces -> mot canonique (null si ambigu)
+    const compactKeys = [];
     let maxLen = 1;
     const entries = String(category.words || "")
       .split(/[,\n;]+/).map(s => s.trim()).filter(Boolean);
@@ -132,6 +134,11 @@
           keys.push({ key, len: toks.length });
         }
         maxLen = Math.max(maxLen, toks.length);
+        const ck = toks.map(tokenKey).join("");
+        if (ck.length >= 4) {
+          if (!compact.has(ck)) { compact.set(ck, canonical); compactKeys.push(ck); }
+          else if (compact.get(ck) !== canonical) compact.set(ck, null);
+        }
         const pk = phonPhrase(toks);
         if (pk.length >= 3) {
           if (!phon.has(pk)) { phon.set(pk, canonical); phonKeys.push({ key: pk, len: toks.length }); }
@@ -154,7 +161,7 @@
       for (const list of byKey.values()) if (list.length > 1) for (const w of list) groups.set(w, list);
     }
     const ignore = new Set(baseNormalize(category.ignore || "").split(" ").filter(Boolean));
-    return { ignore, index, exact, keys, phon, phonKeys, groups, maxLen: Math.min(maxLen, 12), size: entries.length };
+    return { ignore, index, exact, keys, phon, phonKeys, compact, compactKeys, groups, maxLen: Math.min(maxLen, 12), size: entries.length };
   }
 
   function lookupExact(idx, toks) {
@@ -212,12 +219,42 @@
   }
 
   /**
+   * Morceaux collés : « kaka shi » -> Kakashi, « rocklee » -> Rock Lee, « y tachi » -> Itachi.
+   * Les espaces sont retirés des deux côtés ; tolérance aux fautes et au son comme pour un mot seul.
+   */
+  function lookupCompact(idx, toks) {
+    const ck = toks.map(tokenKey).join("");
+    if (ck.length < 4) return null;
+    const hit = idx.compact.get(ck);
+    if (hit) return hit;
+    if (hit === null) return null;
+    const max = fuzzyMax(ck.length);
+    if (max > 0) {
+      let best = null, bestD = max + 1, tie = false;
+      for (const k of idx.compactKeys) {
+        if (Math.abs(k.length - ck.length) > max) continue;
+        const allowed = Math.min(max, fuzzyMax(k.length));
+        if (allowed <= 0) continue;
+        const d = levenshtein(ck, k, allowed);
+        if (d > allowed) continue;
+        const w = idx.compact.get(k);
+        if (!w) continue;
+        if (d < bestD) { bestD = d; best = w; tie = false; } else if (d === bestD && w !== best) tie = true;
+      }
+      if (best && !tie) return best;
+    }
+    const pk = phonPhrase(toks);
+    if (pk.length >= 4 && idx.phon.get(pk)) return idx.phon.get(pk);
+    return null;
+  }
+
+  /**
    * Analyse un texte. Retourne { matched: [{word, said}], unknown: [said] }
    * (les doublons ne sont pas filtrés ici, c'est le jeu qui s'en charge)
    */
   function analyze(idx, text) {
     const raw = baseNormalize(text).split(" ").filter(Boolean);
-    const matched = [], unknown = [];
+    const matched = [], unknown = [], unknownAt = [];
     let i = 0;
     while (i < raw.length) {
       let found = null, n = Math.min(idx.maxLen, raw.length - i);
@@ -228,18 +265,34 @@
         const isStop = (t) => STOPWORDS.has(t) || (idx.ignore && idx.ignore.has(t));
         const edgeStop = isStop(toks[0]) || isStop(toks[n - 1]);
         found = edgeStop ? lookupExact(idx, toks) : lookup(idx, toks);
+        // une expression approximative ne doit pas avaler un mot qui est déjà une bonne réponse à lui seul
+        // (« Rihanna Rosé » ≠ Diana Ross, « Joker The Flash » ≠ Joker 2)
+        if (found && n >= 2 && !lookupExact(idx, toks) && lookupExact(idx, [toks[0]])) found = null;
         if (found) break;
       }
+      // repli : le micro a coupé (ou recollé) un nom ; on recolle 2 à 4 morceaux non reconnus
+      if (!found) {
+        for (let k = Math.min(4, raw.length - i); k >= 2; k--) {
+          const toks = raw.slice(i, i + k);
+          // on ne recolle pas par-dessus un mot déjà reconnu tout seul
+          if (toks.slice(1).some((t) => !STOPWORDS.has(t) && lookupExact(idx, [t]))) continue;
+          if (toks.every((t) => STOPWORDS.has(t) || (idx.ignore && idx.ignore.has(t)))) continue;
+          if (isStopTok(idx, toks[k - 1])) continue;
+          const w = lookupCompact(idx, toks);
+          if (w) { found = w; n = k; break; }
+        }
+      }
       if (found) {
-        matched.push({ word: found, said: raw.slice(i, i + n).join(" ") });
+        matched.push({ word: found, said: raw.slice(i, i + n).join(" "), start: i, end: i + n });
         i += n;
       } else {
-        if (!STOPWORDS.has(raw[i]) && !(idx.ignore && idx.ignore.has(raw[i])) && !/^\d+$/.test(raw[i])) unknown.push(raw[i]);
+        if (!STOPWORDS.has(raw[i]) && !(idx.ignore && idx.ignore.has(raw[i])) && !/^\d+$/.test(raw[i])) { unknown.push(raw[i]); unknownAt.push(i); }
         i++;
       }
     }
-    return { matched, unknown };
+    return { matched, unknown, unknownAt, tokens: raw };
   }
+  function isStopTok(idx, t) { return STOPWORDS.has(t) || (idx.ignore && idx.ignore.has(t)); }
 
   window.QALPGMatcher = { buildIndex, analyze, normalize: baseNormalize, phraseKey, phonetic };
 })();

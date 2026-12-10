@@ -585,6 +585,7 @@
   }
 
   function startChallenge() {
+    speechTail = null;
     S.phase = "challenge"; S.countdown = 0;
     endAt = Date.now() + S.curDuration * 1000;
     S.remaining = S.curDuration;
@@ -621,14 +622,31 @@
   }
 
   /* ===================== Analyse des mots ===================== */
+  let speechTail = null;
   function handleSpeech(text, alts, by) {
     if (!index || !text) return;
     text = String(text).slice(0, 500);
     S.heard.push(text);
     if (S.heard.length > 60) S.heard.shift();
-    const res = M.analyze(index, text);
+    // un nom coupé entre deux phrases du micro (« kaka » … « shi ») : on recolle la fin non reconnue
+    // de la phrase précédente (moins de 5 s) au début de celle-ci
+    const tail = speechTail && speechTail.by === by && Date.now() - speechTail.at < 5000 ? speechTail.toks : [];
+    const res = M.analyze(index, (tail.length ? tail.join(" ") + " " : "") + text);
     const added = [];
-    for (const m of res.matched) addFound(m.word, m.said, by, added);
+    for (const m of res.matched) {
+      if (m.end <= tail.length) continue;                 // déjà traité avec la phrase précédente
+      if (m.start < tail.length) {                        // le nom commençait dans la phrase précédente
+        const used = res.tokens.slice(m.start, tail.length);
+        S.rejected = S.rejected.filter((r) => !used.includes(r.w) || Object.keys(r.votes).length || r.forced !== null);
+      }
+      addFound(m.word, m.said, by, added);
+    }
+    // fin non reconnue de cette phrase, gardée pour la suivante (2 mots max)
+    const toks = res.tokens || [];
+    let k = toks.length;
+    while (k > 0 && toks.length - k < 2 && res.unknownAt && res.unknownAt.includes(k - 1)) k--;
+    speechTail = k < toks.length ? { toks: toks.slice(k), at: Date.now(), by } : null;
+    res.unknown = (res.unknown || []).filter((u, j) => !res.unknownAt || res.unknownAt[j] >= tail.length);
     // alternatives proposées par la reconnaissance vocale : on récupère des mots
     // seulement si la transcription principale contient des mots inconnus
     let budget = res.unknown.length;

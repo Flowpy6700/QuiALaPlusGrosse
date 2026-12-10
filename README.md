@@ -304,6 +304,16 @@ Pas besoin d'écrire les variantes de majuscules, d'accents, de tirets, d'apostr
    Si deux réponses différentes se prononcent pareil, aucune n'est choisie (le mot part au vote).
    Ça vaut pour **toutes** les catégories, y compris celles ajoutées plus tard et les catégories perso.
    Les interjections (« merde », « putain », « allez », « je sais pas »…) ne sont jamais prises pour une réponse.
+10. **Noms coupés ou recollés** (v19) : la reconnaissance vocale coupe parfois un nom en morceaux
+    (« kaka shi », « tsu nade », « orochi maru », « kha zix ») ou recolle deux mots (« rocklee », « leesin »).
+    Quand des morceaux ne sont pas reconnus, le jeu essaie de **recoller 2 à 4 morceaux** et de les comparer aux
+    réponses écrites sans espaces (avec la même tolérance aux fautes et au son) : « kaka shi » → Kakashi,
+    « rocklee » → Rock Lee, « y tachi » → Itachi. Il ne recolle jamais par-dessus un mot déjà reconnu tout seul.
+    Si le nom est coupé **entre deux phrases** du micro (« kaka »… puis « shi »), la fin non reconnue de la phrase
+    précédente (2 mots max, moins de 5 s avant) est recollée au début de la suivante, et le morceau sort de la liste des votes.
+11. **Une expression approximative n'avale jamais une bonne réponse** : si le premier mot est déjà une réponse exacte,
+    le jeu ne le fusionne pas avec le suivant par approximation (« Rihanna Rosé » donne bien Rihanna **et** Rosé).
+    Contrôle automatique : sur 13 682 paires de réponses dites à la suite (toutes catégories), 13 680 donnent bien les deux.
 
 ### Navigateurs compatibles (reconnaissance vocale)
 | Navigateur | Support |
@@ -424,6 +434,7 @@ qui-a-la-plus-grosse/
 | 16 | **Correspondance phonétique** automatique (mot mal écrit par le micro → bonne orthographe) pour toutes les catégories ; Sites pornographiques, Catégories pornographiques, Positions sexuelles (pack 🔞) |
 | 17 | Films d'horreur, Comédies françaises, Chaînes de télé, Philosophes, Peintres, Présidents français, Théories du complot, Sauces, Sextoys, Bières |
 | 18 | **Toutes les suites** des sagas de films (horreur, comédies, animation, Pixar, Disney) ; un film se dit par son titre **ou** par son numéro (« Saw 7 » = Saw 3D, « Freddy 3 », « Shrek 3 ») ; nombres en lettres = en chiffres partout (« Saw sept » = « Saw 7 ») |
+| 19 | Noms **coupés ou recollés** par le micro reconnus (« kaka shi » → Kakashi, « rocklee » → Rock Lee), y compris à cheval sur deux phrases ; une approximation n'avale plus une bonne réponse voisine |
 
 ---
 
