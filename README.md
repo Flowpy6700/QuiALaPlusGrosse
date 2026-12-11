@@ -138,7 +138,7 @@ C'est tout : le QR code et le lien générés par l'écran hôte pointeront auto
 
 ## 📚 Catégories
 
-92 catégories sont fournies, rangées en **packs** (nombre de réponses acceptées, variantes non comptées).
+107 catégories sont fournies, rangées en **packs** (nombre de réponses acceptées, variantes non comptées).
 
 ### 📦 Packs
 Dans le salon, les catégories sont regroupées par thème. Chaque pack a une case pour **tout cocher / tout décocher**,
@@ -150,16 +150,16 @@ d'une partie à l'autre. Une partie ne tire que parmi les catégories cochées.
 | 🎮 Jeux vidéo | Ubisoft, Rockstar, Call of Duty, Jeux Nintendo, Pokémon, Protagonistes de jeux vidéo, Champions de LoL, Agents de Valorant, Consoles |
 | 🎬 Films & séries | Marvel, DC, Pixar, Disney, Films d'animation, Séries d'animation, Dessins animés de notre enfance, Netflix, Séries TV, Star Wars, Films d'horreur, Comédies françaises, Chaînes de télé |
 | 🎌 Animés | Animés, Personnages de One Piece, de Naruto, de Dragon Ball |
-| 🦸 Personnages | Super-héros, Méchants, Harry Potter, Simpson, Personnages Disney, Contes & légendes |
-| 🎵 Musique | 4 catégories de chanteurs/chanteuses, Genres musicaux, Rappeurs français, Rappeurs US |
-| 📱 Internet & créateurs | Streamers, Streameuses, Réseaux sociaux & applis |
+| 🦸 Personnages | Super-héros, Méchants, Harry Potter, Simpson, Personnages Disney, Contes & légendes, Personnages de BD franco-belge, Super-pouvoirs |
+| 🎵 Musique | 4 catégories de chanteurs/chanteuses, Genres musicaux, Rappeurs français, Rappeurs US, Groupes et duos de musique, Danses |
+| 📱 Internet & créateurs | Streamers, Streameuses, Réseaux sociaux & applis, Mèmes cultes d’Internet |
 | 🍔 Manger & boire | Fruits, Viennoiseries, Fast-foods, Sodas, Marques d'eau, Légumes, Épices & herbes, Sauces |
 | 🌍 Géographie | Pays du monde, Capitales du monde, Villes de France, Régions, Départements |
 | 🧠 Culture générale | Personnages historiques, Animaux, Matières scolaires, Maladies, Métiers, Planètes & astres, Instruments de musique, Races de chiens, Langues du monde, Dieux & créatures mythologiques, Philosophes, Peintres, Présidents français, Théories du complot |
-| ⚽ Sport | Sports, Footballeurs, Clubs de foot, Marques de sport |
-| 🛍️ Marques | Marques de vêtements, Marques de jouets, Marques High-Tech |
-| 🎲 Divers | Couleurs, Voitures, Vêtements, Fêtes, Moyens de transport, Mots anglais utilisés en français, Prénoms masculins/féminins |
-| 🔞 Adulte | Alcools, Actrices X, Insultes, Sites pornographiques, Catégories pornographiques, Positions sexuelles, Sextoys, Bières — **décoché par défaut**, « Tout cocher » ne le coche pas : il faut le cocher volontairement |
+| ⚽ Sport | Sports, Footballeurs, Clubs de foot, Marques de sport, Pilotes de Formule 1 |
+| 🛍️ Marques | Marques de vêtements, Marques de jouets, Marques High-Tech, Enseignes de magasins |
+| 🎲 Divers | Couleurs, Voitures, Vêtements, Fêtes, Moyens de transport, Mots anglais utilisés en français, Prénoms masculins/féminins, Objets qui vibrent, Objets qu’on achète par deux, Objets qu’on perd tout le temps, Jeux de société, Choses qui fondent, Choses qui collent, Choses qu’on trouve dans une trousse |
+| 🔞 Adulte | Alcools, Actrices X, Insultes, Sites pornographiques, Catégories pornographiques, Positions sexuelles, Sextoys, Bières, Cocktails — **décoché par défaut**, « Tout cocher » ne le coche pas : il faut le cocher volontairement |
 | ⭐ Mes catégories | tes catégories perso créées depuis l'écran |
 
 Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit dans 🎲 Divers).
@@ -169,6 +169,21 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | Catégorie | Réponses | Remarques |
 |---|---|---|
 | 🎨 Couleurs | 136 | « bleu » et « bleu marine » sont deux réponses différentes |
+| 📳 Objets qui vibrent | 62 | Objets qui vibrent en fonctionnement : appareils, outils et instruments. « Smartphone » et « téléphone portable » comptent pour une seule réponse. |
+| 🧤 Objets qu’on achète par deux | 63 | Objets couramment vendus par paire, dont les objets assortis ou utilisés ensemble. |
+| 🔑 Objets qu’on perd tout le temps | 96 | Objets courants qu’on égare ou qu’on oublie, à la maison ou en déplacement. |
+| 💬 Personnages de BD franco-belge | 323 | Personnages et animaux nommés, de Tintin et Astérix aux séries plus récentes. |
+| 🎸 Groupes et duos de musique | 484 | Duos, groupes, collectifs et formations, francophones et internationaux. |
+| 🐸 Mèmes cultes d’Internet | 187 | Les appellations anglaises et françaises d’un même mème comptent une seule fois. |
+| 🏎️ Pilotes de Formule 1 | 258 | Pilotes ayant pris le départ d’un Grand Prix du championnat du monde, toutes époques. |
+| 🛒 Enseignes de magasins | 401 | Enseignes avec des magasins physiques, en France ou à l’international. |
+| 🎲 Jeux de société | 383 | Jeux de plateau, jeux de cartes, jeux d’ambiance et classiques traditionnels. |
+| 🍸 Cocktails | 264 | Classiques du bar, cocktails contemporains et variantes nommées. |
+| 💃 Danses | 270 | Danses de salon, urbaines, scéniques et traditionnelles, ainsi que des mouvements et chorégraphies populaires. |
+| ⚡ Super-pouvoirs | 160 | Capacités surnaturelles ou de science-fiction et leurs formulations synonymes. |
+| 🫠 Choses qui fondent | 92 | Aliments, glace et matériaux qui fondent sous l’effet de la chaleur. |
+| 🩹 Choses qui collent | 125 | Adhésifs, objets autocollants et matières naturellement collantes. |
+| ✏️ Choses qu’on trouve dans une trousse | 178 | Trousses scolaires, de maquillage, de toilette, de secours ou de couture. |
 | 💧 Marques d'eau | 85 | eaux plates **et** pétillantes |
 | 🥤 Sodas | 89 | marques + types (limonade, tonic…). Zero / Light / Max = même marque. Pas d'Oasis/Ice Tea (non gazeux) ni Red Bull/Monster |
 | 🥐 Viennoiseries | 50 | pain au chocolat = chocolatine (compté une fois) |
@@ -192,7 +207,7 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🎧 Genres musicaux | 384 | genres et sous-genres du monde entier |
 | 🎥 Streamers & youtubeurs | 193 | pseudo ou vrai nom ; francophones et internationaux ; les membres d'un duo comptent, pas le nom du duo |
 | 🎙️ Streameuses & youtubeuses | 87 | à enrichir avec tes propositions (catégorie la plus difficile à compléter de mémoire) |
-| 💋 Actrices X | 86 | pack 🔞 ; noms de scène connus, France et international |
+| 💋 Actrices X | 225 | pack 🔞 ; noms de scène connus, France et international |
 | 🤬 Insultes | 167 | pack 🔞 ; insultes courantes + insultes « à l'ancienne » (Haddock : bachi-bouzouk, moule à gaufres…). Masculin/féminin = 1 réponse. « espèce de », « sale », « gros »… ignorés. **Pas** d'insultes visant une origine, une religion, une orientation ou un handicap |
 | 🔞 Sites pornographiques | 127 | pack 🔞 ; sites gratuits, payants, studios, plateformes de créateurs et de cams |
 | 🔞 Catégories pornographiques | 146 | pack 🔞 ; mots français **ou** anglais = 1 réponse (fellation = blowjob). **Exclu** : tout ce qui évoque des mineurs, l'inceste, l'absence de consentement (caméra cachée, fuites, faux de célébrités) |
@@ -429,6 +444,9 @@ qui-a-la-plus-grosse/
 - [ ] Tester en conditions réelles (micro + téléphones) et ajouter les variantes mal reconnues (voir « 👂 Ce que le micro a entendu » en fin de manche).
 
 ### Historique des versions
+
+À chaque modification, mets à jour ce README pour décrire le changement, puis pousse sur GitHub le commit qui contient les deux.
+
 | Version | Contenu |
 |---|---|
 | 1 | Jeu jouable : salon, QR code, enchères, défi au micro, votes, scores ; catégorie Couleurs |
@@ -452,6 +470,11 @@ qui-a-la-plus-grosse/
 | 19 | Noms **coupés ou recollés** par le micro reconnus (« kaka shi » → Kakashi, « rocklee » → Rock Lee), y compris à cheval sur deux phrases ; une approximation n'avale plus une bonne réponse voisine |
 | 20 | **Ambiance sonore** : roulement de tambour pendant le 3-2-1 (+ cymbale au départ), son « objectif atteint » puis fanfare « record » quand l'annonce est dépassée (+ bandeau 🔥), battement de cœur qui accélère et note qui monte pendant les 10 dernières secondes ; case « 🥁 Ambiance sonore » dans le salon |
 | 21 | **Annonces à la voix** pendant les enchères (« 7 ! », « douze », « vingt et un », « plus un », « stop ! », « je passe ») ; les boutons restent utilisables ; case « 🗣️ Annonces à la voix » dans le salon, et chaque joueur peut couper la voix sur son téléphone |
+| 22 | Nouvelle catégorie « Objets qui vibrent » dans le pack Divers |
+| 23 | Catégorie « Actrices X » étendue à 225 réponses |
+| 24 | Nouvelles catégories « Objets qu’on achète par deux » et « Objets qu’on perd tout le temps » |
+| 25 | Sept nouvelles catégories : BD franco-belge, groupes et duos de musique, mèmes bilingues, Formule 1, enseignes, jeux de société et cocktails |
+| 26 | Cinq nouvelles catégories : danses, super-pouvoirs, choses qui fondent, choses qui collent et contenu d’une trousse |
 
 ---
 
