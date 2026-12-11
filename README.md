@@ -33,7 +33,7 @@ jouent soit **sur le même écran**, soit **depuis leur téléphone** (QR code, 
 Ouvre `index.html` → **Créer une partie** (ou directement `host.html`).
 
 Dans le salon :
-- **Code**, **lien** et **QR code** pour que les joueurs rejoignent depuis leur téléphone ;
+- **Code**, **lien** et **QR code** pour que les joueurs rejoignent depuis leur téléphone. Les boutons **Copier le code** et **Copier le lien** permettent de les partager séparément ;
 - **Ajouter un joueur local** : pour les joueurs qui jouent sur le même écran (ils parlent dans le micro du PC) ;
 - **Réglages** : nombre de manches, durée du défi (60 s par défaut), temps pour surenchérir (0 = illimité) ;
 - **Catégories** : coche celles à utiliser, ou **crée tes propres catégories** (voir plus bas) ;
@@ -475,6 +475,7 @@ qui-a-la-plus-grosse/
 | 24 | Nouvelles catégories « Objets qu’on achète par deux » et « Objets qu’on perd tout le temps » |
 | 25 | Sept nouvelles catégories : BD franco-belge, groupes et duos de musique, mèmes bilingues, Formule 1, enseignes, jeux de société et cocktails |
 | 26 | Cinq nouvelles catégories : danses, super-pouvoirs, choses qui fondent, choses qui collent et contenu d’une trousse |
+| 27 | Bouton « Copier le code » dans le salon, à côté du code de la partie |
 
 ---
 

@@ -911,8 +911,11 @@
         <div class="qr">${qr}</div>
         <div>
           <div class="muted">Code de la partie</div>
-          <div class="room-code">${esc(S.code || "…")}</div>
-          <div class="join-link"><input readonly value="${esc(joinUrl())}" id="joinLinkInput"><button class="btn small" id="btnCopy">📋 Copier</button></div>
+          <div class="row">
+            <span class="room-code" id="joinCode">${esc(S.code || "…")}</span>
+            <button type="button" class="btn small" id="btnCopyCode">📋 Copier le code</button>
+          </div>
+          <div class="join-link"><input readonly value="${esc(joinUrl())}" id="joinLinkInput"><button type="button" class="btn small" id="btnCopy">📋 Copier le lien</button></div>
           <div class="net-status">${status}</div>
           ${isFile ? `<p class="hint warn">⚠️ La page est ouverte en <b>fichier local</b> : les téléphones ne pourront pas ouvrir ce lien. Héberge le jeu (GitHub Pages) ou lance un petit serveur (voir README). Le jeu 100 % local fonctionne quand même.</p>` : ""}
           <p class="hint">Sur téléphone : scanne le QR code, ou va sur <b>${esc(new URL("play.html", location.href).href)}</b> et tape le code.</p>
@@ -1403,13 +1406,32 @@
   $("#btnLobby").addEventListener("click", () => { if (confirm("Revenir au salon ? La manche en cours sera annulée.")) { if (["draw", "jokers", "pick", "jokerReveal", "bidding", "countdown", "challenge", "finishing", "review"].includes(S.phase)) S.round = Math.max(0, S.round - 1); goLobby(); } });
   $("#btnMute").addEventListener("click", (e) => { e.currentTarget.textContent = Sound.toggle() ? "🔇" : "🔊"; });
   $("#btnMute").textContent = Sound.muted ? "🔇" : "🔊";
-  $("#joinBox").addEventListener("click", (e) => {
-    if (e.target.id === "btnCopy") {
-      navigator.clipboard?.writeText(joinUrl());
-      e.target.textContent = "✅ Copié";
-      setTimeout(() => { e.target.textContent = "📋 Copier"; }, 1500);
-    }
+  $("#joinBox").addEventListener("click", async (e) => {
     if (e.target.id === "retryNet") { e.preventDefault(); openRoom(); }
+    const button = e.target.closest("#btnCopyCode, #btnCopy");
+    if (!button) return;
+    const copyCode = button.id === "btnCopyCode";
+    try {
+      await navigator.clipboard.writeText(copyCode ? S.code : joinUrl());
+      if (!button.isConnected) return;
+      button.textContent = "✅ Copié";
+    } catch (_) {
+      if (!button.isConnected) return;
+      if (copyCode) {
+        const range = document.createRange();
+        range.selectNodeContents($("#joinCode"));
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+      } else {
+        $("#joinLinkInput").select();
+      }
+      button.textContent = "Texte sélectionné";
+    }
+    clearTimeout(button.copyTimer);
+    button.copyTimer = setTimeout(() => {
+      button.textContent = copyCode ? "📋 Copier le code" : "📋 Copier le lien";
+    }, 1500);
   });
 
   $("#btnMicTest").addEventListener("click", () => window.QALPG.micDiagnostic($("#micTestOut"), 8));
