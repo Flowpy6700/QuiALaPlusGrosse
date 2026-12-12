@@ -133,7 +133,7 @@
     } else if (msg.t === "full") {
       kicked = true; joined = false;
       try { conn.close(); } catch (_) {}
-      showJoin(`La partie est complète : ${msg.max || 3} joueurs maximum en mode coop.`);
+      showJoin(`La partie est complète : ${msg.max || 3} joueurs maximum en mode ${msg.mode || "coop"}.`);
     } else if (msg.t === "kicked") {
       kicked = true; joined = false;
       try { conn.close(); } catch (_) {}

@@ -280,7 +280,9 @@ body.player .center-stack { gap: 12px; }
 .mode-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-bottom: 6px; }
 .mode-btn { font: inherit; color: var(--text); background: rgba(0, 0, 0, 0.35); border: 2px solid var(--border); border-radius: 12px;
   padding: 12px 10px; cursor: pointer; text-align: center; text-decoration: none; font-weight: 600; }
-.mode-btn:hover { border-color: var(--accent); }
+.mode-btn:hover:not(:disabled) { border-color: var(--accent); }
+.mode-btn:disabled { opacity: 0.35; cursor: not-allowed; filter: grayscale(1); }
+.mode-max { display: block; font-size: 0.75em; font-weight: normal; opacity: 0.7; }
 .mode-btn.sel { border-color: var(--accent); background: rgba(255, 79, 163, 0.18); box-shadow: 0 0 18px rgba(255, 79, 163, 0.35); }
 select option { background: #1a0a2a; color: var(--text); }
 #manualTeam { width: auto; }

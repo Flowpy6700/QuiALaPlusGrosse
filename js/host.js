@@ -152,7 +152,9 @@
     coop: { name: "🤝 Coop", desc: "3 joueurs max, tous ensemble sur une liste commune : battez votre record" },
   };
   const TEAMS = { A: { name: "Équipe Rouge", emoji: "🔴" }, B: { name: "Équipe Bleue", emoji: "🔵" } };
-  const COOP_MAX = 3;
+  // nombre maximum de joueurs par mode (le Classique n'a pas de limite)
+  const MODE_MAX = { coop: 3, duo: 4, race: 4 };
+  const maxOf = (mode) => MODE_MAX[mode] || Infinity;
   const LS_COOP = "qalpg-coop-records";
   const coopRecords = safeJSON(localStorage.getItem(LS_COOP)) || {};
   const isTeamMode = () => S.mode === "duo" || S.mode === "race";
@@ -272,9 +274,9 @@
         p.connected = true; p.lostAt = 0;
         if (msg.name && msg.name !== p.name) p.name = uniqueName(msg.name, p.id);
       } else {
-        if (S.mode === "coop" && S.players.length >= COOP_MAX) {
-          // mode coop : 3 joueurs maximum
-          try { conn.send({ t: "full", max: COOP_MAX }); } catch (_) {}
+        if (S.players.length >= maxOf(S.mode)) {
+          // partie complète pour ce mode (coop : 3, duo : 4)
+          try { conn.send({ t: "full", max: maxOf(S.mode), mode: MODES[S.mode].name }); } catch (_) {}
           setTimeout(() => { try { conn.close(); } catch (_) {} }, 300);
           return;
         }
@@ -333,7 +335,7 @@
   /* ===================== Joueurs ===================== */
   function addLocal(name) {
     if (!name.trim()) return;
-    if (S.mode === "coop" && S.players.length >= COOP_MAX) { alert(`Mode coop : ${COOP_MAX} joueurs maximum.`); return; }
+    if (S.players.length >= maxOf(S.mode)) { alert(`${MODES[S.mode].name} : ${maxOf(S.mode)} joueurs maximum.`); return; }
     const np = { id: uid(), name: uniqueName(name), score: 0, local: true, connected: true };
     if (isTeamMode()) np.team = smallerTeam();
     S.players.push(np);
@@ -368,8 +370,8 @@
     S.mode = MODES[settings.mode] ? settings.mode : "classic";
     if (S.mode === "coop") {
       if (!ready.length) { alert("Ajoute au moins un joueur pour lancer la partie."); return; }
-      if (ready.length > COOP_MAX) { alert(`Mode coop : ${COOP_MAX} joueurs maximum (retire des joueurs avec ✖).`); return; }
     } else if (ready.length < 2) { alert("Il faut au moins 2 joueurs (locaux ou connectés) pour lancer la partie."); return; }
+    if (ready.length > maxOf(S.mode)) { alert(`${MODES[S.mode].name} : ${maxOf(S.mode)} joueurs maximum (retire des joueurs avec ✖).`); return; }
     if (isTeamMode()) {
       S.players.forEach(p => { if (!isTeamId(p.team)) p.team = smallerTeam(); });
       if (!ready.some(p => p.team === "A") || !ready.some(p => p.team === "B")) {
@@ -1055,11 +1057,15 @@
   function renderPlayers() {
     S.mode = MODES[settings.mode] ? settings.mode : "classic";
     if (isTeamMode()) S.players.forEach(p => { if (!isTeamId(p.team)) p.team = smallerTeam(); });
-    $("#playerCount").textContent = S.mode === "coop" ? `(${S.players.length}/${COOP_MAX})` : `(${S.players.length})`;
+    $("#playerCount").textContent = isFinite(maxOf(S.mode)) ? `(${S.players.length}/${maxOf(S.mode)})` : `(${S.players.length})`;
     $("#modeDesc").textContent = MODES[S.mode].desc + (S.mode === "race" ? " · Les joueurs de cet écran doivent être dans la même équipe." : "")
       + (isTeamMode() ? " · Clique sur 🔴 / 🔵 à côté d'un joueur pour changer son équipe." : "");
-    renderInto($("#modePick"), Object.entries(MODES).map(([id, m]) =>
-      `<button class="mode-btn ${id === S.mode ? "sel" : ""}" data-act="setMode" data-mode="${id}">${m.name}</button>`).join("")
+    // trop de joueurs pour un mode : son bouton est grisé
+    renderInto($("#modePick"), Object.entries(MODES).map(([id, m]) => {
+      const tooMany = S.players.length > maxOf(id);
+      return `<button class="mode-btn ${id === S.mode ? "sel" : ""}" data-act="setMode" data-mode="${id}" ${tooMany ? "disabled" : ""}
+        title="${tooMany ? `${maxOf(id)} joueurs maximum : retire des joueurs pour choisir ce mode` : esc(m.desc)}">${m.name}${isFinite(maxOf(id)) ? `<span class="mode-max">${maxOf(id)} max</span>` : ""}</button>`;
+    }).join("")
       + `<a class="mode-btn" href="daily.html">📅 Défi du jour <span class="muted small">(solo)</span></a>`);
     $("#jokerRow").classList.toggle("hidden", S.mode !== "classic");
     $("#bidRow").classList.toggle("hidden", S.mode === "coop" || S.mode === "race");
@@ -1519,7 +1525,7 @@
       case "endNow": endChallenge(); break;
       case "hostMic": { const p = P(b.dataset.id); if (p) setHostMic(p.id, !p.hostMic); break; }
       case "setMode": {
-        if (S.phase !== "lobby" || !MODES[b.dataset.mode]) break;
+        if (S.phase !== "lobby" || !MODES[b.dataset.mode] || S.players.length > maxOf(b.dataset.mode)) break;
         if (S.round > 0 && S.round < S.totalRounds && settings.mode !== b.dataset.mode && !confirm("Une partie est en cours : changer de mode la recommencera de zéro. Continuer ?")) break;
         if (settings.mode !== b.dataset.mode) S.round = 0;
         settings.mode = b.dataset.mode; saveSettings(); update(); break;

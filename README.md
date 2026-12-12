@@ -118,6 +118,7 @@ Le mode se choisit dans le salon, **en haut du bloc des joueurs et du QR code** 
 | 🤝 **Coop** | **3 joueurs maximum** (un 4e téléphone est refusé), tous parlent en même temps sur une liste commune ; l'hôte valide les mots non reconnus (✔️ / ✖️) | 1 mot = 1 point pour l'équipe ; **record par catégorie** gardé sur l'écran principal |
 | 📅 **Défi du jour** | page à part (`daily.html`), en solo, voir plus bas | nombre de mots cités |
 
+- **Nombre de joueurs** : Coop **3 max**, Duo (les deux variantes) **4 max** (2 contre 2), Classique sans limite. Un mode qui a trop de joueurs est **grisé** dans le salon, et un téléphone de trop reçoit « La partie est complète » (`MODE_MAX` dans `js/host.js`).
 - **Équipes** : à l'arrivée, chaque joueur va dans l'équipe la moins nombreuse ; l'hôte clique sur 🔴 / 🔵 à côté d'un nom (salon) pour le changer d'équipe. Il faut au moins un joueur par équipe (2 contre 2 conseillé).
 - **Duo — en même temps** : les joueurs **de l'écran principal** doivent être **dans la même équipe** (un seul micro, qui ne peut pas savoir qui parle). Les autres parlent dans leur téléphone.
 - Les jokers ne sont disponibles qu'en Classique.
@@ -536,6 +537,7 @@ qui-a-la-plus-grosse/
 | 28 | **Secours micro** : un joueur sur téléphone peut parler dans le micro de l'écran principal (bouton sur le téléphone, 🖥️ côté hôte, bascule automatique si la reconnaissance est refusée pendant le défi) ; iPhone : un refus après une pause devient « Micro en pause » (toucher pour relancer), détection de l'icône écran d'accueil, version d'iOS dans le diagnostic ; **+289 réponses** dans 27 catégories existantes (couleurs, objets qui vibrent, choses qui fondent/collent, chanteuses, voitures, animaux, réseaux sociaux…) |
 | 29 | **Nouveau barème** (annonce + 2 par mot en plus, −1 par mot manquant) ; **textes des jokers simplifiés** ; **modes de jeu** : ⚔️ Duo enchères, 🏁 Duo en même temps, 🤝 Coop (3 max, records), 📅 **Défi du jour** (`daily.html`, une partie par jour, classement Supabase à activer) |
 | 30 | Choix du mode en **gros boutons** dans le salon, à côté des joueurs et du QR code ; modes cliquables depuis l'accueil ; liens et QR code avec le numéro de version (évite l'ancienne page gardée en cache par le navigateur) |
+| 31 | Limite de joueurs par mode (Coop 3, Duo 4) : les modes qui ont trop de joueurs sont grisés dans le salon ; un joueur de trop est refusé |
 
 ---
 
