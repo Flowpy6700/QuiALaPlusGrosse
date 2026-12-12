@@ -108,7 +108,7 @@ Sur téléphone il reste **secret** ; les joueurs de l'écran principal ont leur
 **Règles de résolution** (dans l'ordre d'activation) : Bouclier/Miroir d'abord ; un seul « Ce sera toi », un seul changement de catégorie par manche (Catégorie au choix l'emporte sur Changement de thème ; les jokers en trop sont rendus à leur propriétaire) ; un joueur désigné par « Ce sera toi » ne peut pas être banni ; si tout le monde est banni, personne ne l'est. Calcul des points : doubles → double ou rien → assurance → doublons → voleur(s) → paris → gel.
 
 ### 5. Les modes de jeu 🎮
-Le mode se choisit dans le salon (**🎮 Mode de jeu**).
+Le mode se choisit dans le salon, **en haut du bloc des joueurs et du QR code** (gros boutons **🎮 Mode de jeu**), ou directement depuis l'accueil en cliquant sur un mode (lien `host.html?mode=duo`, `race`, `coop` ou `classic`).
 
 | Mode | Déroulement | Points |
 |---|---|---|
@@ -535,6 +535,7 @@ qui-a-la-plus-grosse/
 | 27 | Bouton « Copier le code » dans le salon, à côté du code de la partie |
 | 28 | **Secours micro** : un joueur sur téléphone peut parler dans le micro de l'écran principal (bouton sur le téléphone, 🖥️ côté hôte, bascule automatique si la reconnaissance est refusée pendant le défi) ; iPhone : un refus après une pause devient « Micro en pause » (toucher pour relancer), détection de l'icône écran d'accueil, version d'iOS dans le diagnostic ; **+289 réponses** dans 27 catégories existantes (couleurs, objets qui vibrent, choses qui fondent/collent, chanteuses, voitures, animaux, réseaux sociaux…) |
 | 29 | **Nouveau barème** (annonce + 2 par mot en plus, −1 par mot manquant) ; **textes des jokers simplifiés** ; **modes de jeu** : ⚔️ Duo enchères, 🏁 Duo en même temps, 🤝 Coop (3 max, records), 📅 **Défi du jour** (`daily.html`, une partie par jour, classement Supabase à activer) |
+| 30 | Choix du mode en **gros boutons** dans le salon, à côté des joueurs et du QR code ; modes cliquables depuis l'accueil ; liens et QR code avec le numéro de version (évite l'ancienne page gardée en cache par le navigateur) |
 
 ---
 

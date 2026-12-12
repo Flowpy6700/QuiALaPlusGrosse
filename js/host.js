@@ -1012,7 +1012,8 @@
 
   /* ===================== Rendu : salon ===================== */
   function joinUrl() {
-    return new URL("play.html?code=" + S.code, location.href).href;
+    // le numéro de version dans le lien oblige les téléphones à charger la dernière version de la page
+    return new URL("play.html?code=" + S.code + "&v=" + window.QALPG.APP_VERSION, location.href).href;
   }
 
   function renderJoin() {
@@ -1055,7 +1056,11 @@
     S.mode = MODES[settings.mode] ? settings.mode : "classic";
     if (isTeamMode()) S.players.forEach(p => { if (!isTeamId(p.team)) p.team = smallerTeam(); });
     $("#playerCount").textContent = S.mode === "coop" ? `(${S.players.length}/${COOP_MAX})` : `(${S.players.length})`;
-    $("#modeDesc").textContent = MODES[S.mode].desc + (S.mode === "race" ? " · Les joueurs de cet écran doivent être dans la même équipe." : "");
+    $("#modeDesc").textContent = MODES[S.mode].desc + (S.mode === "race" ? " · Les joueurs de cet écran doivent être dans la même équipe." : "")
+      + (isTeamMode() ? " · Clique sur 🔴 / 🔵 à côté d'un joueur pour changer son équipe." : "");
+    renderInto($("#modePick"), Object.entries(MODES).map(([id, m]) =>
+      `<button class="mode-btn ${id === S.mode ? "sel" : ""}" data-act="setMode" data-mode="${id}">${m.name}</button>`).join("")
+      + `<a class="mode-btn" href="daily.html">📅 Défi du jour <span class="muted small">(solo)</span></a>`);
     $("#jokerRow").classList.toggle("hidden", S.mode !== "classic");
     $("#bidRow").classList.toggle("hidden", S.mode === "coop" || S.mode === "race");
     renderInto($("#playerList"), S.players.length ? S.players.map(p => `
@@ -1119,7 +1124,6 @@
     settings.bidTime = clamp($("#setBidTime").value, 0, 120, 20);
     settings.jokers = $("#setJokers").checked;
     settings.voiceBids = $("#setVoiceBids").checked;
-    settings.mode = MODES[$("#setMode").value] ? $("#setMode").value : "classic";
     Sound.setAmbiance($("#setAmbiance").checked);
     saveSettings();
   }
@@ -1514,6 +1518,12 @@
       case "pass": pass(S.currentBidder); break;
       case "endNow": endChallenge(); break;
       case "hostMic": { const p = P(b.dataset.id); if (p) setHostMic(p.id, !p.hostMic); break; }
+      case "setMode": {
+        if (S.phase !== "lobby" || !MODES[b.dataset.mode]) break;
+        if (S.round > 0 && S.round < S.totalRounds && settings.mode !== b.dataset.mode && !confirm("Une partie est en cours : changer de mode la recommencera de zéro. Continuer ?")) break;
+        if (settings.mode !== b.dataset.mode) S.round = 0;
+        settings.mode = b.dataset.mode; saveSettings(); update(); break;
+      }
       case "team": { const p = P(b.dataset.id); if (p && S.phase === "lobby") { p.team = p.team === "A" ? "B" : "A"; update(); } break; }
       case "micRestart": stopLocalMic(); setTimeout(startLocalMic, 300); break;
       case "toggleFound": { const f = S.found[+b.dataset.i]; if (f) { f.removed = !f.removed; update(); } break; }
@@ -1610,9 +1620,9 @@
   $("#ccCancel").addEventListener("click", () => { $("#customCatForm").reset(); $("#ccId").value = ""; $(".custom-cat").open = false; });
 
   ["#setRounds", "#setDuration", "#setBidTime", "#setJokers", "#setAmbiance", "#setVoiceBids"].forEach(s => $(s).addEventListener("change", readSettings));
-  $("#setMode").addEventListener("change", () => { readSettings(); update(); });
-  $("#setMode").innerHTML = Object.entries(MODES).map(([id, m]) => `<option value="${id}">${m.name}</option>`).join("");
-  $("#setMode").value = MODES[settings.mode] ? settings.mode : "classic";
+  // mode demandé dans l'adresse (liens de l'accueil : host.html?mode=duo)
+  const urlMode = new URLSearchParams(location.search).get("mode");
+  if (MODES[urlMode]) { settings.mode = urlMode; saveSettings(); }
   $("#setAmbiance").checked = Sound.ambiance;
   $("#setVoiceBids").checked = settings.voiceBids !== false;
   $("#setJokers").checked = settings.jokers !== false;

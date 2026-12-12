@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Qui a la plus grosse ? — Écran hôte</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍆</text></svg>">
-  <link rel="stylesheet" href="css/style.css?v=29">
+  <link rel="stylesheet" href="css/style.css?v=30">
 </head>
 <body class="host">
   <header class="topbar">
@@ -21,6 +21,9 @@
   <!-- ============ SALON ============ -->
   <main id="lobby" class="lobby">
     <section class="card join-card">
+      <h2>🎮 Mode de jeu</h2>
+      <div id="modePick" class="mode-pick"></div>
+      <p id="modeDesc" class="hint"></p>
       <h2>📲 Rejoindre la partie</h2>
       <div id="joinBox"></div>
       <h3>👥 Joueurs <span id="playerCount" class="muted"></span></h3>
@@ -35,10 +38,6 @@
 
     <section class="card settings-card">
       <h2>⚙️ Réglages</h2>
-      <div class="mode-pick">
-        <label>🎮 Mode de jeu <select id="setMode"></select></label>
-        <p id="modeDesc" class="hint"></p>
-      </div>
       <div class="settings-grid">
         <label>Nombre de manches
           <input id="setRounds" type="number" min="1" max="50" value="5">
@@ -91,14 +90,14 @@
     <aside id="scoreboard" class="scoreboard"></aside>
   </main>
 
-  <script src="vendor/peerjs.min.js?v=29"></script>
-  <script src="vendor/qrcode.js?v=29"></script>
-  <script src="js/categories.js?v=29"></script>
-  <script src="js/categories-prenoms.js?v=29"></script>
-  <script src="js/packs.js?v=29"></script>
-  <script src="js/jokers.js?v=29"></script>
-  <script src="js/matcher.js?v=29"></script>
-  <script src="js/common.js?v=29"></script>
-  <script src="js/host.js?v=29"></script>
+  <script src="vendor/peerjs.min.js?v=30"></script>
+  <script src="vendor/qrcode.js?v=30"></script>
+  <script src="js/categories.js?v=30"></script>
+  <script src="js/categories-prenoms.js?v=30"></script>
+  <script src="js/packs.js?v=30"></script>
+  <script src="js/jokers.js?v=30"></script>
+  <script src="js/matcher.js?v=30"></script>
+  <script src="js/common.js?v=30"></script>
+  <script src="js/host.js?v=30"></script>
 </body>
 </html>
