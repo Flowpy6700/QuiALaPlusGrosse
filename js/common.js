@@ -3,7 +3,7 @@
  */
 (function () {
   const PEER_PREFIX = "qalpg-v1-";
-  const APP_VERSION = "27"; // à augmenter à chaque mise en ligne (affiché en haut à droite)
+  const APP_VERSION = "28"; // à augmenter à chaque mise en ligne (affiché en haut à droite)
   const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
   /* ---------------- Aides ---------------- */
@@ -215,6 +215,7 @@
       if (!SR) { this.onState("unsupported"); return false; }
       if (this.active) return true;
       this.active = true;
+      this._ok = false;       // la reconnaissance a-t-elle déjà démarré au moins une fois depuis ce start() ?
       this._spawn();
       return true;
     }
@@ -224,7 +225,7 @@
       rec.continuous = true;
       rec.interimResults = true;
       rec.maxAlternatives = 3;
-      rec.onstart = () => this.onState("listening");
+      rec.onstart = () => { this._ok = true; this.onState("listening"); };
       rec.onresult = (ev) => {
         let interim = "";
         for (let i = ev.resultIndex; i < ev.results.length; i++) {
@@ -244,7 +245,9 @@
         if (this.rec !== rec) return;
         if (e.error === "not-allowed" || e.error === "service-not-allowed") {
           this.active = false;
-          this.onState("denied", e.error);
+          // iPhone : Safari refuse de RELANCER la reconnaissance sans nouveau toucher de l'écran.
+          // Si elle a déjà marché, ce n'est pas un vrai refus : il suffit de toucher « Relancer le micro ».
+          this.onState(this._ok ? "paused" : "denied", e.error);
         } else if (e.error !== "no-speech" && e.error !== "aborted") {
           this.onState("error", e.error);
         }
@@ -303,14 +306,19 @@
   }
 
   const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  // jeu ouvert depuis une icône « Sur l'écran d'accueil » : iOS n'y autorise pas la reconnaissance vocale
+  const isStandalone = !!(navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches));
+  const iosVersion = (navigator.userAgent.match(/OS (\d+)[._](\d+)/) || []).slice(1).join(".");
 
   /** Explication lisible quand la reconnaissance vocale est refusée. */
   function micHelp(detail) {
     if (isIOS) {
       if (!/Safari/.test(navigator.userAgent) || /CriOS|FxiOS|EdgiOS/.test(navigator.userAgent))
-        return "Sur iPhone, ouvre le jeu dans Safari (Chrome/Firefox sur iPhone ne gèrent pas la reconnaissance vocale).";
+        return "Sur iPhone, ouvre le jeu dans Safari (Chrome/Firefox sur iPhone ne gèrent pas la reconnaissance vocale). Sinon, touche « Parler dans le micro de l'écran principal ».";
+      if (isStandalone)
+        return "Le jeu est ouvert depuis une icône de l'écran d'accueil : iOS y bloque la reconnaissance vocale. Ouvre le lien directement dans Safari. Sinon, touche « Parler dans le micro de l'écran principal ».";
       if (detail === "service-not-allowed")
-        return "Sur iPhone : Réglages › Général › Clavier › active « Dictée », et vérifie que Siri est activé (Réglages › Siri). Puis réessaie.";
+        return "Sur iPhone : Réglages › Général › Clavier › active « Dictée », Réglages › Siri › « Parler à Siri » ou « Appuyer sur le bouton latéral » activé, et Temps d'écran › Restrictions › Siri et Dictée autorisés. Redémarre l'iPhone puis réessaie. En attendant, touche « Parler dans le micro de l'écran principal ».";
       return "Sur iPhone : touche « aA » dans la barre d'adresse › Réglages du site web › Microphone › Autoriser. Vérifie aussi Réglages › Général › Clavier › Dictée activée.";
     }
     return "Autorise le micro : clique sur l'icône 🔒 / 🎤 dans la barre d'adresse, puis réessaie.";
@@ -329,10 +337,14 @@
     const ua = navigator.userAgent;
     const browser = /CriOS/.test(ua) ? "Chrome iOS" : /FxiOS/.test(ua) ? "Firefox iOS" : /EdgiOS|Edg\//.test(ua) ? "Edge"
       : /Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : /Firefox\//.test(ua) ? "Firefox" : "navigateur inconnu";
-    const info = `[v${APP_VERSION} · ${browser}${isIOS ? " · iPhone/iPad" : ""}${inAppBrowser() ? " · navigateur d'appli" : ""}]`;
+    const info = `[v${APP_VERSION} · ${browser}${isIOS ? " · iPhone/iPad" + (iosVersion ? " iOS " + iosVersion : "") : ""}${isStandalone ? " · icône écran d'accueil" : ""}${inAppBrowser() ? " · navigateur d'appli" : ""}]`;
     const show = (html) => { out.innerHTML = html + `<br><span class="muted small">${info}</span>`; };
     if (inAppBrowser()) {
       show("❌ Le jeu est ouvert dans le navigateur d'une appli (Snapchat, Instagram…). Ouvre le lien dans <b>Safari</b> (iPhone) ou <b>Chrome</b> (Android) : menu ⋯ › « Ouvrir dans le navigateur ».");
+      return;
+    }
+    if (isIOS && isStandalone) {
+      show("❌ Le jeu est ouvert depuis une <b>icône de l'écran d'accueil</b> : iOS y bloque la reconnaissance vocale. Ouvre le lien directement dans <b>Safari</b>.");
       return;
     }
     if (!SR) {
@@ -353,11 +365,13 @@
             stream.getTracks().forEach(t => t.stop()); micOk = true;
           } catch (_) {}
           if (micOk) show(`🚫 Le micro fonctionne, mais la <b>reconnaissance vocale</b> est refusée (code : ${esc(d)}).<br>` +
-            (isIOS ? "➡️ Sur iPhone : <b>Réglages › Général › Clavier › Dictée</b> doit être activée, et <b>Réglages › Siri</b> activé. Vérifie aussi <b>Temps d'écran › Restrictions › Siri et Dictée</b>. Puis recharge la page."
+            (isIOS ? "➡️ Sur iPhone, vérifie dans l'ordre : 1) <b>Réglages › Général › Clavier › Dictée</b> activée ; 2) <b>Réglages › Siri</b> : « Parler à Siri » ou « Appuyer sur le bouton latéral » activé, langue en français ; 3) <b>Temps d'écran › Contenu et confidentialité › Apps autorisées › Siri et Dictée</b> autorisés ; 4) redémarre l'iPhone et recharge la page.<br>➡️ Si ça bloque toujours : pendant la partie, touche <b>« 🖥️ Parler dans le micro de l'écran principal »</b>."
                    : "➡️ Vérifie que la reconnaissance vocale n'est pas bloquée par le navigateur ou une extension."));
           else show(`🚫 Le <b>micro est bloqué</b> pour ce site (code : ${esc(d)}).<br>` +
             (isIOS ? "➡️ Safari : touche <b>aA</b> (barre d'adresse) › <b>Réglages du site web › Microphone › Autoriser</b>. Et <b>Réglages › Safari › Microphone</b> sur « Demander » ou « Autoriser ». Puis recharge la page."
                    : "➡️ Clique sur l'icône 🔒 / 🎤 de la barre d'adresse et autorise le micro, puis recharge la page."));
+            } else if (st === "paused") {
+          show("⏸️ Le micro a marché puis s'est mis en pause (iPhone). Touche à nouveau le bouton pour relancer.");
         } else if (st === "error") {
           show(`⚠️ Erreur de reconnaissance vocale (code : ${esc(d)}).` + (d === "network" ? " Vérifie la connexion internet." : d === "audio-capture" ? " Aucun micro détecté." : d === "language-not-supported" ? " Le français n'est pas disponible pour la dictée sur cet appareil." : ""));
         }

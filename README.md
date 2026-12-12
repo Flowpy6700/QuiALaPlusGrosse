@@ -399,6 +399,9 @@ qui-a-la-plus-grosse/
 | Le micro du téléphone ne marche pas | Vérifier que le site est en **HTTPS** (GitHub Pages). Appuyer sur « 🎤 Activer le micro ». |
 | **iPhone : « Micro refusé » alors qu'on a autorisé** | 1) Utiliser **Safari** (Chrome/Firefox sur iPhone ne font pas la reconnaissance vocale). 2) **Réglages › Général › Clavier › Dictée** doit être activée, et **Siri** activé (la reconnaissance vocale de Safari passe par la dictée d'Apple). 3) Dans Safari : **aA › Réglages du site web › Microphone › Autoriser**. 4) Si « Temps d'écran » est actif : vérifier que Siri & Dictée ne sont pas bloqués. |
 | iPhone : diagnostic « reconnaissance vocale refusée (service-not-allowed) » | Le micro marche mais iOS bloque la dictée pour Safari. Vérifier : **Dictée activée** (Réglages › Général › Clavier), **Siri activé** (Réglages › Siri › Parler à Siri › « Appuyer sur le bouton latéral »), langue de Siri en français, **Temps d'écran** › Restrictions › Apps autorisées › Siri et Dictée. Puis redémarrer l'iPhone si besoin. *Cas réel en cours (iPhone du père de l'auteur) : Dictée active, Siri en français, toujours refusé → vérification de « Parler à Siri » en cours.* |
+| **Secours : un micro de téléphone ne marche pas du tout** | Le joueur touche **« 🖥️ Parler dans le micro de l'écran principal »** sur son téléphone, ou l'hôte clique sur 🖥️ à côté de son nom (salon) / **« Passer sur le micro de l'écran »** pendant le défi. Si la reconnaissance est refusée sur le téléphone pendant le défi, l'écran principal prend le relais **tout seul**. Le joueur garde son téléphone pour les boutons et les votes ; « 📱 Réessayer avec mon micro » revient en arrière. |
+| iPhone : « Micro en pause » | Safari refuse de relancer la reconnaissance sans nouveau toucher : toucher « 🎤 Relancer le micro ». |
+| iPhone : le jeu est ouvert depuis une icône de l'écran d'accueil | iOS bloque la reconnaissance vocale dans ce mode : ouvrir le lien directement dans Safari. |
 | iPhone : le micro ne démarre pas tout seul | Normal : Safari exige un toucher. Pendant le décompte, appuyer sur « 🎤 Activer le micro ». |
 | « Partie introuvable » sur le téléphone | Vérifier le code et que l'écran hôte est bien ouvert et affiche « ● En ligne ». Le code **change à chaque nouvel écran hôte** (nouvel onglet) : utiliser le code affiché au moment où l'on rejoint. |
 | « Problème réseau » sur l'hôte | Certains réseaux (entreprise, école) bloquent WebRTC / PeerJS. Cliquer sur « réessayer » ou changer de réseau (4G). Le jeu 100 % local fonctionne sans réseau de jeu. |
@@ -425,6 +428,7 @@ qui-a-la-plus-grosse/
   - Générés depuis les listes de prénoms de la bibliothèque open source [faker-js](https://github.com/faker-js/faker) (MIT), complétées à la main. Les données INSEE n'étaient pas accessibles depuis l'environnement de développement.
   - **Orthographes (décision de l'auteur)** : chaque orthographe compte comme un prénom. Dire « Lucas » débloque **d'un coup** Lucas, Luca, Lucca, Luka, Lukas → **+5**. Les orthographes débloquées s'affichent en **jaune**. Les groupes sont calculés automatiquement par une clé phonétique française (`phonetic()` dans `js/matcher.js`) ; Sarah ≠ Zahra, Anaïs ≠ Anne.
   - Les prénoms composés courants (Jean-Pierre, Marie-Claire…) comptent pour **un seul** prénom. Dire « Jean » puis « Pierre » avec une pause = 2 prénoms ; « Jean Pierre » d'un trait = Jean-Pierre.
+- **Micro de l'écran principal pour un joueur sur téléphone** (`p.hostMic`, v28) : `hostMic(p)` dans `js/host.js` remplace `p.local` pour tout ce qui concerne le micro ; message `hostMic` du téléphone ; bascule automatique sur un `mic: denied…` pendant le décompte ou le défi.
 - **iPhone** : Safari n'accepte de lancer la reconnaissance vocale que **directement** dans un toucher de l'écran. Le micro ne démarre donc pas tout seul au décompte sur iPhone : le joueur appuie sur « 🎤 Activer le micro ». (Bug corrigé en version 5 : le bouton faisait une attente avant de lancer le micro, ce que Safari refusait → « Micro refusé ».)
 - **Numéro de version** : `APP_VERSION` dans `js/common.js` est affiché en haut à droite. À chaque mise en ligne, l'augmenter **et** remplacer `?v=N` dans les balises `<script>`/`<link>` des pages HTML, pour que les téléphones chargent les nouveaux fichiers au lieu de l'ancienne version en cache.
 - **Jokers (décisions de l'auteur)** : un joker aléatoire par joueur et par partie ; activation obligatoirement pendant la phase jokers du début de manche ; jokers visibles pour les joueurs de l'écran principal ; « Ce sera toi » = 30 mots, ou les 3/4 de la liste si la catégorie est petite (Valorant : 21) ; Chrono raccourci = temps ÷ 2, Temps bonus = temps × 2 ; Échange réservé aux parties de 10 manches et plus ; certains jokers annoncés tout de suite, d'autres en surprise. Choix techniques à valider : Bouclier/Miroir passifs ; le Voleur prend vraiment la moitié du gain ; plusieurs voleurs se partagent cette moitié. Code : définitions dans `js/jokers.js`, logique dans `js/host.js` (`dealJokers`, `onJoker`, `resolveJokers`, `finalizeRound`) ; la main de chacun n'est envoyée qu'à son propriétaire.
@@ -440,7 +444,7 @@ qui-a-la-plus-grosse/
 - **Classements à valider** : Christine and the Queens rangé chez les chanteurs (l'artiste se présente comme un homme) ; Céline Dion dans les francophones.
 
 ### À faire (demandé, pas encore développé)
-- [ ] Micro iPhone : résoudre le `service-not-allowed` (voir Dépannage) ; sinon développer l'option de secours « ce joueur parle dans le micro de l'écran principal »
+- [ ] Micro iPhone : vérifier sur l'iPhone concerné si le correctif v28 suffit (relance après une pause, détection de l'icône écran d'accueil). Le secours « micro de l'écran principal » est en place.
 - [ ] Tester en conditions réelles (micro + téléphones) et ajouter les variantes mal reconnues (voir « 👂 Ce que le micro a entendu » en fin de manche).
 
 ### Historique des versions
@@ -476,13 +480,14 @@ qui-a-la-plus-grosse/
 | 25 | Sept nouvelles catégories : BD franco-belge, groupes et duos de musique, mèmes bilingues, Formule 1, enseignes, jeux de société et cocktails |
 | 26 | Cinq nouvelles catégories : danses, super-pouvoirs, choses qui fondent, choses qui collent et contenu d’une trousse |
 | 27 | Bouton « Copier le code » dans le salon, à côté du code de la partie |
+| 28 | **Secours micro** : un joueur sur téléphone peut parler dans le micro de l'écran principal (bouton sur le téléphone, 🖥️ côté hôte, bascule automatique si la reconnaissance est refusée pendant le défi) ; iPhone : un refus après une pause devient « Micro en pause » (toucher pour relancer), détection de l'icône écran d'accueil, version d'iOS dans le diagnostic ; **+289 réponses** dans 27 catégories existantes (couleurs, objets qui vibrent, choses qui fondent/collent, chanteuses, voitures, animaux, réseaux sociaux…) |
 
 ---
 
 ## 🗺️ Idées pour la suite
 
 - [ ] Continuer à enrichir les catégories
-- [ ] Annoncer les enchères **à la voix** (« 7 ! », « stop ! »)
+- [x] Annoncer les enchères **à la voix** (« 7 ! », « stop ! ») — fait en v21
 - [ ] Mode overlay transparent pour OBS (fond chroma / transparent)
 - [ ] Historique des manches et statistiques en fin de partie
 - [ ] Catégories partagées via un fichier JSON importable / exportable

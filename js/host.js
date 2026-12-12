@@ -141,6 +141,8 @@
   // Un joueur sur téléphone qui change d'appli perd la connexion quelques secondes :
   // on le considère encore « là » pendant GRACE_MS, le temps qu'il revienne.
   const GRACE_MS = 45000;
+  // joueur qui parle dans le micro de l'écran principal : joueur local, ou joueur sur téléphone passé en « micro de l'écran » (secours iPhone)
+  const hostMic = (p) => !!(p && (p.local || p.hostMic));
   const isActive = (p) => p.local || p.connected || (p.lostAt > 0 && Date.now() - p.lostAt < GRACE_MS);
   const isReconnecting = (p) => !p.local && !p.connected && p.lostAt > 0 && Date.now() - p.lostAt < GRACE_MS;
   function later(fn, ms) { const t = setTimeout(fn, ms); timers.push(t); return t; }
@@ -267,8 +269,14 @@
         if (pid === S.challenger && (S.phase === "challenge" || S.phase === "finishing")) { S.interim = String(msg.text || "").slice(0, 200); update(); }
         break;
       case "mic":
-        if (pid === S.challenger) { S.micState = String(msg.state || ""); update(); }
+        if (pid === S.challenger && !P(pid).hostMic) {
+          S.micState = String(msg.state || "");
+          // reconnaissance refusée sur le téléphone pendant le défi : l'écran principal prend le relais automatiquement
+          if (S.micState.startsWith("denied") && ["countdown", "challenge"].includes(S.phase)) setHostMic(pid, true, true);
+          update();
+        }
         break;
+      case "hostMic": setHostMic(pid, !!msg.on); break;
       case "vote": vote(pid, msg.w, msg.yes); break;
       case "done": if (pid === S.challenger && S.phase === "challenge") endChallenge(); break;
       case "flushed": if (pid === S.challenger) finishReview(); break;
@@ -284,6 +292,18 @@
     S.players.push(np);
     giveJoker(np.id);
     Sound.play("join");
+    update();
+  }
+  /** Bascule un joueur sur téléphone vers le micro de l'écran principal (ou le remet sur son téléphone). */
+  function setHostMic(pid, on, auto) {
+    const p = P(pid);
+    if (!p || p.local) return;
+    p.hostMic = !!on;
+    const live = pid === S.challenger && ["countdown", "challenge"].includes(S.phase);
+    if (on) {
+      if (auto) S.notes = (S.notes || []).concat(`🖥️ Le micro du téléphone de ${p.name} est refusé : il/elle parle maintenant dans le micro de l'écran principal`);
+      if (live) { S.micState = ""; startLocalMic(); }
+    } else if (live) { stopLocalMic(); S.micState = ""; }
     update();
   }
   function removePlayer(id) {
@@ -517,7 +537,7 @@
   function setBidder(pid) {
     S.currentBidder = pid; S.bidHeard = ""; S.voiceMsg = null;
     const p = P(pid);
-    if (S.voiceBids && p && p.local) startLocalMic();   // joueur sur l'écran principal : le micro du PC écoute son annonce
+    if (S.voiceBids && hostMic(p)) startLocalMic();   // joueur sur l'écran principal : le micro du PC écoute son annonce
     if (settings.bidTime > 0) { bidEndAt = Date.now() + settings.bidTime * 1000; S.bidRemaining = settings.bidTime; }
     else { bidEndAt = 0; S.bidRemaining = null; }
     update();
@@ -594,7 +614,7 @@
     Sound.drumroll(3);
     update();
     const p = P(pid);
-    if (p && p.local) startLocalMic(); // on « chauffe » le micro pendant le décompte
+    if (hostMic(p)) startLocalMic(); // on « chauffe » le micro pendant le décompte
     const step = () => {
       S.countdown--;
       if (S.countdown > 0) { update(); later(step, 1000); }
@@ -622,7 +642,7 @@
     Sound.play("end");
     S.phase = "finishing"; S.remaining = 0;
     const ch = P(S.challenger);
-    if (ch && ch.local) {
+    if (hostMic(ch)) {
       if (listener && listener.active) listener.finish(finishReview, 4000);
       else later(finishReview, 400);
       later(finishReview, 5000);  // filet de sécurité
@@ -829,13 +849,13 @@
     listener = new Listener({
       onFinal: (t, alts) => {
         const cb = P(S.currentBidder);
-        if (S.phase === "bidding" && cb && cb.local && S.voiceBids) { voiceBid(cb.id, t, alts); return; }
+        if (S.phase === "bidding" && hostMic(cb) && S.voiceBids) { voiceBid(cb.id, t, alts); return; }
         const ch = P(S.challenger);
-        if (ch && ch.local && (S.phase === "challenge" || S.phase === "finishing")) handleSpeech(t, alts, "voix");
+        if (hostMic(ch) && (S.phase === "challenge" || S.phase === "finishing")) handleSpeech(t, alts, "voix");
       },
       onInterim: (t) => {
-        if (S.phase === "bidding" && P(S.currentBidder)?.local) { S.bidHeard = t; update(); return; }
-        if (S.phase === "challenge" || S.phase === "finishing") { S.interim = t; update(); }
+        if (S.phase === "bidding" && hostMic(P(S.currentBidder))) { S.bidHeard = t; update(); return; }
+        if (hostMic(P(S.challenger)) && (S.phase === "challenge" || S.phase === "finishing")) { S.interim = t; update(); }
       },
       onState: (st, detail) => { S.micState = st + (detail ? " (" + detail + ")" : ""); update(); },
     });
@@ -931,7 +951,8 @@
     renderInto($("#playerList"), S.players.length ? S.players.map(p => `
       <li class="${isActive(p) ? "" : "off"}">
         <span class="pname">${p.local ? "🖥️" : "📱"} ${esc(p.name)}</span>
-        <span class="muted small">${p.local ? "local" : p.connected ? "connecté" : isReconnecting(p) ? "⏳ reconnexion…" : "déconnecté"}${p.score ? " · " + p.score + " pts" : ""}</span>
+        <span class="muted small">${p.local ? "local" : p.connected ? "connecté" : isReconnecting(p) ? "⏳ reconnexion…" : "déconnecté"}${p.hostMic ? " · 🖥️ micro de l'écran" : ""}${p.score ? " · " + p.score + " pts" : ""}</span>
+        ${p.local ? "" : `<button class="icon-btn" data-act="hostMic" data-id="${p.id}" title="${p.hostMic ? "Remettre le micro sur son téléphone" : "Faire parler ce joueur dans le micro de l'écran principal (secours si son micro ne marche pas)"}">${p.hostMic ? "📱" : "🖥️"}</button>`}
         <button class="icon-btn" data-act="kick" data-id="${p.id}" title="Retirer">✖</button>
       </li>`).join("") : `<li class="muted">Personne pour l'instant… Ajoute des joueurs locaux ou fais scanner le QR code.</li>`);
     const canResume = S.round > 0 && S.round < S.totalRounds;
@@ -1159,7 +1180,7 @@
       <div class="big-label"><b>${esc(nameOf(S.challenger))}</b> doit citer <b>${S.target}</b> mots !</div>
       <div class="countdown" data-n="${S.countdown}">${S.countdown}</div>
       ${notesHtml()}
-      <div class="muted">${ch && ch.local ? "🎤 Parle dans le micro de cet écran" : "📱 Parle dans le micro de ton téléphone"}</div>
+      <div class="muted">${hostMic(ch) ? "🎤 Parle dans le micro de cet écran" : "📱 Parle dans le micro de ton téléphone"}</div>
     </div>`;
   }
 
@@ -1167,6 +1188,7 @@
     const st = S.micState || "";
     if (st.startsWith("listening")) return `<span class="ok">🎤 Micro actif</span>`;
     if (st.startsWith("denied")) return `<span class="err">🚫 Micro refusé</span>`;
+    if (st.startsWith("paused")) return `<span class="warn">⏸️ Micro en pause : touche « Relancer le micro »</span>`;
     if (st.startsWith("unsupported")) return `<span class="err">Micro non supporté par ce navigateur (utilise Chrome / Edge)</span>`;
     if (st.startsWith("error")) return `<span class="warn">⚠️ ${esc(st)}</span>`;
     if (st.startsWith("stopped")) return `<span class="warn">🎤 Micro arrêté</span>`;
@@ -1204,7 +1226,8 @@
       <div class="interim">${S.interim ? "💬 " + esc(S.interim) : "&nbsp;"}</div>
       <div class="challenge-foot">
         <span>${micLabel()}</span>
-        ${ch && ch.local ? `<button class="btn small ghost" data-act="micRestart">🔄 Relancer le micro</button>` : ""}
+        ${hostMic(ch) ? `<button class="btn small ghost" data-act="micRestart">🔄 Relancer le micro</button>`
+          : ch ? `<button class="btn small ghost" data-act="hostMic" data-id="${ch.id}" title="Si le micro du téléphone ne marche pas">🖥️ Passer sur le micro de l'écran</button>` : ""}
         <form id="manualForm" class="row inline"><input id="manualWord" placeholder="Ajouter un mot au clavier (secours / modération)" autocomplete="off"><button class="btn small">➕</button></form>
         ${S.phase === "challenge" ? `<button class="btn small danger" data-act="endNow">⏹️ Terminer</button>` : ""}
       </div>`;
@@ -1300,6 +1323,7 @@
       case "bidCustom": { const v = Number($("#customBid")?.value); if (v > S.highestBid) placeBid(S.currentBidder, v); break; }
       case "pass": pass(S.currentBidder); break;
       case "endNow": endChallenge(); break;
+      case "hostMic": { const p = P(b.dataset.id); if (p) setHostMic(p.id, !p.hostMic); break; }
       case "micRestart": stopLocalMic(); setTimeout(startLocalMic, 300); break;
       case "toggleFound": { const f = S.found[+b.dataset.i]; if (f) { f.removed = !f.removed; update(); } break; }
       case "lvote": { const r = S.rejected[+b.dataset.i]; if (r) vote(b.dataset.pid, r.w, b.dataset.yes === "1"); break; }

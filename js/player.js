@@ -169,10 +169,12 @@
   /* ---------------- Réactions à l'état ---------------- */
   function onState() {
     const amChallenger = S.challenger === pid;
+    const onHostMic = !!(me() && me().hostMic);   // je parle dans le micro de l'écran principal
+    if (onHostMic && listener && listener.active && S.phase !== "finishing") stopMic();
     // micro : on le démarre dès le décompte pour qu'il soit prêt au GO
     if (amChallenger && (S.phase === "countdown" || S.phase === "challenge")) {
       // sur iPhone, un démarrage sans toucher de l'écran est refusé : le joueur appuie sur « Activer le micro »
-      if ((!listener || !listener.active) && !isIOS) startMic();
+      if ((!listener || !listener.active) && !isIOS && !onHostMic) startMic();
     } else if (amChallenger && S.phase === "finishing") {
       // fin du temps : le micro termine d'analyser la phrase en cours, l'envoie, puis prévient l'hôte
       if (!flushing) {
@@ -182,7 +184,7 @@
       }
     } else if (S.phase === "bidding" && S.currentBidder === pid && S.voiceBids && myVoice) {
       // mon tour d'enchère : le micro écoute « 7 ! » ou « stop ! » (sur iPhone, il faut appuyer sur le bouton)
-      if ((!listener || !listener.active) && !isIOS && prevBidder !== pid) startMic();
+      if ((!listener || !listener.active) && !isIOS && !onHostMic && prevBidder !== pid) startMic();
     } else if (listener && listener.active && S.phase !== "challenge") {
       setTimeout(() => { if (!S || (S.phase !== "challenge" && !(S.phase === "bidding" && S.currentBidder === pid && myVoice))) stopMic(); }, 1500);
     }
@@ -304,7 +306,8 @@
         </div>
         <div class="row"><input id="customBid" type="number" inputmode="numeric" min="${next}" max="999" placeholder="Autre : ${next}+"><button class="btn" data-act="bidCustom">OK</button></div>
         <button class="btn big danger" data-act="pass" ${S.highestBid ? "" : "disabled"}>🏳️ Je m'arrête</button>
-        ${S.voiceBids ? (myVoice
+        ${S.voiceBids && me() && me().hostMic ? `<p class="hint">🖥️ Tu peux aussi annoncer à voix haute dans le micro de l'écran principal.</p>` : ""}
+        ${S.voiceBids && !(me() && me().hostMic) ? (myVoice
           ? (listener && listener.active && micState === "listening"
               ? `<div class="voice-bid">🎤 Je t'écoute : dis <b>« ${next} ! »</b> ou <b>« stop ! »</b><br><span id="myInterim" class="muted">${myInterim ? "💬 " + esc(myInterim) : ""}</span></div>`
               : `<button class="btn big" data-act="voiceBid">🎤 Annoncer à la voix</button>`)
@@ -323,15 +326,21 @@
   }
 
   function micBlock() {
+    if (me() && me().hostMic) return `<div class="mic-on">🖥️ Parle dans le <b>micro de l'écran principal</b> !</div>
+      <p class="hint">Ton téléphone n'écoute pas : approche-toi du PC.</p>
+      <button class="btn small ghost" data-act="phoneMic">📱 Réessayer avec mon micro</button>`;
+    const hostBtn = `<button class="btn" data-act="useHostMic">🖥️ Parler dans le micro de l'écran principal</button>`;
     let status;
-    if (micState === "listening") status = `<div class="mic-on">🎤 Je t'écoute… parle !</div>`;
+    if (micState === "paused") status = `<div class="warn">⏸️ Le micro s'est mis en pause.</div>`;
+    else if (micState === "listening") status = `<div class="mic-on">🎤 Je t'écoute… parle !</div>`;
     else if (micState === "denied") status = `<div class="err">🚫 Micro refusé (${esc(micDetail || "?")}).</div><p class="hint warn">${esc(micHelp(micDetail))}</p>`;
     else if (micState === "unsupported") status = `<div class="warn">Micro non supporté : tape tes mots ci-dessous.</div>`;
     else if (micState === "error") status = `<div class="warn">⚠️ Souci avec le micro. Réessaie, ou tape tes mots ci-dessous.</div>`;
     else status = isIOS ? `<div class="mic-on">👇 Appuie pour activer ton micro, puis parle !</div>`
       : `<div class="warn">Le micro ne s'est pas lancé tout seul ?</div>`;
     return `${status}
-      ${micState !== "listening" && micState !== "unsupported" ? `<button class="btn huge primary" data-act="mic">🎤 Activer le micro</button>` : ""}
+      ${micState !== "listening" && micState !== "unsupported" ? `<button class="btn huge primary" data-act="mic">🎤 ${micState === "paused" ? "Relancer" : "Activer"} le micro</button>` : ""}
+      ${micState !== "listening" || isIOS ? hostBtn : ""}
       <div id="myInterim" class="interim">${myInterim ? "💬 " + esc(myInterim) : ""}</div>
       ${["unsupported", "denied", "error"].includes(micState) ? `<form id="typeForm" class="row"><input id="typeWord" placeholder="Tape un mot" autocomplete="off" autocapitalize="off"><button class="btn">➕</button></form>` : ""}`;
   }
@@ -470,6 +479,8 @@
       else if (act === "pass") send({ t: "pass" });
       // iPhone : la reconnaissance doit démarrer DIRECTEMENT dans le geste (pas après un await / setTimeout)
       else if (act === "mic") { if (listener) listener.stop(); startMic(); }
+      else if (act === "useHostMic") { stopMic(); send({ t: "hostMic", on: true }); }
+      else if (act === "phoneMic") { send({ t: "hostMic", on: false }); if (listener) listener.stop(); startMic(); }
       else if (act === "voiceBid") { if (listener) listener.stop(); startMic(); render(); }
       else if (act === "voiceToggle") {
         myVoice = !myVoice; localStorage.setItem("qalpg-voicebid", myVoice ? "1" : "0");
