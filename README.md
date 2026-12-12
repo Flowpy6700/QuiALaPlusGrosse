@@ -245,6 +245,7 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🦇 Films DC Comics | 48 | |
 | 🦸 Super-héros & super-héroïnes | 192 | Marvel, DC et autres ; anti-héros acceptés (Deadpool, Venom…) |
 | 💡 Films Pixar | 31 | |
+| 32 | Logos : aubergine officielle à la place de l'emoji 🍆 (onglet, accueil, barre du haut, mode Classique) ; logo **AFK Games** sur l'accueil et dans la barre du haut |
 | 🏰 Films Disney (hors Pixar) | 116 | animation + suites + prises de vues réelles ; un remake = même titre = 1 seule réponse |
 | ⚡ Personnages d'Harry Potter | 160 | noms français et anglais (Rogue = Snape) ; Animaux fantastiques inclus |
 | 🎮 Jeux vidéo Ubisoft | 108 | chaque épisode compte (Far Cry 3 ≠ Far Cry 4) |
@@ -415,6 +416,7 @@ qui-a-la-plus-grosse/
 ├── play.html           Manette joueur sur téléphone
 ├── daily.html          Défi du jour (solo, classement)
 ├── css/style.css       Style (thème sombre néon, pensé pour le stream)
+├── img/                Logos : aubergine.png (logo officiel du jeu, aussi icône d'onglet), afk-logo.png / afk-logo-rouge.png (AFK Games)
 ├── js/
 │   ├── categories.js   Dictionnaire des catégories  ← à compléter
 │   ├── categories-prenoms.js  Prénoms masculins / féminins (générés, voir plus bas)
@@ -490,6 +492,7 @@ qui-a-la-plus-grosse/
 - **Fin du temps (décision de l'auteur)** : la phrase en cours est terminée d'analyser et comptée après le chrono. Technique : phase `finishing` ; `Listener.finish()` (`js/common.js`) appelle `stop()` de la reconnaissance (qui coupe l'écoute mais renvoie le résultat final de l'audio déjà capté) ; si aucun résultat final n'arrive en 4 s, la dernière transcription provisoire est validée. Le téléphone prévient l'hôte avec le message `flushed` (sinon l'hôte passe à la suite après 6 s).
 - **Barème (décision de l'auteur, v29)** : objectif atteint = points de l'annonce + **2 par mot en plus** ; raté = **−1 par mot manquant** (annonce 50, 25 dits → −25). Fonction `roundPoints()` dans `js/host.js`.
 - **Modes (v29, décisions de l'auteur)** : Duo en 2 variantes (enchères entre équipes / les deux équipes en même temps, même catégorie, l'équipe qui a le plus de points gagne) ; Coop 3 joueurs max, but = battre son record ; Compétition = **défi du jour** façon Cémantix (une partie par jour, classement du jour). Technique : `S.mode`, `S.speakers` (joueurs qui parlent), chaque mot trouvé a un groupe `g` (`"main"`, ou l'équipe `"A"`/`"B"` en « race ») ; en duo, `S.currentBidder` / `S.challenger` valent l'équipe (`"A"`/`"B"`) ; les jokers sont coupés hors Classique.
+- **Logos (décision de l'auteur, v32)** : le jeu fait partie des **AFK Games** : le logo AFK est affiché sur l'accueil (« AFK Games présente », pied de page) et dans la barre du haut de chaque page. L'**aubergine dessinée** (`img/aubergine.png`) est le logo officiel du jeu : elle remplace l'emoji 🍆 (icône d'onglet, accueil, barre du haut, mode Classique).
 - **Mots de remplissage par catégorie** (`ignore`) : ils ne sont jamais reconnus comme réponse, même approximativement (« la ville de Brest » ne valide plus « Lille »).
 - **Pack 🎌 Animés à part** (décision de l'auteur), avec les personnages de One Piece, Naruto et Dragon Ball.
 - **Pack 🔞 Adulte** : décoché par défaut (le jeu passe en stream), y compris pour les sélections déjà mémorisées.

@@ -293,3 +293,14 @@ select option { background: #1a0a2a; color: var(--text); }
 .daily-card { max-width: 520px; width: 100%; display: flex; flex-direction: column; gap: 12px; }
 .daily-board { text-align: left; max-height: 50vh; overflow: auto; }
 .home-actions .action.daily-action { border-color: var(--accent); }
+
+/* ---------- Logos (v32) : aubergine officielle + AFK Games ---------- */
+.logo { display: inline-flex; align-items: center; gap: 8px; }
+.logo .logo-img { height: 1.7em; width: auto; filter: drop-shadow(0 0 6px rgba(255, 61, 139, 0.35)); }
+.logo .afk-mini { height: 1.6em; width: auto; padding-right: 8px; border-right: 1px solid var(--border); }
+.afk-brand { display: flex; width: fit-content; margin: 0 auto 6px; align-items: center; gap: 10px; color: var(--muted, #b9a7c9); text-decoration: none;
+  text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.85em; font-weight: 700; }
+.afk-brand img { height: 46px; width: auto; }
+.hero-logo { display: block; height: 130px; width: auto; margin: 4px auto 0; filter: drop-shadow(0 0 24px rgba(255, 61, 139, 0.4)); }
+.afk-foot img { height: 22px; width: auto; vertical-align: middle; margin-right: 4px; }
+.emoji-img { height: 1.25em; width: auto; vertical-align: -0.25em; }

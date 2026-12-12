@@ -1064,7 +1064,7 @@
     renderInto($("#modePick"), Object.entries(MODES).map(([id, m]) => {
       const tooMany = S.players.length > maxOf(id);
       return `<button class="mode-btn ${id === S.mode ? "sel" : ""}" data-act="setMode" data-mode="${id}" ${tooMany ? "disabled" : ""}
-        title="${tooMany ? `${maxOf(id)} joueurs maximum : retire des joueurs pour choisir ce mode` : esc(m.desc)}">${m.name}${isFinite(maxOf(id)) ? `<span class="mode-max">${maxOf(id)} max</span>` : ""}</button>`;
+        title="${tooMany ? `${maxOf(id)} joueurs maximum : retire des joueurs pour choisir ce mode` : esc(m.desc)}">${m.name.replace("🍆", `<img class="emoji-img" src="img/aubergine.png" alt="">`)}${isFinite(maxOf(id)) ? `<span class="mode-max">${maxOf(id)} max</span>` : ""}</button>`;
     }).join("")
       + `<a class="mode-btn" href="daily.html">📅 Défi du jour <span class="muted small">(solo)</span></a>`);
     $("#jokerRow").classList.toggle("hidden", S.mode !== "classic");
