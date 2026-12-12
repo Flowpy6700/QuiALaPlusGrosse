@@ -18,8 +18,9 @@ jouent soit **sur le même écran**, soit **depuis leur téléphone** (QR code, 
 4. Quand il ne reste **qu'un joueur**, un décompte **3, 2, 1** se lance, puis il a **60 secondes** pour
    citer ses mots **au micro**. Chaque mot reconnu dans le dictionnaire fait monter le compteur en direct.
 5. **Score :**
-   - objectif atteint ou dépassé → il gagne **autant de points que de mots validés** (dépasser = bonus) ;
-   - objectif raté → il **perd** les points de son annonce.
+   - objectif atteint → il gagne **les points de son annonce**, et chaque mot **en plus** vaut **2 points**
+     (annonce 10, il en dit 13 → 10 + 3 × 2 = **+16**) ;
+   - objectif raté → il perd **1 point par mot manquant** (annonce 50, il en dit 25 → **−25**).
 6. **Fin de manche :** la liste des mots s'affiche. Les mots que le dictionnaire n'a pas reconnus peuvent
    être **acceptés par vote** des autres joueurs (majorité de 👍). L'hôte peut aussi trancher (✔️ / ✖️)
    ou retirer un mot validé par erreur.
@@ -75,7 +76,7 @@ En cas de coupure, le téléphone **se reconnecte tout seul** et retrouve son sc
 - Case **🥁 Ambiance sonore** dans le salon (mémorisée) : décochée, on garde les bips simples. Le bouton 🔇 coupe tout.
 
 ### 4. Les jokers 🃏
-Option du salon (**🃏 Jokers**, activée par défaut). En début de partie, chaque joueur reçoit **un joker tiré au hasard**, pour toute la partie.
+Option du salon (**🃏 Jokers**, activée par défaut), **mode Classique uniquement**. Les textes affichés aux joueurs sont volontairement très courts (v29). En début de partie, chaque joueur reçoit **un joker tiré au hasard**, pour toute la partie.
 Sur téléphone il reste **secret** ; les joueurs de l'écran principal ont leur joker affiché en clair (choix assumé pour le stream).
 
 - À chaque manche, après le tirage de la catégorie, une **phase « 🃏 Jokers » de 15 s** : chacun active son joker ou le garde pour plus tard. On ne peut l'activer **qu'à ce moment-là**.
@@ -83,28 +84,75 @@ Sur téléphone il reste **secret** ; les joueurs de l'écran principal ont leur
 - **Quand l'effet est montré** : certains sont annoncés tout de suite, d'autres au début du défi, d'autres à la fin. Pour les jokers « au choix », le joueur décide : **🔊 annoncer** (pour mettre la pression) ou **🤫 secret** (surprise à la fin de la manche).
 - Le 🃏 à côté d'un nom dans les scores = ce joueur a encore son joker.
 
-| Joker | Effet | Révélé |
+| Joker | Effet (texte affiché aux joueurs) | Révélé |
 |---|---|---|
-| 💥 Mots doubles | les points du défi comptent double (gain ou perte) | au choix |
-| ⛔ Bannissement | 🎯 le joueur visé ne joue pas la manche (il peut voter) | tout de suite |
-| 🌀 Changement de thème | nouvelle catégorie tirée au hasard | tout de suite |
-| 👉 Ce sera toi | 🎯 pas d'enchères : le joueur visé fait le défi, objectif 30 mots (3/4 de la liste si elle compte moins de 40 réponses) | tout de suite |
-| ⏱️ Chrono raccourci | temps du défi ÷ 2 | au début du défi |
-| ⏳ Temps bonus | temps du défi × 2 | au début du défi |
-| 🔤 Lettre interdite | une lettre fréquente de la catégorie : les mots qui commencent par elle ne comptent pas | au début du défi |
-| 🚫 Doublon puni | −1 point par mot répété | au choix |
-| 🕵️ Voleur | prend la moitié des points gagnés par celui qui fait le défi | au choix |
-| 🧊 Gel | 🎯 le score du joueur visé ne bouge pas de la manche | à la fin |
-| 🩹 Assurance | si tu fais le défi et échoues, tu ne perds que la moitié | au choix |
-| 🎲 Double ou rien | si tu fais le défi : ×2 en cas de réussite comme d'échec | au choix |
-| 💰 Pari contre | si celui qui fait le défi échoue, tu gagnes ce qu'il perd | au choix |
-| 🎯 Catégorie au choix | tu choisis la catégorie parmi 3 | tout de suite |
-| 🔀 Échange | 🎯 tu échanges ton score avec le joueur visé (parties de 10 manches et plus) | tout de suite |
-| 🃏 Vol de joker | 🎯 tu prends le joker caché du joueur visé (utilisable à une prochaine manche) | tout de suite |
-| 🛡️ Bouclier | passif : annule le premier joker qui te vise | quand il se déclenche |
-| 🪞 Miroir | passif : renvoie le premier joker qui te vise à son lanceur | quand il se déclenche |
+| 💥 Mots doubles | Les points de la manche comptent double pour le joueur qui parle (gagnés ou perdus). | au choix |
+| ⛔ Bannissement | Choisis un joueur : il ne joue pas cette manche. | tout de suite |
+| 🌀 Changement de thème | On change de catégorie. | tout de suite |
+| 👉 Ce sera toi | Choisis un joueur : pas d'enchères, il doit citer 30 mots. | tout de suite |
+| ⏱️ Chrono raccourci | Le joueur qui parle n'a que la moitié du temps. | au début du défi |
+| ⏳ Temps bonus | Le joueur qui parle a deux fois plus de temps. | au début du défi |
+| 🔤 Lettre interdite | Une lettre est tirée au hasard : les mots qui commencent par elle ne comptent pas. | au début du défi |
+| 🚫 Doublon puni | Chaque mot répété fait perdre 1 point au joueur qui parle. | au choix |
+| 🕵️ Voleur | Si un autre joueur gagne des points, tu lui en prends la moitié. | au choix |
+| 🧊 Gel | Choisis un joueur : son score ne bouge pas cette manche. | à la fin |
+| 🩹 Assurance | Si tu rates ton défi, tu ne perds que la moitié. | au choix |
+| 🎲 Double ou rien | Si c'est toi qui parles : réussi = points × 2, raté = perte × 2. | au choix |
+| 💰 Pari contre | Tu paries que le joueur qui parle va rater. S'il rate, tu gagnes ce qu'il perd. | au choix |
+| 🎯 Catégorie au choix | Tu choisis la catégorie parmi 3. | tout de suite |
+| 🔀 Échange | Choisis un joueur : vous échangez vos scores. (parties de 10 manches et plus) | tout de suite |
+| 🃏 Vol de joker | Choisis un joueur : tu lui prends son joker. | tout de suite |
+| 🛡️ Bouclier | Rien à faire : il bloque le premier joker lancé contre toi. | quand il se déclenche |
+| 🪞 Miroir | Rien à faire : le premier joker lancé contre toi revient à celui qui l'a lancé. | quand il se déclenche |
 
 **Règles de résolution** (dans l'ordre d'activation) : Bouclier/Miroir d'abord ; un seul « Ce sera toi », un seul changement de catégorie par manche (Catégorie au choix l'emporte sur Changement de thème ; les jokers en trop sont rendus à leur propriétaire) ; un joueur désigné par « Ce sera toi » ne peut pas être banni ; si tout le monde est banni, personne ne l'est. Calcul des points : doubles → double ou rien → assurance → doublons → voleur(s) → paris → gel.
+
+### 5. Les modes de jeu 🎮
+Le mode se choisit dans le salon (**🎮 Mode de jeu**).
+
+| Mode | Déroulement | Points |
+|---|---|---|
+| 🍆 **Classique** | enchères, le dernier joueur relève le défi (avec jokers) | annonce + 2 par mot en plus ; raté = −1 par mot manquant |
+| ⚔️ **Duo — enchères** | 2 équipes (🔴 / 🔵) surenchérissent à tour de rôle ; n'importe quel membre de l'équipe peut annoncer ou dire stop ; l'équipe gagnante cite les mots **à deux**, sur une liste commune | même barème, pour toute l'équipe |
+| 🏁 **Duo — en même temps** | pas d'enchères : les 2 équipes parlent **en même temps** sur **la même catégorie**, chacune sa liste (un même mot peut compter pour les deux) ; chaque équipe vote sur les mots non reconnus de l'autre | 1 mot validé = 1 point ; l'équipe qui a le plus de points à la fin gagne |
+| 🤝 **Coop** | **3 joueurs maximum** (un 4e téléphone est refusé), tous parlent en même temps sur une liste commune ; l'hôte valide les mots non reconnus (✔️ / ✖️) | 1 mot = 1 point pour l'équipe ; **record par catégorie** gardé sur l'écran principal |
+| 📅 **Défi du jour** | page à part (`daily.html`), en solo, voir plus bas | nombre de mots cités |
+
+- **Équipes** : à l'arrivée, chaque joueur va dans l'équipe la moins nombreuse ; l'hôte clique sur 🔴 / 🔵 à côté d'un nom (salon) pour le changer d'équipe. Il faut au moins un joueur par équipe (2 contre 2 conseillé).
+- **Duo — en même temps** : les joueurs **de l'écran principal** doivent être **dans la même équipe** (un seul micro, qui ne peut pas savoir qui parle). Les autres parlent dans leur téléphone.
+- Les jokers ne sont disponibles qu'en Classique.
+
+### 6. Défi du jour 📅
+Depuis l'accueil : **📅 Défi du jour** (`daily.html`).
+1. Le joueur met son pseudo et clique : la **catégorie du jour** apparaît, puis **3, 2, 1**, et il a **60 s** pour citer un max de mots au micro.
+2. À la fin : son score et **sa place dans le classement du jour**.
+3. **Une seule partie par jour** et par navigateur (mémorisée sur l'appareil ; quitter la page en pleine partie garde le score atteint). La catégorie change **à minuit (heure de Paris)**.
+
+- La catégorie du jour est **calculée à partir de la date**, pareil pour tout le monde, sans serveur (pas de catégories 🔞 ni de prénoms ; pas de répétition sur ~45 jours).
+- Limite : sans serveur de comptes, « une partie par jour » se vérifie **par navigateur**. Changer de navigateur ou effacer ses données permet de rejouer ; impossible de bloquer par adresse IP depuis GitHub Pages.
+
+#### Activer le classement en ligne (Supabase, gratuit)
+GitHub Pages ne sert que des fichiers : pour un classement commun, les scores vont dans une petite base **Supabase**. Sans elle, le défi marche avec un classement limité à l'appareil.
+1. Créer un compte et un projet sur [supabase.com](https://supabase.com) (offre gratuite).
+2. **SQL Editor** › coller et exécuter :
+   ```sql
+   create table daily_scores (
+     id bigint generated always as identity primary key,
+     day date not null,
+     pseudo text not null check (char_length(pseudo) between 1 and 20),
+     score int not null check (score between 0 and 500),
+     category text not null,
+     device text not null,
+     created_at timestamptz not null default now(),
+     unique (day, device)              -- un score par appareil et par jour
+   );
+   alter table daily_scores enable row level security;
+   create policy "lire les scores" on daily_scores for select using (true);
+   create policy "ajouter le score du jour" on daily_scores for insert
+     with check (day = (now() at time zone 'Europe/Paris')::date);
+   ```
+3. **Project Settings › API** : copier l'**URL du projet** et la clé **anon public** dans `js/daily-config.js` (`supabaseUrl`, `supabaseKey`), puis mettre en ligne. Cette clé est faite pour être publique ; la base n'accepte que l'ajout d'un score du jour et la lecture.
+4. Limite : un joueur malin peut envoyer un faux score à la main (il n'y a pas de serveur pour vérifier). Pour un jeu entre amis / viewers, c'est suffisant ; on peut supprimer une ligne depuis le tableau Supabase.
 
 ---
 
@@ -364,6 +412,7 @@ qui-a-la-plus-grosse/
 ├── index.html          Accueil (créer / rejoindre + règles)
 ├── host.html           Écran principal : salon, enchères, défi, votes, scores
 ├── play.html           Manette joueur sur téléphone
+├── daily.html          Défi du jour (solo, classement)
 ├── css/style.css       Style (thème sombre néon, pensé pour le stream)
 ├── js/
 │   ├── categories.js   Dictionnaire des catégories  ← à compléter
@@ -373,7 +422,9 @@ qui-a-la-plus-grosse/
 │   ├── matcher.js      Normalisation + comparaison des mots au dictionnaire
 │   ├── common.js       Micro (Web Speech API), sons, réseau, utilitaires
 │   ├── host.js         Logique de jeu (l'hôte fait autorité)
-│   └── player.js       Logique de la manette joueur
+│   ├── player.js       Logique de la manette joueur
+│   ├── daily.js        Défi du jour : catégorie du jour, partie solo, classement
+│   └── daily-config.js Adresse et clé publique Supabase du classement (vides = classement local)
 └── vendor/
     ├── peerjs.min.js   PeerJS 1.5.5 (MIT) — connexion pair-à-pair WebRTC
     └── qrcode.js       qrcode-generator 2.0.4 (MIT) — génération du QR code
@@ -436,6 +487,8 @@ qui-a-la-plus-grosse/
   - **Règle anti-boucle** : le téléphone ignore les événements d'une ancienne connexion qu'il vient de remplacer (sinon sa fermeture relance une reconnexion, qui ferme la nouvelle… → profil qui « clignote », bug de la v12). Une connexion ouverte mais sans « welcome » de l'hôte après 5 s est relancée.
   - **Même joueur dans 2 onglets / 2 appareils** : la dernière page connectée garde le profil, l'autre reçoit `replaced` et affiche « Ton profil est maintenant utilisé ailleurs » au lieu de se battre pour la place.
 - **Fin du temps (décision de l'auteur)** : la phrase en cours est terminée d'analyser et comptée après le chrono. Technique : phase `finishing` ; `Listener.finish()` (`js/common.js`) appelle `stop()` de la reconnaissance (qui coupe l'écoute mais renvoie le résultat final de l'audio déjà capté) ; si aucun résultat final n'arrive en 4 s, la dernière transcription provisoire est validée. Le téléphone prévient l'hôte avec le message `flushed` (sinon l'hôte passe à la suite après 6 s).
+- **Barème (décision de l'auteur, v29)** : objectif atteint = points de l'annonce + **2 par mot en plus** ; raté = **−1 par mot manquant** (annonce 50, 25 dits → −25). Fonction `roundPoints()` dans `js/host.js`.
+- **Modes (v29, décisions de l'auteur)** : Duo en 2 variantes (enchères entre équipes / les deux équipes en même temps, même catégorie, l'équipe qui a le plus de points gagne) ; Coop 3 joueurs max, but = battre son record ; Compétition = **défi du jour** façon Cémantix (une partie par jour, classement du jour). Technique : `S.mode`, `S.speakers` (joueurs qui parlent), chaque mot trouvé a un groupe `g` (`"main"`, ou l'équipe `"A"`/`"B"` en « race ») ; en duo, `S.currentBidder` / `S.challenger` valent l'équipe (`"A"`/`"B"`) ; les jokers sont coupés hors Classique.
 - **Mots de remplissage par catégorie** (`ignore`) : ils ne sont jamais reconnus comme réponse, même approximativement (« la ville de Brest » ne valide plus « Lille »).
 - **Pack 🎌 Animés à part** (décision de l'auteur), avec les personnages de One Piece, Naruto et Dragon Ball.
 - **Pack 🔞 Adulte** : décoché par défaut (le jeu passe en stream), y compris pour les sélections déjà mémorisées.
@@ -481,6 +534,7 @@ qui-a-la-plus-grosse/
 | 26 | Cinq nouvelles catégories : danses, super-pouvoirs, choses qui fondent, choses qui collent et contenu d’une trousse |
 | 27 | Bouton « Copier le code » dans le salon, à côté du code de la partie |
 | 28 | **Secours micro** : un joueur sur téléphone peut parler dans le micro de l'écran principal (bouton sur le téléphone, 🖥️ côté hôte, bascule automatique si la reconnaissance est refusée pendant le défi) ; iPhone : un refus après une pause devient « Micro en pause » (toucher pour relancer), détection de l'icône écran d'accueil, version d'iOS dans le diagnostic ; **+289 réponses** dans 27 catégories existantes (couleurs, objets qui vibrent, choses qui fondent/collent, chanteuses, voitures, animaux, réseaux sociaux…) |
+| 29 | **Nouveau barème** (annonce + 2 par mot en plus, −1 par mot manquant) ; **textes des jokers simplifiés** ; **modes de jeu** : ⚔️ Duo enchères, 🏁 Duo en même temps, 🤝 Coop (3 max, records), 📅 **Défi du jour** (`daily.html`, une partie par jour, classement Supabase à activer) |
 
 ---
 

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Qui a la plus grosse ? — Écran hôte</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍆</text></svg>">
-  <link rel="stylesheet" href="css/style.css?v=28">
+  <link rel="stylesheet" href="css/style.css?v=29">
 </head>
 <body class="host">
   <header class="topbar">
@@ -35,6 +35,10 @@
 
     <section class="card settings-card">
       <h2>⚙️ Réglages</h2>
+      <div class="mode-pick">
+        <label>🎮 Mode de jeu <select id="setMode"></select></label>
+        <p id="modeDesc" class="hint"></p>
+      </div>
       <div class="settings-grid">
         <label>Nombre de manches
           <input id="setRounds" type="number" min="1" max="50" value="5">
@@ -42,12 +46,12 @@
         <label>Durée du défi (secondes)
           <input id="setDuration" type="number" min="10" max="300" value="60">
         </label>
-        <label>Temps pour surenchérir (secondes, 0 = illimité)
+        <label id="bidRow">Temps pour surenchérir (secondes, 0 = illimité)
           <input id="setBidTime" type="number" min="0" max="120" value="20">
         </label>
         <label class="check-label"><input id="setVoiceBids" type="checkbox" checked> 🗣️ Annonces à la voix <span class="muted small">(dire « 7 ! » ou « stop ! » pendant les enchères ; les boutons restent utilisables)</span></label>
         <label class="check-label"><input id="setAmbiance" type="checkbox" checked> 🥁 Ambiance sonore <span class="muted small">(roulement de tambour, son « record », tension des 10 dernières secondes)</span></label>
-        <label class="check-label"><input id="setJokers" type="checkbox" checked> 🃏 Jokers <span class="muted small">(un par joueur, tiré au hasard en début de partie)</span></label>
+        <label class="check-label" id="jokerRow"><input id="setJokers" type="checkbox" checked> 🃏 Jokers <span class="muted small">(un par joueur, tiré au hasard en début de partie)</span></label>
       </div>
 
       <h3>📚 Catégories <span class="muted small">— coche des packs entiers, ou ouvre-les pour choisir</span></h3>
@@ -87,14 +91,14 @@
     <aside id="scoreboard" class="scoreboard"></aside>
   </main>
 
-  <script src="vendor/peerjs.min.js?v=28"></script>
-  <script src="vendor/qrcode.js?v=28"></script>
-  <script src="js/categories.js?v=28"></script>
-  <script src="js/categories-prenoms.js?v=28"></script>
-  <script src="js/packs.js?v=28"></script>
-  <script src="js/jokers.js?v=28"></script>
-  <script src="js/matcher.js?v=28"></script>
-  <script src="js/common.js?v=28"></script>
-  <script src="js/host.js?v=28"></script>
+  <script src="vendor/peerjs.min.js?v=29"></script>
+  <script src="vendor/qrcode.js?v=29"></script>
+  <script src="js/categories.js?v=29"></script>
+  <script src="js/categories-prenoms.js?v=29"></script>
+  <script src="js/packs.js?v=29"></script>
+  <script src="js/jokers.js?v=29"></script>
+  <script src="js/matcher.js?v=29"></script>
+  <script src="js/common.js?v=29"></script>
+  <script src="js/host.js?v=29"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@
   <title>Qui a la plus grosse ?</title>
   <meta name="description" content="Le jeu d'enchères de mots au micro, à jouer en local ou en ligne.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍆</text></svg>">
-  <link rel="stylesheet" href="css/style.css?v=28">
+  <link rel="stylesheet" href="css/style.css?v=29">
 </head>
 <body class="home">
   <main class="home-main">
@@ -19,6 +19,11 @@
         <div class="action-emoji">🎬</div>
         <h2>Créer une partie</h2>
         <p>Écran principal (PC, stream, TV). Affiche le QR code, les enchères, le chrono et les scores.</p>
+      </a>
+      <a class="card action daily-action" href="daily.html">
+        <div class="action-emoji">📅</div>
+        <h2>Défi du jour</h2>
+        <p>Solo : une catégorie surprise, la même pour tout le monde, 60 secondes, une seule partie par jour. Et le classement !</p>
       </a>
       <form class="card action" id="joinForm">
         <div class="action-emoji">📱</div>
@@ -37,11 +42,19 @@
         <li>Si tu ne peux pas surenchérir, tu dis <b>stop</b> et tu te retires de la manche.</li>
         <li>Le dernier joueur restant lance le décompte <b>3, 2, 1</b> et doit citer ses mots <b>au micro</b>.
           Chaque mot reconnu dans le dictionnaire fait monter le compteur.</li>
-        <li>Objectif atteint (ou dépassé) : tu gagnes <b>autant de points que de mots cités</b>.
-          Raté : tu <b>perds</b> les points de ton annonce.</li>
+        <li>Objectif atteint : tu gagnes <b>les points de ton annonce</b>, et chaque mot <b>en plus vaut 2 points</b>.
+          Raté : tu perds <b>1 point par mot manquant</b> (annonce 50, tu en dis 25 → −25).</li>
         <li>À la fin, la liste des mots apparaît : les joueurs <b>votent</b> pour accepter (ou non) les mots que
           le dictionnaire n'a pas reconnus.</li>
       </ol>
+      <h2>🎮 Modes de jeu</h2>
+      <ul>
+        <li><b>🍆 Classique</b> : les règles ci-dessus, chacun pour soi (avec les jokers).</li>
+        <li><b>⚔️ Duo — enchères</b> : 2 équipes surenchérissent ; l'équipe qui gagne l'enchère cite les mots à deux, sur une liste commune.</li>
+        <li><b>🏁 Duo — en même temps</b> : les 2 équipes parlent en même temps sur la même catégorie, chacune sa liste. 1 mot = 1 point, l'équipe qui a le plus de points à la fin gagne.</li>
+        <li><b>🤝 Coop</b> : jusqu'à 3 joueurs, tous ensemble sur une liste commune, pour battre votre record dans chaque catégorie.</li>
+        <li><b>📅 Défi du jour</b> : en solo, une catégorie surprise, la même pour tout le monde, une seule partie par jour, et le classement du jour.</li>
+      </ul>
     </section>
     <p class="muted small center">Fonctionne mieux sur Google Chrome / Microsoft Edge (PC & Android) et Safari (iPhone).</p>
   </main>

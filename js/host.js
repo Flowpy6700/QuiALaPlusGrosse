@@ -12,7 +12,7 @@
   const SS_STATE = "qalpg-host-state";
 
   /* ===================== État ===================== */
-  const defaults = { rounds: 5, duration: 60, bidTime: 20, disabled: [], adultOn: [], jokers: true, voiceBids: true };
+  const defaults = { rounds: 5, duration: 60, bidTime: 20, disabled: [], adultOn: [], jokers: true, voiceBids: true, mode: "classic" };
   const settings = Object.assign({}, defaults, safeJSON(localStorage.getItem(LS_SETTINGS)) || {});
   // Migration (v8) : on mémorise désormais les catégories DÉCOCHÉES, pour que les nouvelles
   // catégories ajoutées dans une mise à jour soient cochées d'office.
@@ -60,6 +60,12 @@
     letterHits: [],
     curDuration: 60,      // durée du défi de cette manche (après jokers)
     pickBy: null, pickOptions: [], pickRemaining: 0,
+    // modes de jeu
+    mode: "classic",      // classic | duo (enchères par équipe) | race (2 équipes en même temps) | coop
+    speakers: [],         // joueurs qui parlent pendant le défi (1 en classique, l'équipe en duo, tout le monde en coop / race)
+    flushed: [],          // téléphones qui ont fini d'envoyer leurs derniers mots
+    teamScores: { A: 0, B: 0 },
+    coopTotal: 0,
   };
 
   let index = null;             // index du dictionnaire de la catégorie en cours
@@ -137,7 +143,37 @@
     return sizeCache.get(k);
   }
   const P = (id) => S.players.find(p => p.id === id);
-  const nameOf = (id) => (P(id) || {}).name || "?";
+
+  /* ----- Modes de jeu et équipes ----- */
+  const MODES = {
+    classic: { name: "🍆 Classique", desc: "Enchères, un joueur relève le défi" },
+    duo: { name: "⚔️ Duo — enchères", desc: "2 équipes surenchérissent, l'équipe gagnante parle à deux (liste commune)" },
+    race: { name: "🏁 Duo — en même temps", desc: "Les 2 équipes parlent en même temps, chacune sa liste : l'équipe qui a le plus de points gagne" },
+    coop: { name: "🤝 Coop", desc: "3 joueurs max, tous ensemble sur une liste commune : battez votre record" },
+  };
+  const TEAMS = { A: { name: "Équipe Rouge", emoji: "🔴" }, B: { name: "Équipe Bleue", emoji: "🔵" } };
+  const COOP_MAX = 3;
+  const LS_COOP = "qalpg-coop-records";
+  const coopRecords = safeJSON(localStorage.getItem(LS_COOP)) || {};
+  const isTeamMode = () => S.mode === "duo" || S.mode === "race";
+  const isTeamId = (id) => id === "A" || id === "B";
+  const teamLabel = (t) => TEAMS[t] ? `${TEAMS[t].emoji} ${TEAMS[t].name}` : "?";
+  const nameOf = (id) => isTeamId(id) ? teamLabel(id) : id === "coop" ? "L'équipe" : id === "race" ? "Les deux équipes" : (P(id) || {}).name || "?";
+  /** Joueurs (actifs) derrière une clé : un joueur, une équipe, ou tout le monde. */
+  const members = (key) => isTeamId(key) ? S.players.filter(p => p.team === key && isActive(p)).map(p => p.id)
+    : (key === "coop" || key === "race") ? S.players.filter(isActive).map(p => p.id) : [key];
+  /** Qui enchérit pour ce joueur : lui-même, ou son équipe en duo. */
+  const bidKey = (pid) => S.mode === "duo" ? (P(pid) || {}).team : pid;
+  /** Liste de mots d'un joueur pendant le défi : une par équipe en « race », une seule sinon. */
+  const groupOf = (pid) => S.mode === "race" ? ((P(pid) || {}).team || "A") : "main";
+  const groups = () => S.mode === "race" ? ["A", "B"] : ["main"];
+  const isSpeaker = (pid) => (S.speakers || []).includes(pid);
+  const speakersOnHostMic = () => (S.speakers || []).filter(id => hostMic(P(id)));
+  const chipIcon = (id) => isTeamId(id) ? TEAMS[id].emoji : P(id)?.local ? "🖥️" : "📱";
+  function smallerTeam() {
+    const n = (t) => S.players.filter(p => p.team === t).length;
+    return n("A") <= n("B") ? "A" : "B";
+  }
   // Un joueur sur téléphone qui change d'appli perd la connexion quelques secondes :
   // on le considère encore « là » pendant GRACE_MS, le temps qu'il revienne.
   const GRACE_MS = 45000;
@@ -236,7 +272,14 @@
         p.connected = true; p.lostAt = 0;
         if (msg.name && msg.name !== p.name) p.name = uniqueName(msg.name, p.id);
       } else {
+        if (S.mode === "coop" && S.players.length >= COOP_MAX) {
+          // mode coop : 3 joueurs maximum
+          try { conn.send({ t: "full", max: COOP_MAX }); } catch (_) {}
+          setTimeout(() => { try { conn.close(); } catch (_) {} }, 300);
+          return;
+        }
         p = { id: uid(), name: uniqueName(msg.name), score: 0, local: false, connected: true };
+        if (isTeamMode()) p.team = smallerTeam();
         S.players.push(p);
         giveJoker(p.id);
         Sound.play("join");
@@ -258,18 +301,20 @@
     if (!pid || !P(pid)) return;
     switch (msg.t) {
       case "rename": { const p = P(pid); p.name = uniqueName(msg.name, pid); update(); break; }
-      case "bid": placeBid(pid, Number(msg.value)); break;
-      case "pass": pass(pid); break;
+      case "bid": placeBid(bidKey(pid), Number(msg.value)); break;
+      case "pass": pass(bidKey(pid)); break;
       case "speech":
-        if (S.phase === "bidding" && pid === S.currentBidder && S.voiceBids) { voiceBid(pid, msg.text, msg.alts); break; }
-        if (pid === S.challenger && (S.phase === "challenge" || S.phase === "finishing")) handleSpeech(msg.text, msg.alts, "voix");
+        if (S.phase === "bidding" && bidKey(pid) === S.currentBidder && S.voiceBids) { voiceBid(S.currentBidder, msg.text, msg.alts); break; }
+        if (isSpeaker(pid) && !P(pid).hostMic && (S.phase === "challenge" || S.phase === "finishing")) handleSpeech(msg.text, msg.alts, pid, groupOf(pid));
         break;
       case "interim":
-        if (S.phase === "bidding" && pid === S.currentBidder) { S.bidHeard = String(msg.text || "").slice(0, 80); update(); break; }
-        if (pid === S.challenger && (S.phase === "challenge" || S.phase === "finishing")) { S.interim = String(msg.text || "").slice(0, 200); update(); }
+        if (S.phase === "bidding" && bidKey(pid) === S.currentBidder) { S.bidHeard = String(msg.text || "").slice(0, 80); update(); break; }
+        if (isSpeaker(pid) && (S.phase === "challenge" || S.phase === "finishing")) {
+          S.interim = (S.speakers.length > 1 ? P(pid).name + " : " : "") + String(msg.text || "").slice(0, 200); update();
+        }
         break;
       case "mic":
-        if (pid === S.challenger && !P(pid).hostMic) {
+        if (isSpeaker(pid) && !P(pid).hostMic) {
           S.micState = String(msg.state || "");
           // reconnaissance refusée sur le téléphone pendant le défi : l'écran principal prend le relais automatiquement
           if (S.micState.startsWith("denied") && ["countdown", "challenge"].includes(S.phase)) setHostMic(pid, true, true);
@@ -277,9 +322,9 @@
         }
         break;
       case "hostMic": setHostMic(pid, !!msg.on); break;
-      case "vote": vote(pid, msg.w, msg.yes); break;
-      case "done": if (pid === S.challenger && S.phase === "challenge") endChallenge(); break;
-      case "flushed": if (pid === S.challenger) finishReview(); break;
+      case "vote": vote(pid, msg.w, msg.yes, msg.g); break;
+      case "done": if (isSpeaker(pid) && S.phase === "challenge" && (S.mode === "classic" || S.mode === "duo")) endChallenge(); break;
+      case "flushed": if (isSpeaker(pid)) { if (!S.flushed.includes(pid)) S.flushed.push(pid); checkFlushed(); } break;
       case "joker": onJoker(pid, !!msg.use, msg.target, !!msg.announce); break;
       case "pickCat": onPick(pid, msg.id); break;
     }
@@ -288,7 +333,9 @@
   /* ===================== Joueurs ===================== */
   function addLocal(name) {
     if (!name.trim()) return;
+    if (S.mode === "coop" && S.players.length >= COOP_MAX) { alert(`Mode coop : ${COOP_MAX} joueurs maximum.`); return; }
     const np = { id: uid(), name: uniqueName(name), score: 0, local: true, connected: true };
+    if (isTeamMode()) np.team = smallerTeam();
     S.players.push(np);
     giveJoker(np.id);
     Sound.play("join");
@@ -299,7 +346,7 @@
     const p = P(pid);
     if (!p || p.local) return;
     p.hostMic = !!on;
-    const live = pid === S.challenger && ["countdown", "challenge"].includes(S.phase);
+    const live = isSpeaker(pid) && ["countdown", "challenge"].includes(S.phase);
     if (on) {
       if (auto) S.notes = (S.notes || []).concat(`🖥️ Le micro du téléphone de ${p.name} est refusé : il/elle parle maintenant dans le micro de l'écran principal`);
       if (live) { S.micState = ""; startLocalMic(); }
@@ -318,15 +365,27 @@
     readSettings();
     if (!enabledCats().length) { alert("Coche au moins une catégorie (ou un pack) pour lancer la partie."); return; }
     const ready = S.players.filter(isActive);
-    if (ready.length < 2) { alert("Il faut au moins 2 joueurs (locaux ou connectés) pour lancer la partie."); return; }
+    S.mode = MODES[settings.mode] ? settings.mode : "classic";
+    if (S.mode === "coop") {
+      if (!ready.length) { alert("Ajoute au moins un joueur pour lancer la partie."); return; }
+      if (ready.length > COOP_MAX) { alert(`Mode coop : ${COOP_MAX} joueurs maximum (retire des joueurs avec ✖).`); return; }
+    } else if (ready.length < 2) { alert("Il faut au moins 2 joueurs (locaux ou connectés) pour lancer la partie."); return; }
+    if (isTeamMode()) {
+      S.players.forEach(p => { if (!isTeamId(p.team)) p.team = smallerTeam(); });
+      if (!ready.some(p => p.team === "A") || !ready.some(p => p.team === "B")) {
+        alert("Il faut au moins un joueur dans chaque équipe (clique sur 🔴 / 🔵 à côté des joueurs pour les répartir)."); return;
+      }
+    }
     if (!resume) {
       S.round = 0; S.usedCats = [];
       S.players.forEach(p => p.score = 0);
+      S.teamScores = { A: 0, B: 0 }; S.coopTotal = 0;
     }
     S.totalRounds = settings.rounds;
     S.duration = settings.duration;
     S.voiceBids = settings.voiceBids !== false;
-    if (!resume) dealJokers();
+    if (S.mode !== "classic") hand = {};           // jokers : mode classique seulement
+    else if (!resume) dealJokers();
     else if (settings.jokers) S.players.forEach(p => { if (!(p.id in hand)) { const pool = jokerPool(); hand[p.id] = pool[Math.floor(Math.random() * pool.length)]; } });
     else hand = {};
     nextRound();
@@ -344,12 +403,16 @@
     clearTimers();
     stopLocalMic();
     const active = S.players.filter(isActive);
-    if (active.length < 2) { alert("Plus assez de joueurs connectés. Retour au salon."); goLobby(); return; }
+    if (active.length < (S.mode === "coop" ? 1 : 2) || (isTeamMode() && !(members("A").length && members("B").length))) {
+      alert("Plus assez de joueurs connectés. Retour au salon."); goLobby(); return;
+    }
     S.round++;
     setCategory(pickCategory());
     // ordre de parole : on décale le premier joueur à chaque manche
     const start = (S.round - 1) % active.length;
     S.order = active.slice(start).concat(active.slice(0, start)).map(p => p.id);
+    if (S.mode === "duo") S.order = S.round % 2 ? ["A", "B"] : ["B", "A"];   // en duo, ce sont les équipes qui enchérissent
+    S.speakers = []; S.flushed = [];
     S.passed = []; S.highestBid = 0; S.highestBidder = null; S.currentBidder = null;
     S.challenger = null; S.target = 0; S.found = []; S.rejected = []; S.dupes = 0;
     S.interim = ""; S.heard = []; S.result = null; S.lastEvent = null; S.micState = ""; S.goalPlayed = false; S.recordPlayed = false; S.recordAt = 0;
@@ -517,6 +580,8 @@
   }
 
   function startBidding() {
+    // coop et « en même temps » : pas d'enchères, tout le monde parle
+    if (S.mode === "coop" || S.mode === "race") { startCountdown(S.mode); return; }
     S.order = S.order.filter(id => !S.banned.includes(id));
     S.phase = "bidding";
     setBidder(S.order[0]);
@@ -537,7 +602,7 @@
   function setBidder(pid) {
     S.currentBidder = pid; S.bidHeard = ""; S.voiceMsg = null;
     const p = P(pid);
-    if (S.voiceBids && hostMic(p)) startLocalMic();   // joueur sur l'écran principal : le micro du PC écoute son annonce
+    if (S.voiceBids && members(pid).some(id => hostMic(P(id)))) startLocalMic();   // joueur sur l'écran principal : le micro du PC écoute son annonce
     if (settings.bidTime > 0) { bidEndAt = Date.now() + settings.bidTime * 1000; S.bidRemaining = settings.bidTime; }
     else { bidEndAt = 0; S.bidRemaining = null; }
     update();
@@ -597,6 +662,9 @@
 
   function startCountdown(pid) {
     S.challenger = pid; S.target = S.highestBid; S.currentBidder = null; S.bidRemaining = null;
+    S.speakers = members(pid); S.flushed = [];
+    if (S.mode === "coop") S.target = coopRecords[S.category.id] || 0;   // objectif = record à battre
+    if (S.mode === "race") S.target = 0;
     // jokers révélés au début du défi
     const m = mods || newMods();
     const factor = Math.pow(0.5, m.chrono.length) * Math.pow(2, m.bonus.length);
@@ -613,8 +681,7 @@
     S.phase = "countdown"; S.countdown = 3; S.remaining = S.curDuration;
     Sound.drumroll(3);
     update();
-    const p = P(pid);
-    if (hostMic(p)) startLocalMic(); // on « chauffe » le micro pendant le décompte
+    if (speakersOnHostMic().length) startLocalMic(); // on « chauffe » le micro pendant le décompte
     const step = () => {
       S.countdown--;
       if (S.countdown > 0) { update(); later(step, 1000); }
@@ -641,17 +708,21 @@
     if (S.phase !== "challenge") return;
     Sound.play("end");
     S.phase = "finishing"; S.remaining = 0;
-    const ch = P(S.challenger);
-    if (hostMic(ch)) {
-      if (listener && listener.active) listener.finish(finishReview, 4000);
-      else later(finishReview, 400);
-      later(finishReview, 5000);  // filet de sécurité
-    } else if (ch && isActive(ch)) {
-      later(finishReview, 6000);  // le téléphone répond « flushed » dès qu'il a fini ; sinon on n'attend pas plus
-    } else {
-      later(finishReview, 400);
+    // on attend que chaque micro ait fini d'analyser sa dernière phrase : celui de l'écran et ceux des téléphones
+    S.flushed = [];
+    flushWait = S.speakers.filter(id => { const p = P(id); return p && !hostMic(p) && isActive(p); });
+    hostFlushed = !speakersOnHostMic().length;
+    if (!hostFlushed) {
+      if (listener && listener.active) listener.finish(() => { hostFlushed = true; checkFlushed(); }, 4000);
+      else hostFlushed = true;
     }
+    later(finishReview, flushWait.length ? 6000 : 5000);  // filet de sécurité
+    later(checkFlushed, 400);
     update();
+  }
+  let flushWait = [], hostFlushed = true;
+  function checkFlushed() {
+    if (S.phase === "finishing" && hostFlushed && flushWait.every(id => S.flushed.includes(id))) finishReview();
   }
   function finishReview() {
     if (S.phase !== "finishing") return;
@@ -662,7 +733,7 @@
 
   /* ===================== Analyse des mots ===================== */
   let speechTail = null;
-  function handleSpeech(text, alts, by) {
+  function handleSpeech(text, alts, by, g = "main") {
     if (!index || !text) return;
     text = String(text).slice(0, 500);
     S.heard.push(text);
@@ -678,7 +749,7 @@
         const used = res.tokens.slice(m.start, tail.length);
         S.rejected = S.rejected.filter((r) => !used.includes(r.w) || Object.keys(r.votes).length || r.forced !== null);
       }
-      addFound(m.word, m.said, by, added);
+      addFound(m.word, m.said, by, added, g);
     }
     // fin non reconnue de cette phrase, gardée pour la suivante (2 mots max)
     const toks = res.tokens || [];
@@ -695,16 +766,16 @@
         const r2 = M.analyze(index, String(alt).slice(0, 500));
         for (const m of r2.matched) {
           if (budget <= 0) break;
-          if (!S.found.some(f => f.word === m.word)) {
-            addFound(m.word, m.said, by, added); budget--; recovered.add(M.normalize(m.said));
+          if (!S.found.some(f => f.word === m.word && f.g === g)) {
+            addFound(m.word, m.said, by, added, g); budget--; recovered.add(M.normalize(m.said));
           }
         }
       }
     }
     for (const u of res.unknown) {
       if (recovered.size && [...recovered].some(r => similar(r, u))) continue;
-      if (!S.rejected.some(r => r.w === u) && !S.found.some(f => f.said === u)) {
-        S.rejected.push({ w: u, votes: {}, forced: null });
+      if (!S.rejected.some(r => r.w === u && r.g === g) && !S.found.some(f => f.said === u && f.g === g)) {
+        S.rejected.push({ w: u, g, by, votes: {}, forced: null });
       }
     }
     S.interim = "";
@@ -712,14 +783,14 @@
   }
   function similar(a, b) { return a === b || a.startsWith(b.slice(0, 3)); }
 
-  function addFound(word, said, by, added) {
+  function addFound(word, said, by, added, g = "main") {
     if (S.letter && M.normalize(word).startsWith(S.letter)) {
       if (!S.letterHits.includes(word)) S.letterHits.push(word);
       S.lastEvent = { type: "letter", word, at: Date.now() };
       Sound.play("dupe");
       return;
     }
-    const f = S.found.find(x => x.word === word);
+    const f = S.found.find(x => x.word === word && x.g === g);
     if (f) {
       if (f.removed) { f.removed = false; added.push(word); Sound.play("word"); return; }
       S.dupes++;
@@ -727,35 +798,37 @@
       Sound.play("dupe");
       return;
     }
-    S.found.push({ word, said, by, removed: false });
+    S.found.push({ word, said, by, g, removed: false });
     // si ce mot avait été mis dans les inconnus avant, on l'enlève
-    S.rejected = S.rejected.filter(r => r.w !== M.normalize(said));
+    S.rejected = S.rejected.filter(r => !(r.w === M.normalize(said) && r.g === g));
     added.push(word);
     // Prénoms : une orthographe débloque toutes les autres (+1 chacune)
     const group = index && index.groups && index.groups.get(word);
     if (group) {
       for (const other of group) {
-        if (other === word || S.found.some(x => x.word === other)) continue;
-        S.found.push({ word: other, said, by, bonus: true, removed: false });
+        if (other === word || S.found.some(x => x.word === other && x.g === g)) continue;
+        S.found.push({ word: other, said, by, g, bonus: true, removed: false });
         added.push(other);
       }
     }
     S.lastEvent = { type: "word", word, at: Date.now() };
-    const count = S.found.length;
+    const count = S.found.filter(x => x.g === g).length;
     if (S.target && count >= S.target && !S.goalPlayed) { S.goalPlayed = true; Sound.play("goal"); }
     else if (S.target && count > S.target && !S.recordPlayed) {
       S.recordPlayed = true; S.recordAt = Date.now(); Sound.play("record");
     } else Sound.play("word");
   }
 
-  function validCount() {
-    return S.found.filter(f => !f.removed).length
-      + S.rejected.filter(r => isAccepted(r) && !(S.letter && r.w.startsWith(S.letter))).length;
+  function validCount(g = "main") {
+    return S.found.filter(f => !f.removed && f.g === g).length
+      + S.rejected.filter(r => r.g === g && isAccepted(r) && !(S.letter && r.w.startsWith(S.letter))).length;
   }
+  /** Un joueur ne vote pas sur les mots de sa propre liste. */
+  const canVote = (pid, r) => !(isSpeaker(pid) && groupOf(pid) === r.g);
   function voteTally(r) {
     let yes = 0, no = 0;
     for (const [pid, v] of Object.entries(r.votes)) {
-      if (pid === S.challenger || !P(pid)) continue;
+      if (!canVote(pid, r) || !P(pid)) continue;
       if (v) yes++; else no++;
     }
     return { yes, no };
@@ -766,23 +839,24 @@
     const { yes, no } = voteTally(r);
     return yes > no;
   }
-  function vote(pid, w, yes) {
-    if (S.phase !== "review" || pid === S.challenger) return;
-    const r = S.rejected.find(x => x.w === w);
-    if (!r) return;
+  function vote(pid, w, yes, g) {
+    if (S.phase !== "review") return;
+    const r = S.rejected.find(x => x.w === w && x.g === (g || "main")) || S.rejected.find(x => x.w === w);
+    if (!r || !canVote(pid, r)) return;
     if (r.votes[pid] === !!yes) delete r.votes[pid]; else r.votes[pid] = !!yes;
     update();
   }
 
   function finalizeRound() {
     if (S.phase !== "review") return;
+    if (S.mode === "coop" || S.mode === "race") { finalizeTogether(); return; }
     const count = validCount();
     const success = count >= S.target;
     const ch = S.challenger;
     const m = mods || newMods();
     const lines = [];               // explications des jokers, révélés à la fin
     const deltas = {}; const add = (id, v) => { deltas[id] = (deltas[id] || 0) + v; };
-    let d = success ? count : -S.target;
+    let d = roundPoints(count, S.target);
     m.double.forEach(by => { d *= 2; lines.push(`💥 Mots doubles (${nameOf(by)}) : points × 2`); });
     m.allin.forEach(by => {
       if (by === ch) { d *= 2; lines.push(`🎲 Double ou rien de ${nameOf(by)} : ${success ? "gagné, points × 2 !" : "perdu, perte × 2 !"}`); }
@@ -820,7 +894,10 @@
       lines.push(`🧊 Gel de ${nameOf(by)} : le score de ${nameOf(target)} ne bouge pas${deltas[target] ? ` (${deltas[target] > 0 ? "+" : ""}${deltas[target]} annulé)` : ""}`);
       deltas[target] = 0;
     });
-    for (const [id, v] of Object.entries(deltas)) { const pl = P(id); if (pl) pl.score += v; }
+    for (const [id, v] of Object.entries(deltas)) {
+      if (isTeamId(id)) { S.teamScores[id] += v; S.players.filter(p => p.team === id).forEach(p => p.score += v); }
+      else { const pl = P(id); if (pl) pl.score += v; }
+    }
     const delta = deltas[ch] || 0;
     S.result = {
       challenger: ch, name: nameOf(ch), target: S.target, count, success, delta, lines,
@@ -830,6 +907,34 @@
     S.phase = "roundEnd";
     Sound.play(success ? "win" : "lose");
     update();
+  }
+
+  /** Coop / deux équipes en même temps : chaque mot validé = 1 point (pas d'annonce). */
+  function finalizeTogether() {
+    let res;
+    if (S.mode === "coop") {
+      const count = validCount();
+      const prev = coopRecords[S.category.id] || 0;
+      const newRecord = count > prev;
+      if (newRecord) { coopRecords[S.category.id] = count; localStorage.setItem(LS_COOP, JSON.stringify(coopRecords)); }
+      S.coopTotal += count;
+      S.players.forEach(p => { if (isSpeaker(p.id)) p.score += count; });
+      res = { mode: "coop", count, record: prev, newRecord, success: newRecord || !prev };
+    } else {
+      const counts = { A: validCount("A"), B: validCount("B") };
+      ["A", "B"].forEach(t => { S.teamScores[t] += counts[t]; S.players.filter(p => p.team === t).forEach(p => p.score += counts[t]); });
+      const winner = counts.A === counts.B ? null : counts.A > counts.B ? "A" : "B";
+      res = { mode: "race", counts, winner, success: true };
+    }
+    S.result = Object.assign(res, { lines: [], others: [], accepted: S.rejected.filter(isAccepted).map(r => r.w) });
+    S.phase = "roundEnd";
+    Sound.play(res.success ? "win" : "lose");
+    update();
+  }
+
+  /** Points d'une manche : objectif atteint = l'annonce + 2 par mot en plus ; raté = −1 par mot manquant. */
+  function roundPoints(count, target) {
+    return count >= target ? target + 2 * (count - target) : -(target - count);
   }
 
   function afterRound() {
@@ -848,14 +953,14 @@
     if (listener) return listener;
     listener = new Listener({
       onFinal: (t, alts) => {
-        const cb = P(S.currentBidder);
-        if (S.phase === "bidding" && hostMic(cb) && S.voiceBids) { voiceBid(cb.id, t, alts); return; }
-        const ch = P(S.challenger);
-        if (hostMic(ch) && (S.phase === "challenge" || S.phase === "finishing")) handleSpeech(t, alts, "voix");
+        if (S.phase === "bidding" && S.voiceBids && members(S.currentBidder).some(id => hostMic(P(id)))) { voiceBid(S.currentBidder, t, alts); return; }
+        const on = speakersOnHostMic();
+        // en « race », les joueurs de l'écran principal doivent être dans la même équipe : on prend celle du premier
+        if (on.length && (S.phase === "challenge" || S.phase === "finishing")) handleSpeech(t, alts, "écran", groupOf(on[0]));
       },
       onInterim: (t) => {
-        if (S.phase === "bidding" && hostMic(P(S.currentBidder))) { S.bidHeard = t; update(); return; }
-        if (hostMic(P(S.challenger)) && (S.phase === "challenge" || S.phase === "finishing")) { S.interim = t; update(); }
+        if (S.phase === "bidding" && members(S.currentBidder).some(id => hostMic(P(id)))) { S.bidHeard = t; update(); return; }
+        if (speakersOnHostMic().length && (S.phase === "challenge" || S.phase === "finishing")) { S.interim = t; update(); }
       },
       onState: (st, detail) => { S.micState = st + (detail ? " (" + detail + ")" : ""); update(); },
     });
@@ -880,7 +985,7 @@
     if (sig !== activeSig) { activeSig = sig; update(); }
     if (S.phase === "bidding") {
       const cur = P(S.currentBidder);
-      if (cur && !isActive(cur)) { autoAct(); return; }
+      if ((cur && !isActive(cur)) || (isTeamId(S.currentBidder) && !members(S.currentBidder).length)) { autoAct(); return; }
       if (bidEndAt) {
         const r = Math.max(0, Math.ceil((bidEndAt - now) / 1000));
         if (r !== S.bidRemaining) { S.bidRemaining = r; if (r <= 3 && r > 0) Sound.play("tick"); update(); }
@@ -947,11 +1052,17 @@
   }
 
   function renderPlayers() {
-    $("#playerCount").textContent = `(${S.players.length})`;
+    S.mode = MODES[settings.mode] ? settings.mode : "classic";
+    if (isTeamMode()) S.players.forEach(p => { if (!isTeamId(p.team)) p.team = smallerTeam(); });
+    $("#playerCount").textContent = S.mode === "coop" ? `(${S.players.length}/${COOP_MAX})` : `(${S.players.length})`;
+    $("#modeDesc").textContent = MODES[S.mode].desc + (S.mode === "race" ? " · Les joueurs de cet écran doivent être dans la même équipe." : "");
+    $("#jokerRow").classList.toggle("hidden", S.mode !== "classic");
+    $("#bidRow").classList.toggle("hidden", S.mode === "coop" || S.mode === "race");
     renderInto($("#playerList"), S.players.length ? S.players.map(p => `
       <li class="${isActive(p) ? "" : "off"}">
         <span class="pname">${p.local ? "🖥️" : "📱"} ${esc(p.name)}</span>
         <span class="muted small">${p.local ? "local" : p.connected ? "connecté" : isReconnecting(p) ? "⏳ reconnexion…" : "déconnecté"}${p.hostMic ? " · 🖥️ micro de l'écran" : ""}${p.score ? " · " + p.score + " pts" : ""}</span>
+        ${isTeamMode() ? `<button class="icon-btn" data-act="team" data-id="${p.id}" title="Changer d'équipe">${TEAMS[p.team]?.emoji || "❔"}</button>` : ""}
         ${p.local ? "" : `<button class="icon-btn" data-act="hostMic" data-id="${p.id}" title="${p.hostMic ? "Remettre le micro sur son téléphone" : "Faire parler ce joueur dans le micro de l'écran principal (secours si son micro ne marche pas)"}">${p.hostMic ? "📱" : "🖥️"}</button>`}
         <button class="icon-btn" data-act="kick" data-id="${p.id}" title="Retirer">✖</button>
       </li>`).join("") : `<li class="muted">Personne pour l'instant… Ajoute des joueurs locaux ou fais scanner le QR code.</li>`);
@@ -1008,6 +1119,7 @@
     settings.bidTime = clamp($("#setBidTime").value, 0, 120, 20);
     settings.jokers = $("#setJokers").checked;
     settings.voiceBids = $("#setVoiceBids").checked;
+    settings.mode = MODES[$("#setMode").value] ? $("#setMode").value : "classic";
     Sound.setAmbiance($("#setAmbiance").checked);
     saveSettings();
   }
@@ -1039,12 +1151,27 @@
   }
 
   function renderScoreboard() {
+    const icon = (p) => (p.local ? "🖥️" : "📱");
+    const extra = (p) => `${hand[p.id] ? ` <span title="A encore son joker">🃏</span>` : ""}${isReconnecting(p) ? ` <span class="muted small" title="Reconnexion en cours">⏳</span>` : ""}`;
+    if (isTeamMode()) {
+      const teams = ["A", "B"].sort((a, b) => S.teamScores[b] - S.teamScores[a]);
+      renderInto($("#scoreboard"), `<h3>🏆 Scores</h3><ol>${teams.map(t => `
+        <li class="${S.challenger === t || (S.mode === "race" && isSpeaker(S.players.find(p => p.team === t)?.id)) ? "is-challenger" : ""}">
+          <span>${teamLabel(t)}<br><span class="muted small">${S.players.filter(p => p.team === t).map(p => icon(p) + " " + esc(p.name) + extra(p)).join(" · ")}</span></span><b>${S.teamScores[t]}</b>
+        </li>`).join("")}</ol>`);
+      return;
+    }
+    if (S.mode === "coop") {
+      renderInto($("#scoreboard"), `<h3>🤝 Total de l'équipe</h3><div class="bid-value">${S.coopTotal}</div>
+        <ol>${S.players.map(p => `<li class="${isActive(p) ? "" : "off"}"><span>${icon(p)} ${esc(p.name)}${extra(p)}</span></li>`).join("")}</ol>`);
+      return;
+    }
     const sorted = S.players.slice().sort((a, b) => b.score - a.score);
     renderInto($("#scoreboard"), `
       <h3>🏆 Scores</h3>
       <ol>${sorted.map(p => `
         <li class="${p.id === S.challenger ? "is-challenger" : ""} ${isActive(p) ? "" : "off"}">
-          <span>${p.local ? "🖥️" : "📱"} ${esc(p.name)}${hand[p.id] ? ` <span title="A encore son joker">🃏</span>` : ""}${isReconnecting(p) ? ` <span class="muted small" title="Reconnexion en cours">⏳</span>` : ""}</span><b>${p.score}</b>
+          <span>${icon(p)} ${esc(p.name)}${extra(p)}</span><b>${p.score}</b>
         </li>`).join("")}</ol>`);
   }
 
@@ -1143,14 +1270,14 @@
     const next = S.highestBid + 1;
     const chips = S.order.map(id => {
       const cls = [id === S.currentBidder ? "current" : "", S.passed.includes(id) ? "passed" : "", id === S.highestBidder ? "leader" : ""].join(" ");
-      return `<span class="chip ${cls}">${P(id)?.local ? "🖥️" : "📱"} ${esc(nameOf(id))}${S.passed.includes(id) ? " 🏳️" : ""}${id === S.highestBidder ? " 👑" : ""}</span>`;
+      return `<span class="chip ${cls}">${isTeamId(id) ? "" : chipIcon(id) + " "}${esc(nameOf(id))}${S.passed.includes(id) ? " 🏳️" : ""}${id === S.highestBidder ? " 👑" : ""}</span>`;
     }).join("");
     const last = S.lastEvent && Date.now() - S.lastEvent.at < 2500
       ? (S.lastEvent.type === "bid" ? `<div class="flash">${esc(nameOf(S.lastEvent.pid))} annonce <b>${S.lastEvent.value}</b> !</div>`
         : S.lastEvent.type === "pass" ? `<div class="flash pass">${esc(nameOf(S.lastEvent.pid))} se couche 🏳️</div>` : "") : "";
     return `
       ${catTitle()}
-      <p class="rule">Combien de mots es-tu capable de citer en <b>${S.duration} secondes</b> ?</p>
+      <p class="rule">${S.mode === "duo" ? "Combien de mots votre équipe est-elle capable de citer (à deux)" : "Combien de mots es-tu capable de citer"} en <b>${S.duration} secondes</b> ?</p>
       <div class="bid-current">
         ${S.highestBid ? `<div class="muted">Plus grosse annonce</div><div class="bid-value">${S.highestBid}</div><div>par <b>${esc(nameOf(S.highestBidder))}</b></div>`
           : `<div class="muted">Personne n'a encore annoncé</div><div class="bid-value">–</div>`}
@@ -1158,8 +1285,9 @@
       ${last}
       <div class="chips">${chips}${S.banned.map(id => `<span class="chip passed">⛔ ${esc(nameOf(id))}</span>`).join("")}</div>
       <div class="turn-box">
-        <div class="turn-name">Au tour de <b>${esc(cur?.name || "?")}</b> ${S.bidRemaining != null ? `<span class="pill ${S.bidRemaining <= 5 ? "danger" : ""}">⏱️ ${S.bidRemaining}s</span>` : ""}</div>
-        ${cur && !cur.local ? `<div class="muted small">Il/elle répond sur son téléphone… (tu peux aussi répondre à sa place ici)</div>` : ""}
+        <div class="turn-name">Au tour de <b>${esc(nameOf(S.currentBidder))}</b> ${S.bidRemaining != null ? `<span class="pill ${S.bidRemaining <= 5 ? "danger" : ""}">⏱️ ${S.bidRemaining}s</span>` : ""}</div>
+        ${isTeamId(S.currentBidder) ? `<div class="muted small">Un joueur de l'équipe répond sur son téléphone, ou ici.</div>`
+          : cur && !cur.local ? `<div class="muted small">Il/elle répond sur son téléphone… (tu peux aussi répondre à sa place ici)</div>` : ""}
         ${S.voiceBids ? `<div class="voice-bid">🎤 Dis ton annonce : <b>« ${next} ! »</b>, <b>« plus un »</b> ou <b>« stop ! »</b> — ou clique${S.bidHeard ? ` <span class="muted">· entendu : « ${esc(S.bidHeard)} »</span>` : ""}</div>` : ""}
         ${S.voiceMsg && Date.now() - S.voiceMsg.at < 3000 ? `<div class="flash pass">${esc(S.voiceMsg.text)}</div>` : ""}
         <div class="bid-buttons">
@@ -1174,13 +1302,16 @@
   }
 
   function viewCountdown() {
-    const ch = P(S.challenger);
+    const hm = speakersOnHostMic().length, phones = S.speakers.length - hm;
+    const label = S.mode === "coop" ? `🤝 Tous ensemble : un max de mots !${S.target ? ` Record à battre : <b>${S.target}</b>` : ""}`
+      : S.mode === "race" ? `🏁 ${teamLabel("A")} contre ${teamLabel("B")} : un max de mots !`
+      : `<b>${esc(nameOf(S.challenger))}</b> doit citer <b>${S.target}</b> mots !${S.mode === "duo" ? " (à deux)" : ""}`;
     return `<div class="center-stack">
       ${catTitle()}
-      <div class="big-label"><b>${esc(nameOf(S.challenger))}</b> doit citer <b>${S.target}</b> mots !</div>
+      <div class="big-label">${label}</div>
       <div class="countdown" data-n="${S.countdown}">${S.countdown}</div>
       ${notesHtml()}
-      <div class="muted">${hostMic(ch) ? "🎤 Parle dans le micro de cet écran" : "📱 Parle dans le micro de ton téléphone"}</div>
+      <div class="muted">${hm && phones ? "🎤 Parlez dans le micro de cet écran ou de vos téléphones" : hm ? "🎤 Parle dans le micro de cet écran" : "📱 Parle dans le micro de ton téléphone"}</div>
     </div>`;
   }
 
@@ -1196,73 +1327,86 @@
   }
 
   function viewChallenge() {
-    const ch = P(S.challenger);
-    const count = S.found.length;
-    const pct = Math.min(100, Math.round(count / Math.max(1, S.target) * 100));
     const tpct = Math.round(S.remaining / (S.curDuration || S.duration) * 100);
     const lastWord = S.lastEvent && Date.now() - S.lastEvent.at < 1200 ? S.lastEvent : null;
+    const wordsOf = (g) => S.found.filter(f => f.g === g);
+    const wordList = (g) => `<div class="words">${wordsOf(g).map(f => `<span class="word ${f.bonus ? "bonus " : ""}${lastWord && lastWord.type === "word" && lastWord.word === f.word ? "new" : ""}">${esc(f.word)}</span>`).join("")}</div>`;
+    const counter = (g, label) => {
+      const count = wordsOf(g).length;
+      const pct = S.target ? Math.min(100, Math.round(count / S.target * 100)) : 100;
+      return `<div class="counter ${S.target && count >= S.target ? "reached" : ""}">
+        ${label ? `<div class="muted">${label}</div>` : ""}
+        <div class="count">${count}${S.target ? `<span>/${S.target}</span>` : ""}</div>
+        ${S.target ? `<div class="bar"><div style="width:${pct}%"></div></div>` : ""}
+        ${S.target && count >= S.target ? `<div class="reached-label">${S.mode === "coop" ? "🔥 Record battu ! Continuez !" : "🎉 Objectif atteint ! Chaque mot en plus vaut 2 points"}</div>` : ""}
+      </div>`;
+    };
+    const timer = `<div class="timer ${S.remaining <= 10 ? "danger" : ""}">
+          <div class="time">${S.phase === "finishing" ? "⏳" : S.remaining + "s"}</div>
+          <div class="bar"><div style="width:${tpct}%"></div></div>
+        </div>`;
+    const one = S.speakers.length === 1 ? P(S.speakers[0]) : null;
+    const head = S.mode === "race" ? "🏁 Les deux équipes parlent !" : S.mode === "coop" ? "🤝 " + S.speakers.map(nameOf).map(esc).join(", ")
+      : "🎤 " + esc(nameOf(S.challenger)) + (S.mode === "duo" ? ` <span class="muted small">(${S.speakers.map(nameOf).map(esc).join(" & ")})</span>` : "");
+    const body = S.mode === "race"
+      ? `<div class="challenge-grid race">${["A", "B"].map(t => `<div>${counter(t, teamLabel(t))}${wordList(t)}</div>`).join("")}</div><div class="challenge-grid single">${timer}</div>`
+      : `<div class="challenge-grid">${counter("main", S.mode === "coop" ? (S.target ? "Record : " + S.target : "Premier record !") : "")}${timer}</div>`;
     return `
       <div class="challenge-head">
         ${catTitle()}
-        <div class="challenger-name">🎤 ${esc(nameOf(S.challenger))}</div>
+        <div class="challenger-name">${head}</div>
       </div>
-      <div class="challenge-grid">
-        <div class="counter ${count >= S.target ? "reached" : ""}">
-          <div class="count">${count}<span>/${S.target}</span></div>
-          <div class="bar"><div style="width:${pct}%"></div></div>
-          ${count >= S.target ? `<div class="reached-label">🎉 Objectif atteint ! Continue pour des points bonus</div>` : ""}
-        </div>
-        <div class="timer ${S.remaining <= 10 ? "danger" : ""}">
-          <div class="time">${S.phase === "finishing" ? "⏳" : S.remaining + "s"}</div>
-          <div class="bar"><div style="width:${tpct}%"></div></div>
-        </div>
-      </div>
+      ${body}
       ${S.phase === "finishing" ? `<div class="flash finishing">⏱️ Temps écoulé ! Analyse des derniers mots…</div>` : ""}
-      ${S.recordAt && Date.now() - S.recordAt < 2500 ? `<div class="flash record">🔥 Annonce dépassée ! Chaque mot en plus rapporte</div>` : ""}
+      ${S.recordAt && Date.now() - S.recordAt < 2500 ? `<div class="flash record">${S.mode === "coop" ? "🔥 Nouveau record !" : "🔥 Annonce dépassée ! Chaque mot en plus vaut 2 points"}</div>` : ""}
       ${lastWord && lastWord.type === "dupe" ? `<div class="flash pass">Déjà dit : ${esc(lastWord.word)}</div>` : ""}
       ${lastWord && lastWord.type === "letter" ? `<div class="flash pass">🔤 Lettre interdite : ${esc(lastWord.word)} ne compte pas !</div>` : ""}
       ${notesHtml(true)}
-      <div class="words">${S.found.map((f, i) => `<span class="word ${f.bonus ? "bonus " : ""}${lastWord && lastWord.type === "word" && lastWord.word === f.word ? "new" : ""}">${esc(f.word)}</span>`).join("")}</div>
+      ${S.mode === "race" ? "" : wordList("main")}
       <div class="interim">${S.interim ? "💬 " + esc(S.interim) : "&nbsp;"}</div>
       <div class="challenge-foot">
         <span>${micLabel()}</span>
-        ${hostMic(ch) ? `<button class="btn small ghost" data-act="micRestart">🔄 Relancer le micro</button>`
-          : ch ? `<button class="btn small ghost" data-act="hostMic" data-id="${ch.id}" title="Si le micro du téléphone ne marche pas">🖥️ Passer sur le micro de l'écran</button>` : ""}
-        <form id="manualForm" class="row inline"><input id="manualWord" placeholder="Ajouter un mot au clavier (secours / modération)" autocomplete="off"><button class="btn small">➕</button></form>
+        ${speakersOnHostMic().length ? `<button class="btn small ghost" data-act="micRestart">🔄 Relancer le micro</button>`
+          : one ? `<button class="btn small ghost" data-act="hostMic" data-id="${one.id}" title="Si le micro du téléphone ne marche pas">🖥️ Passer sur le micro de l'écran</button>` : ""}
+        <form id="manualForm" class="row inline">${S.mode === "race" ? `<select id="manualTeam"><option value="A">🔴</option><option value="B">🔵</option></select>` : ""}<input id="manualWord" placeholder="Ajouter un mot au clavier (secours / modération)" autocomplete="off"><button class="btn small">➕</button></form>
         ${S.phase === "challenge" ? `<button class="btn small danger" data-act="endNow">⏹️ Terminer</button>` : ""}
       </div>`;
   }
 
   function viewReview() {
-    const count = validCount();
-    const voters = S.players.filter(p => p.id !== S.challenger && isActive(p));
-    const localVoters = voters.filter(p => p.local);
-    const ok = count >= S.target;
-    return `
-      ${catTitle()}
+    const block = (g) => {
+      const found = S.found.map((f, i) => [f, i]).filter(([f]) => f.g === g);
+      const rejected = S.rejected.map((r, i) => [r, i]).filter(([r]) => r.g === g);
+      const localVoters = S.players.filter(p => p.local && isActive(p) && canVote(p.id, { g }));
+      const count = validCount(g);
+      const title = S.mode === "race" ? `${teamLabel(g)} : <b>${count}</b> mot(s)`
+        : S.mode === "coop" ? `🤝 L'équipe : <b>${count}</b> mot(s)${S.target ? ` — record : ${S.target}` : ""}`
+        : `<b>${esc(nameOf(S.challenger))}</b> devait citer <b>${S.target}</b> mots`;
+      const ok = S.mode === "coop" ? count > S.target : count >= S.target;
+      return `
       <div class="review-head">
-        <div><b>${esc(nameOf(S.challenger))}</b> devait citer <b>${S.target}</b> mots</div>
-        <div class="review-total ${ok ? "ok" : "err"}">${count} / ${S.target} ${ok ? "✅" : "❌"}</div>
+        <div>${title}</div>
+        ${S.mode === "race" ? "" : `<div class="review-total ${ok ? "ok" : "err"}">${count}${S.mode === "coop" ? "" : " / " + S.target} ${ok ? "✅" : S.mode === "coop" ? "" : "❌"}</div>`}
       </div>
       <div class="review-grid">
         <section>
-          <h3>✅ Mots validés (${S.found.filter(f => !f.removed).length})</h3>
+          <h3>✅ Mots validés (${found.filter(([f]) => !f.removed).length})</h3>
           <p class="hint">Clique sur un mot pour le refuser / le remettre (décision de l'hôte).</p>
-          <div class="words review-words">${S.found.map((f, i) => `
-            <button class="word ${f.bonus ? "bonus " : ""}${f.removed ? "removed" : ""}" data-act="toggleFound" data-i="${i}" title="dit : ${esc(f.said)} (${f.bonus ? "autre orthographe" : esc(f.by)})">${esc(f.word)}</button>`).join("") || `<span class="muted">Aucun mot reconnu.</span>`}
+          <div class="words review-words">${found.map(([f, i]) => `
+            <button class="word ${f.bonus ? "bonus " : ""}${f.removed ? "removed" : ""}" data-act="toggleFound" data-i="${i}" title="dit : ${esc(f.said)} (${f.bonus ? "autre orthographe" : esc(P(f.by)?.name || f.by)})">${esc(f.word)}</button>`).join("") || `<span class="muted">Aucun mot reconnu.</span>`}
           </div>
-          ${S.dupes ? `<p class="muted small">${S.dupes} doublon(s) ignoré(s).</p>` : ""}
-          ${S.letterHits.length ? `<p class="muted small">🔤 Refusés (lettre « ${esc(S.letter.toUpperCase())} » interdite) : ${S.letterHits.map(esc).join(", ")}</p>` : ""}
         </section>
         <section>
-          <h3>🗳️ Mots non reconnus — on vote ? (${S.rejected.length})</h3>
-          <p class="hint">Les joueurs (sauf ${esc(nameOf(S.challenger))}) votent sur leur téléphone ou ici. Majorité de 👍 = mot accepté.</p>
-          <div class="vote-list">${S.rejected.map((r, i) => {
+          <h3>🗳️ Mots non reconnus — on vote ? (${rejected.length})</h3>
+          <p class="hint">${S.mode === "coop" ? "Pas d'adversaire pour voter : l'hôte accepte (✔️) ou refuse (✖️) les mots."
+            : S.mode === "race" ? `L'autre équipe vote sur son téléphone ou ici. Majorité de 👍 = mot accepté.`
+            : `Les joueurs (sauf ${esc(nameOf(S.challenger))}) votent sur leur téléphone ou ici. Majorité de 👍 = mot accepté.`}</p>
+          <div class="vote-list">${rejected.map(([r, i]) => {
             const { yes, no } = voteTally(r);
             const acc = isAccepted(r);
             return `<div class="vote-item ${acc ? "accepted" : ""}">
               <span class="vote-word">${esc(r.w)}</span>
-              <span class="tally">👍 ${yes} · 👎 ${no}</span>
+              ${S.mode === "coop" ? "" : `<span class="tally">👍 ${yes} · 👎 ${no}</span>`}
               <span class="local-votes">${localVoters.map(p => `
                 <span class="lv"><span class="small">${esc(p.name)}</span>
                   <button class="icon-btn ${r.votes[p.id] === true ? "sel" : ""}" data-act="lvote" data-i="${i}" data-pid="${p.id}" data-yes="1">👍</button>
@@ -1275,30 +1419,76 @@
             </div>`;
           }).join("") || `<span class="muted">Rien à voter 👌</span>`}</div>
         </section>
-      </div>
+      </div>`;
+    };
+    return `
+      ${catTitle()}
+      ${groups().map(block).join("")}
+      ${S.dupes ? `<p class="muted small">${S.dupes} doublon(s) ignoré(s).</p>` : ""}
+      ${S.letterHits.length ? `<p class="muted small">🔤 Refusés (lettre « ${esc(S.letter.toUpperCase())} » interdite) : ${S.letterHits.map(esc).join(", ")}</p>` : ""}
       <details class="heard"><summary>👂 Ce que le micro a entendu</summary><p>${S.heard.map(esc).join(" · ") || "—"}</p></details>
-      <div class="center"><button class="btn big primary" data-act="finalize">✅ Valider le résultat</button></div>
-      ${voters.length ? "" : ""}`;
+      <div class="center"><button class="btn big primary" data-act="finalize">✅ Valider le résultat</button></div>`;
   }
 
   function viewRoundEnd() {
     const r = S.result;
+    const nextBtn = `<button class="btn big primary" data-act="next">${S.round >= S.totalRounds ? "🏆 Classement final" : "➡️ Manche suivante"}</button>`;
+    if (r.mode === "coop") return `<div class="center-stack">
+      ${catTitle()}
+      <div class="result ${r.success ? "win" : "lose"}">
+        <div class="result-emoji">${r.newRecord ? "🔥" : "🤝"}</div>
+        <div class="result-text">L'équipe a cité <b>${r.count}</b> mot(s)</div>
+        <div class="result-delta">${r.newRecord ? (r.record ? `Nouveau record ! (ancien : ${r.record})` : "Premier record !") : `Record à battre : ${r.record}`}</div>
+      </div>
+      ${nextBtn}
+    </div>`;
+    if (r.mode === "race") return `<div class="center-stack">
+      ${catTitle()}
+      <div class="result win">
+        <div class="result-emoji">${r.winner ? TEAMS[r.winner].emoji : "🤝"}</div>
+        <div class="result-text">${r.winner ? `<b>${teamLabel(r.winner)}</b> gagne la manche !` : "Égalité !"}</div>
+        <div class="result-delta">${teamLabel("A")} +${r.counts.A} · ${teamLabel("B")} +${r.counts.B}</div>
+      </div>
+      ${nextBtn}
+    </div>`;
     return `<div class="center-stack">
       ${catTitle()}
       <div class="result ${r.success ? "win" : "lose"}">
         <div class="result-emoji">${r.success ? "🎉" : "💀"}</div>
         <div class="result-text"><b>${esc(r.name)}</b> ${r.success ? "a réussi" : "a échoué"} : <b>${r.count}</b> / ${r.target}</div>
         <div class="result-delta">${r.delta > 0 ? "+" : ""}${r.delta} points</div>
-        ${r.success && r.count > r.target ? `<div class="muted">Bonus : ${r.count - r.target} mot(s) au-dessus de l'annonce !</div>` : ""}
+        <div class="muted">${r.success ? `${r.target} pts pour l'annonce${r.count > r.target ? ` + ${r.count - r.target} mot(s) en plus × 2` : ""}` : `${r.target - r.count} mot(s) manquant(s) : −1 par mot`}</div>
       </div>
       ${resultJokersHtml(r)}
-      <button class="btn big primary" data-act="next">${S.round >= S.totalRounds ? "🏆 Classement final" : "➡️ Manche suivante"}</button>
+      ${nextBtn}
     </div>`;
   }
 
   function viewGameEnd() {
-    const sorted = S.players.slice().sort((a, b) => b.score - a.score);
     const medals = ["🥇", "🥈", "🥉"];
+    const again = `<div class="row center">
+        <button class="btn big primary" data-act="replay">🔁 Rejouer</button>
+        <button class="btn big" data-act="lobby">🏠 Salon</button>
+      </div>`;
+    if (isTeamMode()) {
+      const [w, l] = ["A", "B"].sort((a, b) => S.teamScores[b] - S.teamScores[a]);
+      const tie = S.teamScores.A === S.teamScores.B;
+      return `<div class="center-stack">
+        <h1 class="final-title">${tie ? "🤝 Égalité parfaite !" : `🏆 ${teamLabel(w)} gagne !`}</h1>
+        <div class="podium">${[w, l].map((t, i) => `
+          <div class="podium-step p${tie ? 1 : i + 1}"><div class="medal">${tie ? "🥇" : medals[i]}</div><div class="pname">${teamLabel(t)}</div>
+          <div class="muted small">${S.players.filter(p => p.team === t).map(p => esc(p.name)).join(" & ")}</div><div class="pscore">${S.teamScores[t]} pts</div></div>`).join("")}
+        </div>
+        ${again}
+      </div>`;
+    }
+    if (S.mode === "coop") return `<div class="center-stack">
+        <h1 class="final-title">🤝 Bravo l'équipe !</h1>
+        <div class="big-label"><b>${S.coopTotal}</b> mots en ${S.totalRounds} manche(s)</div>
+        <div class="muted">${S.players.map(p => esc(p.name)).join(", ")}</div>
+        ${again}
+      </div>`;
+    const sorted = S.players.slice().sort((a, b) => b.score - a.score);
     return `<div class="center-stack">
       <h1 class="final-title">🏆 Fin de la partie !</h1>
       <div class="podium">${sorted.slice(0, 3).map((p, i) => `
@@ -1324,6 +1514,7 @@
       case "pass": pass(S.currentBidder); break;
       case "endNow": endChallenge(); break;
       case "hostMic": { const p = P(b.dataset.id); if (p) setHostMic(p.id, !p.hostMic); break; }
+      case "team": { const p = P(b.dataset.id); if (p && S.phase === "lobby") { p.team = p.team === "A" ? "B" : "A"; update(); } break; }
       case "micRestart": stopLocalMic(); setTimeout(startLocalMic, 300); break;
       case "toggleFound": { const f = S.found[+b.dataset.i]; if (f) { f.removed = !f.removed; update(); } break; }
       case "lvote": { const r = S.rejected[+b.dataset.i]; if (r) vote(b.dataset.pid, r.w, b.dataset.yes === "1"); break; }
@@ -1377,7 +1568,7 @@
       const inp = $("#manualWord");
       const v = inp.value.trim();
       inp.value = "";
-      if (v && (S.phase === "challenge" || S.phase === "finishing" || S.phase === "review")) handleSpeech(v, null, "clavier");
+      if (v && (S.phase === "challenge" || S.phase === "finishing" || S.phase === "review")) handleSpeech(v, null, "clavier", S.mode === "race" ? ($("#manualTeam")?.value || "A") : "main");
     }
   });
 
@@ -1419,6 +1610,9 @@
   $("#ccCancel").addEventListener("click", () => { $("#customCatForm").reset(); $("#ccId").value = ""; $(".custom-cat").open = false; });
 
   ["#setRounds", "#setDuration", "#setBidTime", "#setJokers", "#setAmbiance", "#setVoiceBids"].forEach(s => $(s).addEventListener("change", readSettings));
+  $("#setMode").addEventListener("change", () => { readSettings(); update(); });
+  $("#setMode").innerHTML = Object.entries(MODES).map(([id, m]) => `<option value="${id}">${m.name}</option>`).join("");
+  $("#setMode").value = MODES[settings.mode] ? settings.mode : "classic";
   $("#setAmbiance").checked = Sound.ambiance;
   $("#setVoiceBids").checked = settings.voiceBids !== false;
   $("#setJokers").checked = settings.jokers !== false;

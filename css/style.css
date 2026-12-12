@@ -35,7 +35,7 @@ h1, h2, h3 { margin: 0.2em 0 0.5em; }
 .pad { padding: 16px; }
 
 /* ---------- Formulaires & boutons ---------- */
-input, textarea {
+input, textarea, select {
   font: inherit; color: var(--text); background: rgba(0, 0, 0, 0.35);
   border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; width: 100%;
 }
@@ -275,3 +275,16 @@ body.player .center-stack { gap: 12px; }
 .jk-notes.compact { font-size: 0.9em; }
 .pick-options { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 .my-joker { margin-top: 6px; font-size: 0.9em; }
+
+/* ---------- Modes de jeu (v29) ---------- */
+.mode-pick { margin-bottom: 12px; }
+.mode-pick select { font-size: 1.05em; padding: 6px 10px; margin-left: 8px; width: auto; }
+select option { background: #1a0a2a; color: var(--text); }
+#manualTeam { width: auto; }
+.challenge-grid.race { grid-template-columns: 1fr 1fr; align-items: start; }
+.challenge-grid.race .words { max-height: 30vh; }
+.challenge-grid.single { grid-template-columns: 1fr; margin-top: 12px; }
+.team-tag { font-weight: bold; }
+.daily-card { max-width: 520px; width: 100%; display: flex; flex-direction: column; gap: 12px; }
+.daily-board { text-align: left; max-height: 50vh; overflow: auto; }
+.home-actions .action.daily-action { border-color: var(--accent); }
