@@ -208,7 +208,7 @@ d'une partie à l'autre. Une partie ne tire que parmi les catégories cochées.
 | ⚽ Sport | Sports, Footballeurs, Clubs de foot, Marques de sport, Pilotes de Formule 1 |
 | 🛍️ Marques | Marques de vêtements, Marques de jouets, Marques High-Tech, Enseignes de magasins |
 | 🎲 Divers | Couleurs, Voitures, Vêtements, Fêtes, Moyens de transport, Mots anglais utilisés en français, Prénoms masculins/féminins, Objets qui vibrent, Objets qu’on achète par deux, Objets qu’on perd tout le temps, Jeux de société, Choses qui fondent, Choses qui collent, Choses qu’on trouve dans une trousse |
-| 🔞 Adulte | Alcools, Actrices X, Insultes, Sites pornographiques, Catégories pornographiques, Positions sexuelles, Sextoys, Bières, Cocktails — **décoché par défaut**, « Tout cocher » ne le coche pas : il faut le cocher volontairement |
+| 🔞 Adulte | Alcools, Actrices X, Insultes, Sites pornographiques, Catégories pornographiques, Positions sexuelles, Sextoys, Synonymes de caca / pénis / vulve, Bières, Cocktails — **décoché par défaut**, « Tout cocher » ne le coche pas : il faut le cocher volontairement |
 | ⭐ Mes catégories | tes catégories perso créées depuis l'écran |
 
 Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit dans 🎲 Divers).
@@ -245,7 +245,6 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🦇 Films DC Comics | 48 | |
 | 🦸 Super-héros & super-héroïnes | 192 | Marvel, DC et autres ; anti-héros acceptés (Deadpool, Venom…) |
 | 💡 Films Pixar | 31 | |
-| 32 | Logos : aubergine officielle à la place de l'emoji 🍆 (onglet, accueil, barre du haut, mode Classique) ; logo **AFK Games** sur l'accueil et dans la barre du haut |
 | 🏰 Films Disney (hors Pixar) | 116 | animation + suites + prises de vues réelles ; un remake = même titre = 1 seule réponse |
 | ⚡ Personnages d'Harry Potter | 160 | noms français et anglais (Rogue = Snape) ; Animaux fantastiques inclus |
 | 🎮 Jeux vidéo Ubisoft | 108 | chaque épisode compte (Far Cry 3 ≠ Far Cry 4) |
@@ -256,7 +255,7 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🍷 Alcools | 258 | types, grandes marques et grandes appellations de vin ; **pas** les cocktails |
 | 🎧 Genres musicaux | 384 | genres et sous-genres du monde entier |
 | 🎥 Streamers & youtubeurs | 193 | pseudo ou vrai nom ; francophones et internationaux ; les membres d'un duo comptent, pas le nom du duo |
-| 🎙️ Streameuses & youtubeuses | 87 | à enrichir avec tes propositions (catégorie la plus difficile à compléter de mémoire) |
+| 🎙️ Streameuses & youtubeuses | 156 | Twitch et YouTube, francophones et internationales, VTubeuses incluses ; pseudo ou vrai nom |
 | 💋 Actrices X | 225 | pack 🔞 ; noms de scène connus, France et international |
 | 🤬 Insultes | 167 | pack 🔞 ; insultes courantes + insultes « à l'ancienne » (Haddock : bachi-bouzouk, moule à gaufres…). Masculin/féminin = 1 réponse. « espèce de », « sale », « gros »… ignorés. **Pas** d'insultes visant une origine, une religion, une orientation ou un handicap |
 | 🔞 Sites pornographiques | 127 | pack 🔞 ; sites gratuits, payants, studios, plateformes de créateurs et de cams |
@@ -270,6 +269,9 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🛸 Théories du complot | 137 | noms courts acceptés (« terre plate », « reptiliens », « zone 51 ») ; les théories à caractère antisémite ou haineux ne sont **pas** dans la liste |
 | 🥫 Sauces | 158 | « sauce » facultatif (« samouraï » = sauce samouraï) ; sauces sucrées comprises |
 | 🔞 Sextoys | 78 | pack 🔞 ; noms génériques et grandes marques |
+| 💩 Synonymes de caca | 41 | pack 🔞 ; argot et termes savants (étron, fiente, colombin…) |
+| 🍆 Synonymes de pénis | 52 | pack 🔞 ; argot (zgeg, chibre, popaul…) |
+| 🌸 Synonymes de vulve | 38 | pack 🔞 ; argot (foufoune, schneck, craquette…) |
 | 🍺 Bières | 240 | pack 🔞 ; marques **et** styles (IPA, blanche, stout…) |
 | 🔥 Positions sexuelles | 113 | pack 🔞 ; nom français **ou** anglais = 1 réponse (levrette = doggy style, andromaque = cowgirl) |
 | 🍓 Fruits | 136 | fruits à coque et tomate/rhubarbe inclus ; quelques variétés connues (Granny, Golden, Pink Lady…) |
@@ -541,6 +543,8 @@ qui-a-la-plus-grosse/
 | 29 | **Nouveau barème** (annonce + 2 par mot en plus, −1 par mot manquant) ; **textes des jokers simplifiés** ; **modes de jeu** : ⚔️ Duo enchères, 🏁 Duo en même temps, 🤝 Coop (3 max, records), 📅 **Défi du jour** (`daily.html`, une partie par jour, classement Supabase à activer) |
 | 30 | Choix du mode en **gros boutons** dans le salon, à côté des joueurs et du QR code ; modes cliquables depuis l'accueil ; liens et QR code avec le numéro de version (évite l'ancienne page gardée en cache par le navigateur) |
 | 31 | Limite de joueurs par mode (Coop 3, Duo 4) : les modes qui ont trop de joueurs sont grisés dans le salon ; un joueur de trop est refusé |
+| 32 | Logos : aubergine officielle à la place de l'emoji 🍆 (onglet, accueil, barre du haut, mode Classique) ; logo **AFK Games** sur l'accueil et dans la barre du haut |
+| 33 | Trois catégories dans le pack 🔞 Adulte : **Synonymes de caca**, **Synonymes de pénis**, **Synonymes de vulve** ; **Streameuses & youtubeuses** passe de 87 à 156 réponses |
 
 ---
 

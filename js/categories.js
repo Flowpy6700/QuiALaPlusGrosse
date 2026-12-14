@@ -600,19 +600,29 @@ window.QALPG_CATEGORIES = [
   {
     id: "streameuses", name: "Streameuses & youtubeuses", emoji: "🎙️",
     // Pseudo OU vrai nom. Francophones et internationales.
-    words: `natoo/natoo officiel/nathalie odzierejko, maghla, baghera jones/baghera,
+    words: `natoo/natoo officiel/nathalie odzierejko, maghla/maghla officiel, baghera jones/baghera/bagherajones,
       léna situations/lena situations/léna mahfouf/lena mahfouf, enjoyphoenix/marie lopez, horia,
-      juju fitcats/jujufitcats, emma cakecup/emmacakecup, sananas, lufy, andy raconte, kayane, swann périssé,
-      inès reg, clara marz, louise aubery/my better self, sissy mua, poupette kenza, pokimane, valkyrae, amouranth,
-      qtcinderella, kkatamina, emiru, fuslie, lilypichu, lilly singh/iisuperwomanii, emma chamberlain, zoella,
+      juju fitcats/jujufitcats, emma cakecup/emmacakecup, sananas, lufy, andy raconte, kayane/marie-laure norindr, swann périssé,
+      inès reg, clara marz, louise aubery/my better self, sissy mua, poupette kenza, pokimane/imane anys, valkyrae/rachell hofstetter, amouranth/kaitlyn siragusa,
+      qtcinderella/blaire, kkatamina, emiru, fuslie/leslie fu, lilypichu/lily ki, lilly singh/iisuperwomanii, emma chamberlain, zoella,
       nikkietutorials/nikkie de jager, michelle phan, jenna marbles, bethany mota, ijustine, rosanna pansino,
       liza koshy, tana mongeau, jojo siwa, charli d'amelio, addison rae, safiya nygaard, jaiden animations,
       lauren riihimaki/laurdiy, simply nailogical, rivers/samy rivers, ari gameplays, paula gonu, dulceida, yuya,
       kika nieto, loserfruit, sssniperwolf, alinity, kandyland, kittyplays, sweet anita, hafu, cinna, ironmouse,
-      shylily, gawr gura, emma langevin, marion seclin, lola dubini, juste zoé/juste zoe, solange te parle,
+      shylily, gawr gura/gura, emma langevin, marion seclin, lola dubini, juste zoé/juste zoe, solange te parle,
       caroline receveur, fatou guinea, miranda sings/colleen ballinger, grav3yardgirl/bunny meyer, lele pons, hannah stocking,
       rebecca zamolo, lexi rivera, brooke monk, bella poarch, dixie d'amelio, tati westbrook, jaclyn hill, huda kattan, brookeab,
-      neekolul, natsumiii, maya higa, sydeon, hachubby, lolalolita`
+      neekolul, natsumiii, maya higa, sydeon, hachubby, lolalolita,
+      ultia, lutti, chowh1/chowh, léa camilleri/lea camilleri, aude gg, agathe auproux, gaëlle garcia diaz,
+      léa elui/lea elui, laura calu, lisa delmoitiez, manon bril/c'est une autre histoire, marine leleu,
+      agathe diary, shera kerienski, elsa makeup, rose carpet, jessica nigri, aimsey, annemunition, kaceytron,
+      indiefoxx, stpeach, alexandra botez, andrea botez, xchocobars, jinnytty/jinny, codemiko, kyedae, ariasaki,
+      shxtou, cristinini, biyin, mayichi, mori calliope/calliope mori, usada pekora/pekora, inugami korone/korone,
+      houshou marine, takanashi kiara/kiara, ninomae ina'nis, amelia watson, kizuna ai, veibae, filian, nyanners,
+      snuffy, zentreya, sinder, kson, pikamee, projekt melody, bao, alanah pearce, felicia day,
+      cutiepiemarzia/marzia, dodie clark/dodie, hannah hart, grace helbig, mamrie hart, trisha paytas, gabbie hanna,
+      eugenia cooney, lindsey stirling, ihascupquake, aphmau, ldshadowlady, stacyplays, leah ashe, ingrid nilsen,
+      tanya burr`
   },
   {
     id: "actrices-x", name: "Actrices X", emoji: "💋",
@@ -989,6 +999,29 @@ pingre`
     id: "sextoys", name: "Sextoys", emoji: "🍆",
     ignore: "sextoy sextoys jouet jouets",
     words: `vibromasseur/vibro/vibrator, godemiché/gode/dildo, gode ceinture/strapon/strap-on, plug anal/plug/butt plug, boules de geisha/boules de kegel, œuf vibrant/egg, stimulateur clitoridien/stimulateur, womanizer, satisfyer, rabbit/lapin vibrant, wand/baguette magique/magic wand, hitachi, fleshlight, masturbateur/masturbateur masculin, anneau pénien/cockring/cock ring, pompe à pénis/pompe, poupée gonflable/poupée/love doll, sex doll, menottes, bandeau/masque, fouet, cravache, martinet, bâillon/ball gag, pinces à tétons/pinces, corde/cordes, collier, laisse, cage de chasteté/cage, chapelet anal/perles anales/anal beads, stimulateur de prostate/masseur prostatique, vibromasseur connecté/connecté, lush/lovense, we-vibe, doigtier vibrant, string vibrant/culotte vibrante, balançoire sexuelle/sex swing, machine sexuelle/fucking machine, lubrifiant/lubrifiant intime/lube, préservatif/capote, huile de massage, bougie de massage, plumeau/plume, chatouilleur, vibromasseur double/double dildo, ventouse/gode ventouse, gode réaliste, pompe à clitoris/pompe clitoridienne, aspirateur clitoridien, sextoy/sex toy, tenga, lelo, love to love, fun factory, durex, manix, rocks-off, nexus, njoy, tantus, pjur, bad dragon, gode géant, gode en verre, gode en métal, vibromasseur point g, stimulateur point g, bullet/mini vibro, anneau vibrant, harnais, chevauchoir/sybian, écarteur/spéculum, électrostimulation, roue de wartenberg/roulette, tapette/paddle, menottes en fourrure, croix de saint-andré, dé coquin/dés coquins`
+  },
+  {
+    id: "synonymes-caca", name: "Synonymes de caca", emoji: "💩",
+    ignore: "caca cacas synonyme synonymes",
+    words: `merde, crotte, étron, fiente, bouse, crottin, excrément, selles, matières fécales/matière fécale, fèces, déjection,
+      popo, colombin, bronze, chiasse, chiure, cagade, fumier, purin, lisier, guano, laissée, fumées, méconium, coprolithe,
+      grosse commission, sous-marin, mousse au chocolat, pêche, kaka, poop/poo, shit, scatologie/scato, besoin/gros besoin,
+      foirade, colique, diarrhée, cigare, torpille, pâté, boudin`
+  },
+  {
+    id: "synonymes-penis", name: "Synonymes de pénis", emoji: "🍆",
+    ignore: "penis synonyme synonymes",
+    words: `bite, queue, zizi, zgeg/zguègue, chibre, braquemart/braquemard, verge, phallus, membre, sexe, pine, teub, zob/zboub,
+      kiki, quéquette, popaul/popol, biroute, dard, engin, gourdin, mandrin, nœud, paf, trique, vit, zigounette, bistouquette,
+      petit oiseau/oiseau, chipolata, saucisse, robinet, poireau, asperge, bijoux de famille, service trois pièces, anaconda,
+      manche, jonc, outil, matraque, bazooka, sabre, épée, aubergine, dick, cock, chose, totoche, pipe à eau, kéké, bout, zézette`
+  },
+  {
+    id: "synonymes-vulve", name: "Synonymes de vulve", emoji: "🌸",
+    ignore: "vulve vulves synonyme synonymes",
+    words: `chatte, minou, foufoune, foufounette, moule, schneck/chnek/schnek, teuch, con, abricot, fente, zézette, chagatte,
+      cramouille, craquette, figue, minette, touffe, tirelire, bénitier, pussy, vagin, sexe, foune, frifri, mimi, chounette,
+      pâquerette, fleur, berlingot, cressonnière, motte, nénette, pilou-pilou, chaton, grotte, coquillage, huître, barbu`
   },
   {
     id: "bieres", name: "Bières", emoji: "🍺",
