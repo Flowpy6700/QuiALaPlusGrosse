@@ -9,6 +9,6 @@
  * La clé « anon » (publique) est faite pour être mise dans une page web : ce n'est pas un mot de passe.
  */
 window.QALPG_DAILY_CONFIG = {
-  supabaseUrl: "",   // ex : "https://abcdefghijkl.supabase.co"
-  supabaseKey: "",   // clé « anon public » (Project Settings › API)
+  supabaseUrl: "https://iieyymmhgrpnmzufhjmu.supabase.co",
+  supabaseKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlpZXl5bW1oZ3Jwbm16dWZoam11Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyODgxMjYsImV4cCI6MjExMjg2NDEyNn0.lC_FwOhZDhtonzf4AzDAIPKoKjX8nwSIRZMyVCKtuQM",
 };

@@ -133,6 +133,8 @@ Depuis l'accueil : **📅 Défi du jour** (`daily.html`).
 - Limite : sans serveur de comptes, « une partie par jour » se vérifie **par navigateur**. Changer de navigateur ou effacer ses données permet de rejouer ; impossible de bloquer par adresse IP depuis GitHub Pages.
 
 #### Activer le classement en ligne (Supabase, gratuit)
+> ✅ **Activé depuis la v38** : projet Supabase `qalpg` (région Europe). Pour effacer un score : Supabase › Table Editor › `daily_scores`.
+
 GitHub Pages ne sert que des fichiers : pour un classement commun, les scores vont dans une petite base **Supabase**. Sans elle, le défi marche avec un classement limité à l'appareil.
 1. Créer un compte et un projet sur [supabase.com](https://supabase.com) (offre gratuite).
 2. **SQL Editor** › coller et exécuter :
@@ -549,6 +551,7 @@ qui-a-la-plus-grosse/
 | 35 | **Mots de liaison** : « de », « mais », « car », « ça », « ok », « bref »… dits dans une phrase ne valident plus une réponse par erreur (« dé », « maïs » restent acceptés quand l'accent est entendu) ; correction de *V/H/S* (« V », « H » ou « S » validaient le film) et du doublon afrobeat ; **Chanteuses internationales** 163 → 442, **Chanteuses francophones** 146 → 219, **Chanteurs francophones** 167 → 328, **Objets qu'on achète par deux** 82 → 124, **Objets qu'on perd** 108 → 158, **Choses qui fondent** 107 → 147, **Viennoiseries** 50 → 72, **Sauces** 164 → 238 (« big mac », « napolitaine »… comptent sans dire « sauce » ; Hannibal, fromagère, deluxe, rémoulade, pistou…) |
 | 36 | **Rappeurs US** 309 → 512 (West Coast 90's, Memphis, Houston, New Orleans, Chicago drill, rappeuses, nouvelle génération) |
 | 37 | **Dessins animés de notre enfance** 325 → 822 (séries et films d'animation comptés : Shrek, Rugrats, Les Shadoks, Pingu…) ; **Personnages Disney** 319 → 1080 (Pixar, séries Disney, Disney Channel, Pirates des Caraïbes, Descendants…) |
+| 38 | **Classement en ligne du Défi du jour activé** (Supabase : un score par appareil et par jour, 0 à 500, jour en cours uniquement) |
 
 ---
 
