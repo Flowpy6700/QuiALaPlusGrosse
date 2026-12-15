@@ -303,8 +303,8 @@
     if (!pid || !P(pid)) return;
     switch (msg.t) {
       case "rename": { const p = P(pid); p.name = uniqueName(msg.name, pid); update(); break; }
-      case "bid": placeBid(bidKey(pid), Number(msg.value)); break;
-      case "pass": pass(bidKey(pid)); break;
+      case "bid": if (sameTurn(msg.seq)) placeBid(bidKey(pid), Number(msg.value)); break;
+      case "pass": if (sameTurn(msg.seq)) pass(bidKey(pid)); break;
       case "speech":
         if (S.phase === "bidding" && bidKey(pid) === S.currentBidder && S.voiceBids) { voiceBid(S.currentBidder, msg.text, msg.alts); break; }
         if (isSpeaker(pid) && !P(pid).hostMic && (S.phase === "challenge" || S.phase === "finishing")) handleSpeech(msg.text, msg.alts, pid, groupOf(pid));
@@ -605,11 +605,23 @@
 
   function setBidder(pid) {
     S.currentBidder = pid; S.bidHeard = ""; S.voiceMsg = null;
+    S.turnSeq = (S.turnSeq || 0) + 1; turnAt = Date.now(); hostTakeover = false;   // chaque tour a son numéro : un clic d'un tour précédent est ignoré
     const p = P(pid);
     if (S.voiceBids && members(pid).some(id => hostMic(P(id)))) startLocalMic();   // joueur sur l'écran principal : le micro du PC écoute son annonce
     if (settings.bidTime > 0) { bidEndAt = Date.now() + settings.bidTime * 1000; S.bidRemaining = settings.bidTime; }
     else { bidEndAt = 0; S.bidRemaining = null; }
     update();
+  }
+
+  /** Le clic (ou le message du téléphone) vise-t-il bien le tour en cours ? */
+  let turnAt = 0, hostTakeover = false;
+  function sameTurn(seq) {
+    if (seq != null && Number(seq) !== S.turnSeq) return false;   // bouton d'un tour précédent
+    return Date.now() - turnAt > 600;                              // double-clic qui « déborde » sur le joueur suivant
+  }
+  /** L'écran principal peut-il répondre pour ce joueur ? Oui pour un joueur local, sinon il faut cliquer « Répondre à sa place ». */
+  function hostCanBid() {
+    return hostTakeover || members(S.currentBidder).some(id => P(id) && P(id).local);
   }
 
   function placeBid(pid, value) {
@@ -1328,18 +1340,18 @@
       <div class="chips">${chips}${S.banned.map(id => `<span class="chip passed">⛔ ${esc(nameOf(id))}</span>`).join("")}</div>
       <div class="turn-box">
         <div class="turn-name">Au tour de <b>${esc(nameOf(S.currentBidder))}</b> ${S.bidRemaining != null ? `<span class="pill ${S.bidRemaining <= 5 ? "danger" : ""}">⏱️ ${S.bidRemaining}s</span>` : ""}</div>
-        ${isTeamId(S.currentBidder) ? `<div class="muted small">Un joueur de l'équipe répond sur son téléphone, ou ici.</div>`
-          : cur && !cur.local ? `<div class="muted small">Il/elle répond sur son téléphone… (tu peux aussi répondre à sa place ici)</div>` : ""}
+        ${!hostCanBid() ? `<div class="muted small">📱 ${isTeamId(S.currentBidder) ? "Un joueur de l'équipe répond sur son téléphone." : "Réponse attendue sur son téléphone."}</div>
+          <button class="btn small ghost" data-act="takeover" data-seq="${S.turnSeq}">🖐️ Répondre à sa place (téléphone en panne)</button>` : ""}
         ${S.voiceBids ? `<div class="voice-bid">🎤 Dis ton annonce : <b>« ${next} ! »</b>, <b>« plus un »</b> ou <b>« stop ! »</b> — ou clique${S.bidHeard ? ` <span class="muted">· entendu : « ${esc(S.bidHeard)} »</span>` : ""}</div>` : ""}
         ${S.voiceMsg && Date.now() - S.voiceMsg.at < 3000 ? `<div class="flash pass">${esc(S.voiceMsg.text)}</div>` : ""}
-        <div class="bid-buttons">
-          <button class="btn big primary" data-act="bid" data-v="${next}">J'en cite ${next} !</button>
-          <button class="btn" data-act="bid" data-v="${next + 1}">${next + 1}</button>
-          <button class="btn" data-act="bid" data-v="${next + 2}">${next + 2}</button>
-          <button class="btn" data-act="bid" data-v="${next + 4}">${next + 4}</button>
-          <span class="custom-bid"><input id="customBid" type="number" min="${next}" max="999" placeholder="${next}+"><button class="btn" data-act="bidCustom">OK</button></span>
-          <button class="btn danger" data-act="pass" ${S.highestBid ? "" : "disabled title='Le premier joueur doit annoncer un nombre'"}>🏳️ Je m'arrête</button>
-        </div>
+        ${hostCanBid() ? `<div class="bid-buttons">
+          <button class="btn big primary" data-act="bid" data-seq="${S.turnSeq}" data-v="${next}">J'en cite ${next} !</button>
+          <button class="btn" data-act="bid" data-seq="${S.turnSeq}" data-v="${next + 1}">${next + 1}</button>
+          <button class="btn" data-act="bid" data-seq="${S.turnSeq}" data-v="${next + 2}">${next + 2}</button>
+          <button class="btn" data-act="bid" data-seq="${S.turnSeq}" data-v="${next + 4}">${next + 4}</button>
+          <span class="custom-bid"><input id="customBid" type="number" min="${next}" max="999" placeholder="${next}+" data-seq="${S.turnSeq}"><button class="btn" data-act="bidCustom" data-seq="${S.turnSeq}">OK</button></span>
+          <button class="btn danger" data-act="pass" data-seq="${S.turnSeq}" ${S.highestBid ? "" : "disabled title='Le premier joueur doit annoncer un nombre'"}>🏳️ Je m'arrête</button>
+        </div>` : ""}
       </div>`;
   }
 
@@ -1551,9 +1563,10 @@
     const act = b.dataset.act;
     switch (act) {
       case "kick": if (confirm("Retirer ce joueur ?")) removePlayer(b.dataset.id); break;
-      case "bid": placeBid(S.currentBidder, Number(b.dataset.v)); break;
-      case "bidCustom": { const v = Number($("#customBid")?.value); if (v > S.highestBid) placeBid(S.currentBidder, v); break; }
-      case "pass": pass(S.currentBidder); break;
+      case "bid": if (hostCanBid() && sameTurn(b.dataset.seq)) placeBid(S.currentBidder, Number(b.dataset.v)); break;
+      case "bidCustom": { const v = Number($("#customBid")?.value); if (v > S.highestBid && hostCanBid() && sameTurn(b.dataset.seq)) placeBid(S.currentBidder, v); break; }
+      case "pass": if (hostCanBid() && sameTurn(b.dataset.seq)) pass(S.currentBidder); break;
+      case "takeover": if (S.phase === "bidding" && Number(b.dataset.seq) === S.turnSeq) { hostTakeover = true; turnAt = Date.now(); render(); } break;
       case "endNow": endChallenge(); break;
       case "hostMic": { const p = P(b.dataset.id); if (p) setHostMic(p.id, !p.hostMic); break; }
       case "setMode": {
@@ -1606,7 +1619,7 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && e.target.id === "customBid") {
       e.preventDefault();
-      const v = Number(e.target.value); if (v > S.highestBid) placeBid(S.currentBidder, v);
+      const v = Number(e.target.value); if (v > S.highestBid && hostCanBid() && sameTurn(e.target.dataset.seq)) placeBid(S.currentBidder, v);
     }
   });
 

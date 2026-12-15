@@ -552,6 +552,7 @@ qui-a-la-plus-grosse/
 | 36 | **Rappeurs US** 309 → 512 (West Coast 90's, Memphis, Houston, New Orleans, Chicago drill, rappeuses, nouvelle génération) |
 | 37 | **Dessins animés de notre enfance** 325 → 822 (séries et films d'animation comptés : Shrek, Rugrats, Les Shadoks, Pingu…) ; **Personnages Disney** 319 → 1080 (Pixar, séries Disney, Disney Channel, Pirates des Caraïbes, Descendants…) |
 | 38 | **Classement en ligne du Défi du jour activé** (Supabase : un score par appareil et par jour, 0 à 500, jour en cours uniquement) |
+| 39 | **Enchères : plus de clic à la place d'un autre** (chaque tour a un numéro, double-clic ignoré ; l'écran principal ne répond pour un joueur sur téléphone qu'après « Répondre à sa place ») |
 
 ---
 

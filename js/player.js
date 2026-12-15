@@ -19,6 +19,9 @@
   let lastInterimSent = 0;
   let myVoice = localStorage.getItem("qalpg-voicebid") !== "0";   // ce joueur veut annoncer à la voix
   let prevPhase = null, prevBidder = null, prevRemaining = null, prevRecord = false, prevGoal = false;
+  let prevTurnSeq = null, turnShownAt = 0;
+  /** C'est bien mon tour, et le tour n'a pas commencé à l'instant (un double tap ne « déborde » pas) ? */
+  const myBidTurn = () => S && S.phase === "bidding" && S.currentBidder === myKey() && Date.now() - turnShownAt > 400;
   let myJoker = null;        // mon joker (secret : envoyé par l'hôte à moi seul)
   const JK = window.QALPG_JOKER;
   const app = $("#app");
@@ -212,7 +215,8 @@
       navigator.vibrate?.([80, 60, 80]);
       Sound.play("bid");
     }
-    prevPhase = S.phase; prevBidder = S.currentBidder;
+    if (S.currentBidder !== prevBidder || S.turnSeq !== prevTurnSeq) turnShownAt = Date.now();
+    prevPhase = S.phase; prevBidder = S.currentBidder; prevTurnSeq = S.turnSeq;
     render();
   }
 
@@ -525,9 +529,9 @@
     const b = e.target.closest("[data-act]");
     if (b) {
       const act = b.dataset.act;
-      if (act === "bid") send({ t: "bid", value: Number(b.dataset.v) });
-      else if (act === "bidCustom") { const v = Number($("#customBid")?.value); if (v > S.highestBid) send({ t: "bid", value: v }); }
-      else if (act === "pass") send({ t: "pass" });
+      if (act === "bid") { if (myBidTurn()) send({ t: "bid", value: Number(b.dataset.v), seq: S.turnSeq }); }
+      else if (act === "bidCustom") { const v = Number($("#customBid")?.value); if (v > S.highestBid && myBidTurn()) send({ t: "bid", value: v, seq: S.turnSeq }); }
+      else if (act === "pass") { if (myBidTurn()) send({ t: "pass", seq: S.turnSeq }); }
       // iPhone : la reconnaissance doit démarrer DIRECTEMENT dans le geste (pas après un await / setTimeout)
       else if (act === "mic") { if (listener) listener.stop(); startMic(); }
       else if (act === "useHostMic") { stopMic(); send({ t: "hostMic", on: true }); }
