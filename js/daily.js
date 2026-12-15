@@ -102,15 +102,43 @@
   let listener = null, endAt = 0, tick = null, micState = "", micDetail = "";
   let pseudo = localStorage.getItem("qalpg-name") || "";
 
+  // mots validés pendant la phrase en cours : { words: Set, entries: [{ w, objs: mots ajoutés à found }] }
+  let early = null;
+  function addWord(word) {
+    if (found.includes(word)) { dupes++; Sound.play("dupe"); return []; }
+    const objs = [word];
+    found.push(word); Sound.play("word");
+    const group = index.groups && index.groups.get(word);
+    if (group) for (const o of group) if (!found.includes(o)) { found.push(o); objs.push(o); }
+    return objs;
+  }
+  /** Texte provisoire : les mots reconnus s'affichent tout de suite, sauf le dernier entendu (il peut encore changer). */
+  function onInterimWords(text) {
+    if (phase !== "play" && phase !== "finishing") return false;
+    const res = M.analyze(index, String(text).slice(0, 500));
+    const n = (res.tokens || []).length;
+    if (!early) early = { words: new Set(), entries: [] };
+    let changed = false;
+    for (const m of res.matched) {
+      if (m.end >= n || early.words.has(m.word)) continue;
+      early.words.add(m.word);
+      early.entries.push({ w: m.word, objs: addWord(m.word) });
+      changed = true;
+    }
+    if (changed) saveProgress();
+    return changed;
+  }
   function onSpeech(text) {
+    const e = early; early = null;
     if (phase !== "play" && phase !== "finishing") return;
     const res = M.analyze(index, String(text).slice(0, 500));
+    const confirmed = new Set();
     for (const m of res.matched) {
-      if (found.includes(m.word)) { dupes++; Sound.play("dupe"); continue; }
-      found.push(m.word); Sound.play("word");
-      const group = index.groups && index.groups.get(m.word);
-      if (group) for (const o of group) if (!found.includes(o)) found.push(o);
+      if (e && e.words.has(m.word)) { confirmed.add(m.word); continue; }   // déjà compté pendant la phrase
+      addWord(m.word);
     }
+    // mots provisoires non confirmés par la phrase finale : retirés
+    if (e) for (const x of e.entries) if (!confirmed.has(x.w)) found = found.filter((w) => !x.objs.includes(w));
     interim = "";
     saveProgress();
     render();
@@ -128,7 +156,11 @@
     // le micro démarre DIRECTEMENT dans le clic (obligatoire sur iPhone) ; les mots du décompte ne comptent pas
     listener = new Listener({
       onFinal: (t) => onSpeech(t),
-      onInterim: (t) => { interim = t; const el = $("#interim"); if (el) el.textContent = t ? "💬 " + t : ""; },
+      onInterim: (t) => {
+        interim = t;
+        if (onInterimWords(t)) { render(); return; }
+        const el = $("#interim"); if (el) el.textContent = t ? "💬 " + t : "";
+      },
       onState: (st, d) => { micState = st; micDetail = d || ""; if (phase !== "done") render(); },
     });
     listener.start();
@@ -268,5 +300,5 @@
   } else if (already) { pseudo = already.pseudo; found = already.words || []; phase = "done"; render(); showBoard(already); }
   else render();
 
-  window.__qalpgDaily = { DAY, CAT, categoryOfDay, onSpeech, get state() { return { phase, found, remaining }; }, finish };
+  window.__qalpgDaily = { DAY, CAT, categoryOfDay, onSpeech, onInterimWords, setPhase: (p) => { phase = p; }, get state() { return { phase, found, remaining }; }, finish };
 })();

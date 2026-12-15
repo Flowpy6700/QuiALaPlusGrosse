@@ -218,7 +218,7 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | Catégorie | Réponses | Remarques |
 |---|---|---|
 | 🎨 Couleurs | 136 | « bleu » et « bleu marine » sont deux réponses différentes |
-| 📳 Objets qui vibrent | 62 | Objets qui vibrent en fonctionnement : appareils, outils et instruments. « Smartphone » et « téléphone portable » comptent pour une seule réponse. |
+| 📳 Objets qui vibrent | 156 | Objets qui vibrent en fonctionnement : appareils, outils, véhicules, instruments, et sextoys (vibro, œuf vibrant, satisfyer…). « Smartphone » et « téléphone portable » comptent pour une seule réponse. |
 | 🧤 Objets qu’on achète par deux | 63 | Objets couramment vendus par paire, dont les objets assortis ou utilisés ensemble. |
 | 🔑 Objets qu’on perd tout le temps | 96 | Objets courants qu’on égare ou qu’on oublie, à la maison ou en déplacement. |
 | 💬 Personnages de BD franco-belge | 323 | Personnages et animaux nommés, de Tintin et Astérix aux séries plus récentes. |
@@ -228,7 +228,7 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🛒 Enseignes de magasins | 401 | Enseignes avec des magasins physiques, en France ou à l’international. |
 | 🎲 Jeux de société | 383 | Jeux de plateau, jeux de cartes, jeux d’ambiance et classiques traditionnels. |
 | 🍸 Cocktails | 264 | Classiques du bar, cocktails contemporains et variantes nommées. |
-| 💃 Danses | 270 | Danses de salon, urbaines, scéniques et traditionnelles, ainsi que des mouvements et chorégraphies populaires. |
+| 💃 Danses | 401 | Danses de salon, urbaines, scéniques et traditionnelles, ainsi que des mouvements et chorégraphies populaires (slow, tecktonik, twerk, griddy…) et bal folk. |
 | ⚡ Super-pouvoirs | 160 | Capacités surnaturelles ou de science-fiction et leurs formulations synonymes. |
 | 🫠 Choses qui fondent | 92 | Aliments, glace et matériaux qui fondent sous l’effet de la chaleur. |
 | 🩹 Choses qui collent | 125 | Adhésifs, objets autocollants et matières naturellement collantes. |
@@ -238,7 +238,7 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🥐 Viennoiseries | 50 | pain au chocolat = chocolatine (compté une fois) |
 | 🚗 Marques de voiture | 122 | |
 | 👩‍🎤 Chanteuses internationales | 147 | |
-| 👨‍🎤 Chanteurs internationaux | 208 | |
+| 👨‍🎤 Chanteurs internationaux | 677 | pop, rock, soul, country, latino, reggae, rap, afro, K-pop, Italie, monde arabe, Inde… (solo, pas les groupes) |
 | 🎙️ Chanteurs francophones | 167 | France, Belgique, Suisse, Québec, Afrique |
 | 🎤 Chanteuses francophones | 131 | |
 | 🕷️ Films Marvel | 79 | MCU + X-Men, Spider-Man Sony, Venom, Blade, 4 Fantastiques… |
@@ -251,7 +251,7 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🌟 Jeux Rockstar Games | 43 | GTA 5 = GTA V = GTA cinq |
 | 🪖 Jeux Call of Duty | 37 | « Call of Duty » devant le titre facultatif ; MW2 (2009) et MWII (2022) = même titre |
 | 📺 Séries Netflix | 173 | séries originales + séries vendues comme « Netflix » en France |
-| 🍔 Fast-foods | 97 | burgers, poulet, pizza, tacos, sandwichs, cafés à emporter |
+| 🍔 Fast-foods | 191 | burgers, poulet, pizza, tacos, sandwichs, sushis, cafés à emporter ; chaînes françaises et du monde entier |
 | 🍷 Alcools | 258 | types, grandes marques et grandes appellations de vin ; **pas** les cocktails |
 | 🎧 Genres musicaux | 384 | genres et sous-genres du monde entier |
 | 🎥 Streamers & youtubeurs | 193 | pseudo ou vrai nom ; francophones et internationaux ; les membres d'un duo comptent, pas le nom du duo |
@@ -297,7 +297,7 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🎯 Agents de Valorant | 27 | petite catégorie : les enchères montent vite au maximum |
 | 🕹️ Consoles de jeux | 112 | PS5 = PlayStation 5 ; les modèles (Slim, Pro, Lite, XL) comptent à part |
 | 📺 Séries d'animation | 209 | séries TV de dessins animés, enfants **et** adultes (Simpson, South Park, Arcane…) |
-| 🧸 Dessins animés de notre enfance | 182 | années 80 à 2010 diffusés en France (Club Dorothée, Canal J, Fox Kids…) |
+| 🧸 Dessins animés de notre enfance | 325 | années 80 à 2010 diffusés en France (Club Dorothée, Canal J, Fox Kids…) |
 | 🍩 Personnages des Simpson | 151 | noms français (Tahiti Bob, Edna Krapabelle) et anglais |
 | 👷 Métiers | 401 | masculin/féminin = 1 réponse ; spécialités médicales comptent à part |
 | 🪐 Planètes & astres | 96 | « Planètes » seules ne font que 8 réponses : planètes naines, lunes, astéroïdes, comètes, étoiles connues et constellations ajoutées |
@@ -545,6 +545,7 @@ qui-a-la-plus-grosse/
 | 31 | Limite de joueurs par mode (Coop 3, Duo 4) : les modes qui ont trop de joueurs sont grisés dans le salon ; un joueur de trop est refusé |
 | 32 | Logos : aubergine officielle à la place de l'emoji 🍆 (onglet, accueil, barre du haut, mode Classique) ; logo **AFK Games** sur l'accueil et dans la barre du haut |
 | 33 | Trois catégories dans le pack 🔞 Adulte : **Synonymes de caca**, **Synonymes de pénis**, **Synonymes de vulve** ; **Streameuses & youtubeuses** passe de 87 à 156 réponses |
+| 34 | **Mots affichés pendant la phrase** : quand un joueur enchaîne une longue phrase, chaque mot reconnu est validé tout de suite (sauf le dernier, qui peut encore changer) et la phrase finale le confirme sans doublon ; **Dessins animés de notre enfance** 182 → 325, **Danses** 270 → 401, **Fast-foods** 97 → 191, **Chanteurs internationaux** 208 → 677, **Objets qui vibrent** 83 → 156 (sextoys ajoutés) |
 
 ---
 

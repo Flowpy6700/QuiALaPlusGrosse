@@ -312,7 +312,9 @@
       case "interim":
         if (S.phase === "bidding" && bidKey(pid) === S.currentBidder) { S.bidHeard = String(msg.text || "").slice(0, 80); update(); break; }
         if (isSpeaker(pid) && (S.phase === "challenge" || S.phase === "finishing")) {
-          S.interim = (S.speakers.length > 1 ? P(pid).name + " : " : "") + String(msg.text || "").slice(0, 200); update();
+          S.interim = (S.speakers.length > 1 ? P(pid).name + " : " : "") + String(msg.text || "").slice(0, 200);
+          if (!P(pid).hostMic) handleInterim(msg.text, pid, groupOf(pid));
+          update();
         }
         break;
       case "mic":
@@ -416,7 +418,7 @@
     if (S.mode === "duo") S.order = S.round % 2 ? ["A", "B"] : ["B", "A"];   // en duo, ce sont les équipes qui enchérissent
     S.speakers = []; S.flushed = [];
     S.passed = []; S.highestBid = 0; S.highestBidder = null; S.currentBidder = null;
-    S.challenger = null; S.target = 0; S.found = []; S.rejected = []; S.dupes = 0;
+    S.challenger = null; S.target = 0; S.found = []; S.rejected = []; S.dupes = 0; early.clear();
     S.interim = ""; S.heard = []; S.result = null; S.lastEvent = null; S.micState = ""; S.goalPlayed = false; S.recordPlayed = false; S.recordAt = 0;
     S.announce = []; S.notes = []; S.banned = []; S.letter = null; S.letterHits = [];
     S.jkDeciders = []; S.jkDecided = []; S.pickBy = null; S.pickOptions = [];
@@ -735,7 +737,33 @@
 
   /* ===================== Analyse des mots ===================== */
   let speechTail = null;
+  // Mots validés PENDANT la phrase (texte provisoire du micro), par personne qui parle :
+  // { words: Set des mots déjà traités, entries: [{ w, objs }] entrées ajoutées à S.found }
+  const early = new Map();
+  /**
+   * Texte provisoire : on valide tout de suite les mots reconnus, sauf le dernier mot entendu
+   * (il peut encore changer). La phrase finale confirme ces mots sans les compter deux fois.
+   */
+  function handleInterim(text, by, g = "main") {
+    if (!index || !text) return false;
+    const res = M.analyze(index, String(text).slice(0, 500));
+    const n = (res.tokens || []).length;
+    let e = early.get(by);
+    if (!e) { e = { words: new Set(), entries: [] }; early.set(by, e); }
+    let changed = false;
+    for (const m of res.matched) {
+      if (m.end >= n || e.words.has(m.word)) continue;
+      e.words.add(m.word);
+      const before = S.found.length;
+      addFound(m.word, m.said, by, [], g);
+      e.entries.push({ w: m.word, objs: S.found.slice(before) });
+      changed = true;
+    }
+    return changed;
+  }
   function handleSpeech(text, alts, by, g = "main") {
+    const e = early.get(by);
+    early.delete(by);
     if (!index || !text) return;
     text = String(text).slice(0, 500);
     S.heard.push(text);
@@ -744,15 +772,18 @@
     // de la phrase précédente (moins de 5 s) au début de celle-ci
     const tail = speechTail && speechTail.by === by && Date.now() - speechTail.at < 5000 ? speechTail.toks : [];
     const res = M.analyze(index, (tail.length ? tail.join(" ") + " " : "") + text);
-    const added = [];
+    const added = [], confirmed = new Set();
     for (const m of res.matched) {
       if (m.end <= tail.length) continue;                 // déjà traité avec la phrase précédente
       if (m.start < tail.length) {                        // le nom commençait dans la phrase précédente
         const used = res.tokens.slice(m.start, tail.length);
         S.rejected = S.rejected.filter((r) => !used.includes(r.w) || Object.keys(r.votes).length || r.forced !== null);
       }
+      if (e && e.words.has(m.word)) { confirmed.add(m.word); continue; }   // déjà compté pendant la phrase
       addFound(m.word, m.said, by, added, g);
     }
+    // mots provisoires que la phrase finale n'a pas confirmés (la reconnaissance s'est corrigée) : on les retire
+    if (e) for (const x of e.entries) if (!confirmed.has(x.w) && x.objs.length) S.found = S.found.filter((f) => !x.objs.includes(f));
     // fin non reconnue de cette phrase, gardée pour la suivante (2 mots max)
     const toks = res.tokens || [];
     let k = toks.length;
@@ -962,7 +993,8 @@
       },
       onInterim: (t) => {
         if (S.phase === "bidding" && members(S.currentBidder).some(id => hostMic(P(id)))) { S.bidHeard = t; update(); return; }
-        if (speakersOnHostMic().length && (S.phase === "challenge" || S.phase === "finishing")) { S.interim = t; update(); }
+        const on = speakersOnHostMic();
+        if (on.length && (S.phase === "challenge" || S.phase === "finishing")) { S.interim = t; handleInterim(t, "écran", groupOf(on[0])); update(); }
       },
       onState: (st, detail) => { S.micState = st + (detail ? " (" + detail + ")" : ""); update(); },
     });
@@ -1675,7 +1707,7 @@
   });
 
   // Pour les tests automatisés / la console
-  window.__qalpgHost = { S, handleSpeech, voiceBid, addLocal, placeBid, pass, endChallenge, finalizeRound, afterRound, startGame , onJoker, resolveJokers, onPick, proceedRound, setHand: (h) => { hand = h; update(); }, getHand: () => hand, getMods: () => mods };
+  window.__qalpgHost = { S, handleSpeech, handleInterim, voiceBid, addLocal, placeBid, pass, endChallenge, finalizeRound, afterRound, startGame , onJoker, resolveJokers, onPick, proceedRound, setHand: (h) => { hand = h; update(); }, getHand: () => hand, getMods: () => mods };
 
   /* ===================== Démarrage ===================== */
   restore();
