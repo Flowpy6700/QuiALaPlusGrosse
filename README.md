@@ -321,7 +321,7 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🌌 Star Wars : films & personnages | 255 | films (titre ou « épisode 4 ») et personnages ; **pas** les lieux ni les vaisseaux |
 | 🏰 Personnages Disney | 319 | classiques, Disney Channel, films live ; **pas** Pixar, Marvel ni Star Wars |
 | 🎤 Rappeurs français | 216 | rappeurs, rappeuses et groupes (PNL, IAM, 113) |
-| 🇺🇸 Rappeurs US | 309 | rappeurs, rappeuses et groupes (Migos, Wu-Tang Clan) |
+| 🇺🇸 Rappeurs US | 512 | rappeurs, rappeuses et groupes (Migos, Wu-Tang Clan, N.W.A) : East Coast, West Coast, Sud, Chicago, nouvelle génération |
 | 🚗 Moyens de transport | 194 | terre, air, mer, animaux de monte, engins (pelleteuse, dameuse) |
 | 📖 Personnages de contes & légendes | 237 | Perrault, Grimm, Andersen, fables, légendes arthuriennes, contes du monde |
 | 🇬🇧 Mots anglais utilisés en français | 462 | mots courants (week-end, parking, selfie…) |
@@ -547,6 +547,7 @@ qui-a-la-plus-grosse/
 | 33 | Trois catégories dans le pack 🔞 Adulte : **Synonymes de caca**, **Synonymes de pénis**, **Synonymes de vulve** ; **Streameuses & youtubeuses** passe de 87 à 156 réponses |
 | 34 | **Mots affichés pendant la phrase** : quand un joueur enchaîne une longue phrase, chaque mot reconnu est validé tout de suite (sauf le dernier, qui peut encore changer) et la phrase finale le confirme sans doublon ; **Dessins animés de notre enfance** 182 → 325, **Danses** 270 → 401, **Fast-foods** 97 → 191, **Chanteurs internationaux** 208 → 677, **Objets qui vibrent** 83 → 156 (sextoys ajoutés) |
 | 35 | **Mots de liaison** : « de », « mais », « car », « ça », « ok », « bref »… dits dans une phrase ne valident plus une réponse par erreur (« dé », « maïs » restent acceptés quand l'accent est entendu) ; correction de *V/H/S* (« V », « H » ou « S » validaient le film) et du doublon afrobeat ; **Chanteuses internationales** 163 → 442, **Chanteuses francophones** 146 → 219, **Chanteurs francophones** 167 → 328, **Objets qu'on achète par deux** 82 → 124, **Objets qu'on perd** 108 → 158, **Choses qui fondent** 107 → 147, **Viennoiseries** 50 → 72, **Sauces** 164 → 238 (« big mac », « napolitaine »… comptent sans dire « sauce » ; Hannibal, fromagère, deluxe, rémoulade, pistou…) |
+| 36 | **Rappeurs US** 309 → 512 (West Coast 90's, Memphis, Houston, New Orleans, Chicago drill, rappeuses, nouvelle génération) |
 
 ---
 
