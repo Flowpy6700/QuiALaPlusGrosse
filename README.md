@@ -219,8 +219,8 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 |---|---|---|
 | 🎨 Couleurs | 136 | « bleu » et « bleu marine » sont deux réponses différentes |
 | 📳 Objets qui vibrent | 156 | Objets qui vibrent en fonctionnement : appareils, outils, véhicules, instruments, et sextoys (vibro, œuf vibrant, satisfyer…). « Smartphone » et « téléphone portable » comptent pour une seule réponse. |
-| 🧤 Objets qu’on achète par deux | 63 | Objets couramment vendus par paire, dont les objets assortis ou utilisés ensemble. |
-| 🔑 Objets qu’on perd tout le temps | 96 | Objets courants qu’on égare ou qu’on oublie, à la maison ou en déplacement. |
+| 🧤 Objets qu’on achète par deux | 124 | Objets couramment vendus par paire, dont les objets assortis ou utilisés ensemble. |
+| 🔑 Objets qu’on perd tout le temps | 158 | Objets courants qu’on égare ou qu’on oublie, à la maison ou en déplacement. |
 | 💬 Personnages de BD franco-belge | 323 | Personnages et animaux nommés, de Tintin et Astérix aux séries plus récentes. |
 | 🎸 Groupes et duos de musique | 484 | Duos, groupes, collectifs et formations, francophones et internationaux. |
 | 🐸 Mèmes cultes d’Internet | 187 | Les appellations anglaises et françaises d’un même mème comptent une seule fois. |
@@ -230,17 +230,17 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🍸 Cocktails | 264 | Classiques du bar, cocktails contemporains et variantes nommées. |
 | 💃 Danses | 401 | Danses de salon, urbaines, scéniques et traditionnelles, ainsi que des mouvements et chorégraphies populaires (slow, tecktonik, twerk, griddy…) et bal folk. |
 | ⚡ Super-pouvoirs | 160 | Capacités surnaturelles ou de science-fiction et leurs formulations synonymes. |
-| 🫠 Choses qui fondent | 92 | Aliments, glace et matériaux qui fondent sous l’effet de la chaleur. |
+| 🫠 Choses qui fondent | 147 | Aliments, glace et matériaux qui fondent sous l’effet de la chaleur. |
 | 🩹 Choses qui collent | 125 | Adhésifs, objets autocollants et matières naturellement collantes. |
 | ✏️ Choses qu’on trouve dans une trousse | 178 | Trousses scolaires, de maquillage, de toilette, de secours ou de couture. |
 | 💧 Marques d'eau | 85 | eaux plates **et** pétillantes |
 | 🥤 Sodas | 89 | marques + types (limonade, tonic…). Zero / Light / Max = même marque. Pas d'Oasis/Ice Tea (non gazeux) ni Red Bull/Monster |
-| 🥐 Viennoiseries | 50 | pain au chocolat = chocolatine (compté une fois) |
+| 🥐 Viennoiseries | 72 | pain au chocolat = chocolatine (compté une fois) |
 | 🚗 Marques de voiture | 122 | |
-| 👩‍🎤 Chanteuses internationales | 147 | |
+| 👩‍🎤 Chanteuses internationales | 442 | pop, R&B, rap, country, rock, latino, Italie, monde arabe, Inde, K-pop, opéra… |
 | 👨‍🎤 Chanteurs internationaux | 677 | pop, rock, soul, country, latino, reggae, rap, afro, K-pop, Italie, monde arabe, Inde… (solo, pas les groupes) |
-| 🎙️ Chanteurs francophones | 167 | France, Belgique, Suisse, Québec, Afrique |
-| 🎤 Chanteuses francophones | 131 | |
+| 🎙️ Chanteurs francophones | 328 | France, Belgique, Suisse, Québec, Afrique |
+| 🎤 Chanteuses francophones | 219 | |
 | 🕷️ Films Marvel | 79 | MCU + X-Men, Spider-Man Sony, Venom, Blade, 4 Fantastiques… |
 | 🦇 Films DC Comics | 48 | |
 | 🦸 Super-héros & super-héroïnes | 192 | Marvel, DC et autres ; anti-héros acceptés (Deadpool, Venom…) |
@@ -267,7 +267,7 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🎨 Peintres | 227 | des primitifs flamands au street art (Banksy, Invader) |
 | 🇫🇷 Présidents français | 26 | présidents de la République (IIe à Ve) + Alain Poher (intérim) ; « Sarko », « VGE » acceptés. Petite catégorie : les enchères montent vite |
 | 🛸 Théories du complot | 137 | noms courts acceptés (« terre plate », « reptiliens », « zone 51 ») ; les théories à caractère antisémite ou haineux ne sont **pas** dans la liste |
-| 🥫 Sauces | 158 | « sauce » facultatif (« samouraï » = sauce samouraï) ; sauces sucrées comprises |
+| 🥫 Sauces | 238 | « sauce » facultatif pour toutes (« samouraï », « big mac », « hannibal ») ; kebab & tacos, fast-foods, cuisine française et du monde, sauces sucrées |
 | 🔞 Sextoys | 78 | pack 🔞 ; noms génériques et grandes marques |
 | 💩 Synonymes de caca | 41 | pack 🔞 ; argot et termes savants (étron, fiente, colombin…) |
 | 🍆 Synonymes de pénis | 52 | pack 🔞 ; argot (zgeg, chibre, popaul…) |
@@ -546,6 +546,7 @@ qui-a-la-plus-grosse/
 | 32 | Logos : aubergine officielle à la place de l'emoji 🍆 (onglet, accueil, barre du haut, mode Classique) ; logo **AFK Games** sur l'accueil et dans la barre du haut |
 | 33 | Trois catégories dans le pack 🔞 Adulte : **Synonymes de caca**, **Synonymes de pénis**, **Synonymes de vulve** ; **Streameuses & youtubeuses** passe de 87 à 156 réponses |
 | 34 | **Mots affichés pendant la phrase** : quand un joueur enchaîne une longue phrase, chaque mot reconnu est validé tout de suite (sauf le dernier, qui peut encore changer) et la phrase finale le confirme sans doublon ; **Dessins animés de notre enfance** 182 → 325, **Danses** 270 → 401, **Fast-foods** 97 → 191, **Chanteurs internationaux** 208 → 677, **Objets qui vibrent** 83 → 156 (sextoys ajoutés) |
+| 35 | **Mots de liaison** : « de », « mais », « car », « ça », « ok », « bref »… dits dans une phrase ne valident plus une réponse par erreur (« dé », « maïs » restent acceptés quand l'accent est entendu) ; correction de *V/H/S* (« V », « H » ou « S » validaient le film) et du doublon afrobeat ; **Chanteuses internationales** 163 → 442, **Chanteuses francophones** 146 → 219, **Chanteurs francophones** 167 → 328, **Objets qu'on achète par deux** 82 → 124, **Objets qu'on perd** 108 → 158, **Choses qui fondent** 107 → 147, **Viennoiseries** 50 → 72, **Sauces** 164 → 238 (« big mac », « napolitaine »… comptent sans dire « sauce » ; Hannibal, fromagère, deluxe, rémoulade, pistou…) |
 
 ---
 

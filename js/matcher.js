@@ -31,6 +31,26 @@
       // nombres dits en lettres = en chiffres (« Saw sept » = « Saw 7 », « Toy Story deux » = « Toy Story 2 »)
       .replace(/\b(deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze)\b/g, (m) => NUMBERS[m]);
   }
+  // vrais mots de liaison et tics de langage : dits seuls, ils ne valident jamais une réponse,
+  // sauf si l'accent fait la différence (« maïs » ≠ « mais », « dé » ≠ « de ») — voir analyze()
+  const FUNCTION_WORDS = new Set((
+    "le la les l un une des du de d et ou mais car ca donc ni que qui quoi comment " +
+    "je tu il elle on nous vous ils elles a au aux en y oui non ok okay bref chose truc machin " +
+    "euh heu hum hmm bah ben bon alors aussi puis voila encore apres ensuite enfin attends attend hein ah oh eh " +
+    "genre style mot mots plus moins tres avec pour par sur sous dans s t m n qu"
+  ).split(/\s+/));
+  // même découpage que baseNormalize, mais en GARDANT les accents (« maïs » ≠ « mais », « dé » ≠ « de »)
+  function accentTokens(text) {
+    return String(text || "")
+      .toLowerCase()
+      .replace(/œ/g, "oe").replace(/æ/g, "ae")
+      .normalize("NFC")
+      .replace(/[’'`´‘_\-–—.,;:!?«»"()\[\]{}\/\\]+/g, " ")
+      .replace(/[^a-z0-9&\u00e0-\u00ff ]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .split(" ").filter(Boolean);
+  }
   const NUMBERS = { deux: "2", trois: "3", quatre: "4", cinq: "5", six: "6", sept: "7", huit: "8", neuf: "9", dix: "10", onze: "11", douze: "12" };
 
   // Clé d'un token : retire le pluriel simple
@@ -118,6 +138,9 @@
     const compact = new Map();    // réponse sans espaces -> mot canonique (null si ambigu)
     const compactKeys = [];
     let maxLen = 1;
+    // réponse d'un seul mot qui, sans accents, est un mot de liaison (« maïs », « dé ») :
+    // forme normalisée -> orthographes accentuées qui la distinguent du mot courant
+    const stopForms = new Map();
     const entries = String(category.words || "")
       .split(/[,\n;]+/).map(s => s.trim()).filter(Boolean);
     for (const entry of entries) {
@@ -129,6 +152,13 @@
         const key = phraseKey(toks);
         const ex = toks.join(" ");
         if (!exact.has(ex)) exact.set(ex, canonical);
+        if (toks.length === 1 && FUNCTION_WORDS.has(toks[0])) {
+          const acc = accentTokens(v);
+          if (acc.length === 1 && acc[0] !== toks[0]) {
+            if (!stopForms.has(toks[0])) stopForms.set(toks[0], new Set());
+            stopForms.get(toks[0]).add(acc[0]);
+          }
+        }
         if (!index.has(key)) {
           index.set(key, canonical);
           keys.push({ key, len: toks.length });
@@ -161,7 +191,7 @@
       for (const list of byKey.values()) if (list.length > 1) for (const w of list) groups.set(w, list);
     }
     const ignore = new Set(baseNormalize(category.ignore || "").split(" ").filter(Boolean));
-    return { ignore, index, exact, keys, phon, phonKeys, compact, compactKeys, groups, maxLen: Math.min(maxLen, 12), size: entries.length };
+    return { ignore, stopForms, index, exact, keys, phon, phonKeys, compact, compactKeys, groups, maxLen: Math.min(maxLen, 12), size: entries.length };
   }
 
   function lookupExact(idx, toks) {
@@ -254,6 +284,8 @@
    */
   function analyze(idx, text) {
     const raw = baseNormalize(text).split(" ").filter(Boolean);
+    const acc = accentTokens(text);
+    const accOk = acc.length === raw.length;   // découpages alignés : on peut comparer les accents mot à mot
     const matched = [], unknown = [], unknownAt = [];
     let i = 0;
     while (i < raw.length) {
@@ -268,6 +300,12 @@
         // une expression approximative ne doit pas avaler un mot qui est déjà une bonne réponse à lui seul
         // (« Rihanna Rosé » ≠ Diana Ross, « Joker The Flash » ≠ Joker 2)
         if (found && n >= 2 && !lookupExact(idx, toks) && lookupExact(idx, [toks[0]])) found = null;
+        // un mot de liaison seul (« de », « mais », « car », « ok ») ne valide une réponse que si l'accent
+        // fait la différence et a bien été entendu (« dé », « maïs ») ; sinon c'est juste la phrase du joueur
+        if (found && n === 1 && FUNCTION_WORDS.has(toks[0])) {
+          const forms = idx.stopForms && idx.stopForms.get(toks[0]);
+          if (!(forms && accOk && forms.has(acc[i]))) found = null;
+        }
         if (found) break;
       }
       // repli : le micro a coupé (ou recollé) un nom ; on recolle 2 à 4 morceaux non reconnus
