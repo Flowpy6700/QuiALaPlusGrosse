@@ -297,7 +297,7 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🎯 Agents de Valorant | 27 | petite catégorie : les enchères montent vite au maximum |
 | 🕹️ Consoles de jeux | 112 | PS5 = PlayStation 5 ; les modèles (Slim, Pro, Lite, XL) comptent à part |
 | 📺 Séries d'animation | 209 | séries TV de dessins animés, enfants **et** adultes (Simpson, South Park, Arcane…) |
-| 🧸 Dessins animés de notre enfance | 325 | années 80 à 2010 diffusés en France (Club Dorothée, Canal J, Fox Kids…) |
+| 🧸 Dessins animés de notre enfance | 822 | années 80 à 2010 diffusés en France (Club Dorothée, Canal J, Fox Kids…), plus toutes les séries et films d'animation |
 | 🍩 Personnages des Simpson | 151 | noms français (Tahiti Bob, Edna Krapabelle) et anglais |
 | 👷 Métiers | 401 | masculin/féminin = 1 réponse ; spécialités médicales comptent à part |
 | 🪐 Planètes & astres | 96 | « Planètes » seules ne font que 8 réponses : planètes naines, lunes, astéroïdes, comètes, étoiles connues et constellations ajoutées |
@@ -319,7 +319,7 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 💻 Marques High-Tech | 212 | informatique, téléphones, audio, photo, composants, électroménager connecté |
 | 📺 Séries TV | 355 | toutes plateformes, séries françaises et étrangères, anciennes et récentes |
 | 🌌 Star Wars : films & personnages | 255 | films (titre ou « épisode 4 ») et personnages ; **pas** les lieux ni les vaisseaux |
-| 🏰 Personnages Disney | 319 | classiques, Disney Channel, films live ; **pas** Pixar, Marvel ni Star Wars |
+| 🏰 Personnages Disney | 1080 | classiques, Pixar, séries Disney (Gravity Falls, Kim Possible…), Disney Channel, films live ; **pas** Marvel ni Star Wars |
 | 🎤 Rappeurs français | 216 | rappeurs, rappeuses et groupes (PNL, IAM, 113) |
 | 🇺🇸 Rappeurs US | 512 | rappeurs, rappeuses et groupes (Migos, Wu-Tang Clan, N.W.A) : East Coast, West Coast, Sud, Chicago, nouvelle génération |
 | 🚗 Moyens de transport | 194 | terre, air, mer, animaux de monte, engins (pelleteuse, dameuse) |
@@ -548,6 +548,7 @@ qui-a-la-plus-grosse/
 | 34 | **Mots affichés pendant la phrase** : quand un joueur enchaîne une longue phrase, chaque mot reconnu est validé tout de suite (sauf le dernier, qui peut encore changer) et la phrase finale le confirme sans doublon ; **Dessins animés de notre enfance** 182 → 325, **Danses** 270 → 401, **Fast-foods** 97 → 191, **Chanteurs internationaux** 208 → 677, **Objets qui vibrent** 83 → 156 (sextoys ajoutés) |
 | 35 | **Mots de liaison** : « de », « mais », « car », « ça », « ok », « bref »… dits dans une phrase ne valident plus une réponse par erreur (« dé », « maïs » restent acceptés quand l'accent est entendu) ; correction de *V/H/S* (« V », « H » ou « S » validaient le film) et du doublon afrobeat ; **Chanteuses internationales** 163 → 442, **Chanteuses francophones** 146 → 219, **Chanteurs francophones** 167 → 328, **Objets qu'on achète par deux** 82 → 124, **Objets qu'on perd** 108 → 158, **Choses qui fondent** 107 → 147, **Viennoiseries** 50 → 72, **Sauces** 164 → 238 (« big mac », « napolitaine »… comptent sans dire « sauce » ; Hannibal, fromagère, deluxe, rémoulade, pistou…) |
 | 36 | **Rappeurs US** 309 → 512 (West Coast 90's, Memphis, Houston, New Orleans, Chicago drill, rappeuses, nouvelle génération) |
+| 37 | **Dessins animés de notre enfance** 325 → 822 (séries et films d'animation comptés : Shrek, Rugrats, Les Shadoks, Pingu…) ; **Personnages Disney** 319 → 1080 (Pixar, séries Disney, Disney Channel, Pirates des Caraïbes, Descendants…) |
 
 ---
 
