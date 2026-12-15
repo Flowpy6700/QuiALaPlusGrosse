@@ -134,6 +134,7 @@ Depuis l'accueil : **📅 Défi du jour** (`daily.html`).
 
 #### Activer le classement en ligne (Supabase, gratuit)
 > ✅ **Activé depuis la v38** : projet Supabase `qalpg` (région Europe). Pour effacer un score : Supabase › Table Editor › `daily_scores`.
+> 🤝 Les **records Coop** utilisent la même base (table `coop_records` : catégorie, nombre de mots, pseudos). Pour effacer un faux record : Table Editor › `coop_records`.
 
 GitHub Pages ne sert que des fichiers : pour un classement commun, les scores vont dans une petite base **Supabase**. Sans elle, le défi marche avec un classement limité à l'appareil.
 1. Créer un compte et un projet sur [supabase.com](https://supabase.com) (offre gratuite).
@@ -553,6 +554,7 @@ qui-a-la-plus-grosse/
 | 37 | **Dessins animés de notre enfance** 325 → 822 (séries et films d'animation comptés : Shrek, Rugrats, Les Shadoks, Pingu…) ; **Personnages Disney** 319 → 1080 (Pixar, séries Disney, Disney Channel, Pirates des Caraïbes, Descendants…) |
 | 38 | **Classement en ligne du Défi du jour activé** (Supabase : un score par appareil et par jour, 0 à 500, jour en cours uniquement) |
 | 39 | **Enchères : plus de clic à la place d'un autre** (chaque tour a un numéro, double-clic ignoré ; l'écran principal ne répond pour un joueur sur téléphone qu'après « Répondre à sa place ») |
+| 40 | **Records Coop en ligne avec les pseudos** (table Supabase `coop_records` : record mondial par catégorie, affiché « Record à battre : 42 (🌍 Léa, Max) » ; catégories perso et hors-ligne : record gardé sur le PC, avec les pseudos) |
 
 ---
 

@@ -156,7 +156,47 @@
   const MODE_MAX = { coop: 3, duo: 4, race: 4 };
   const maxOf = (mode) => MODE_MAX[mode] || Infinity;
   const LS_COOP = "qalpg-coop-records";
-  const coopRecords = safeJSON(localStorage.getItem(LS_COOP)) || {};
+  const coopRecords = safeJSON(localStorage.getItem(LS_COOP)) || {};   // catId -> nombre (ancien format) ou { count, names, at }
+  const recCount = (r) => !r ? 0 : typeof r === "number" ? r : r.count || 0;
+  const recNames = (r) => r && typeof r === "object" ? r.names || "" : "";
+
+  /* ---------- Records coop en ligne (même base Supabase que le Défi du jour) ---------- */
+  const CFG = window.QALPG_DAILY_CONFIG || {};
+  const REC_API = CFG.supabaseUrl && CFG.supabaseKey ? CFG.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/coop_records" : "";
+  const recHeaders = () => ({ apikey: CFG.supabaseKey, Authorization: "Bearer " + CFG.supabaseKey, "Content-Type": "application/json" });
+  const onlineRec = {};                 // catId -> { count, names, created_at } | null (aucun) ; absent = pas encore chargé
+  const isBuiltinCat = (id) => window.QALPG_CATEGORIES.some(c => c.id === id);   // les catégories perso restent locales
+  function deviceId() {
+    let d = localStorage.getItem("qalpg-device");
+    if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); localStorage.setItem("qalpg-device", d); }
+    return d;
+  }
+  async function fetchCoopRecord(catId) {
+    if (!REC_API || !isBuiltinCat(catId)) return;
+    try {
+      const res = await fetch(`${REC_API}?select=count,names,created_at&category=eq.${encodeURIComponent(catId)}&order=count.desc,created_at.asc&limit=1`, { headers: recHeaders() });
+      if (!res.ok) return;
+      const rows = await res.json();
+      onlineRec[catId] = rows[0] || null;
+      // chargé pendant le décompte ou le défi : on met l'objectif à jour
+      if (S.mode === "coop" && S.category && S.category.id === catId && ["countdown", "challenge"].includes(S.phase)) { setCoopTarget(); update(); }
+    } catch (_) {}
+  }
+  async function saveCoopRecordOnline(catId, count, names, players) {
+    if (!REC_API || !isBuiltinCat(catId) || count < 1) return false;
+    try {
+      const res = await fetch(REC_API, { method: "POST", headers: Object.assign(recHeaders(), { Prefer: "return=minimal" }),
+        body: JSON.stringify({ category: catId, count: Math.min(count, 500), names: names.slice(0, 120) || "?", players: Math.max(1, Math.min(3, players)), device: deviceId() }) });
+      if (res.ok) onlineRec[catId] = { count, names, created_at: new Date().toISOString() };
+      return res.ok;
+    } catch (_) { return false; }
+  }
+  /** Record à battre : le meilleur entre celui de ce PC et le record en ligne. */
+  function setCoopTarget() {
+    const id = S.category.id, loc = coopRecords[id], on = onlineRec[id];
+    if (on && on.count >= recCount(loc)) { S.target = on.count; S.recordBy = on.names; S.recordOnline = true; }
+    else { S.target = recCount(loc); S.recordBy = recNames(loc); S.recordOnline = false; }
+  }
   const isTeamMode = () => S.mode === "duo" || S.mode === "race";
   const isTeamId = (id) => id === "A" || id === "B";
   const teamLabel = (t) => TEAMS[t] ? `${TEAMS[t].emoji} ${TEAMS[t].name}` : "?";
@@ -433,6 +473,7 @@
     currentCat = cat;
     index = M.buildIndex(cat);
     S.category = { id: cat.id, name: cat.name, emoji: cat.emoji || "🎯", size: index.size };
+    if (S.mode === "coop") fetchCoopRecord(cat.id);
     if (!S.usedCats.includes(cat.id)) S.usedCats.push(cat.id);
   }
 
@@ -679,7 +720,7 @@
   function startCountdown(pid) {
     S.challenger = pid; S.target = S.highestBid; S.currentBidder = null; S.bidRemaining = null;
     S.speakers = members(pid); S.flushed = [];
-    if (S.mode === "coop") S.target = coopRecords[S.category.id] || 0;   // objectif = record à battre
+    if (S.mode === "coop") setCoopTarget();   // objectif = record à battre (ce PC ou en ligne)
     if (S.mode === "race") S.target = 0;
     // jokers révélés au début du défi
     const m = mods || newMods();
@@ -959,12 +1000,16 @@
     let res;
     if (S.mode === "coop") {
       const count = validCount();
-      const prev = coopRecords[S.category.id] || 0;
+      const prev = S.target || 0, prevBy = S.recordBy || "";
       const newRecord = count > prev;
-      if (newRecord) { coopRecords[S.category.id] = count; localStorage.setItem(LS_COOP, JSON.stringify(coopRecords)); }
+      const names = S.speakers.map(id => nameOf(id)).join(", ");
+      if (newRecord) {
+        coopRecords[S.category.id] = { count, names, at: Date.now() }; localStorage.setItem(LS_COOP, JSON.stringify(coopRecords));
+        saveCoopRecordOnline(S.category.id, count, names, S.speakers.length).then(ok => { if (S.result && S.result.mode === "coop") { S.result.saved = ok; update(); } });
+      }
       S.coopTotal += count;
       S.players.forEach(p => { if (isSpeaker(p.id)) p.score += count; });
-      res = { mode: "coop", count, record: prev, newRecord, success: newRecord || !prev };
+      res = { mode: "coop", count, record: prev, recordBy: prevBy, names, newRecord, success: newRecord || !prev, online: !!REC_API && isBuiltinCat(S.category.id) };
     } else {
       const counts = { A: validCount("A"), B: validCount("B") };
       ["A", "B"].forEach(t => { S.teamScores[t] += counts[t]; S.players.filter(p => p.team === t).forEach(p => p.score += counts[t]); });
@@ -1357,7 +1402,7 @@
 
   function viewCountdown() {
     const hm = speakersOnHostMic().length, phones = S.speakers.length - hm;
-    const label = S.mode === "coop" ? `🤝 Tous ensemble : un max de mots !${S.target ? ` Record à battre : <b>${S.target}</b>` : ""}`
+    const label = S.mode === "coop" ? `🤝 Tous ensemble : un max de mots !${S.target ? ` Record à battre : <b>${S.target}</b>${S.recordBy ? ` (${S.recordOnline ? "🌍 " : ""}${esc(S.recordBy)})` : ""}` : ""}`
       : S.mode === "race" ? `🏁 ${teamLabel("A")} contre ${teamLabel("B")} : un max de mots !`
       : `<b>${esc(nameOf(S.challenger))}</b> doit citer <b>${S.target}</b> mots !${S.mode === "duo" ? " (à deux)" : ""}`;
     return `<div class="center-stack">
@@ -1492,7 +1537,8 @@
       <div class="result ${r.success ? "win" : "lose"}">
         <div class="result-emoji">${r.newRecord ? "🔥" : "🤝"}</div>
         <div class="result-text">L'équipe a cité <b>${r.count}</b> mot(s)</div>
-        <div class="result-delta">${r.newRecord ? (r.record ? `Nouveau record ! (ancien : ${r.record})` : "Premier record !") : `Record à battre : ${r.record}`}</div>
+        <div class="result-delta">${r.newRecord ? (r.record ? `Nouveau record ! (ancien : ${r.record}${r.recordBy ? ` par ${esc(r.recordBy)}` : ""})` : "Premier record !") : `Record à battre : ${r.record}${r.recordBy ? ` par ${esc(r.recordBy)}` : ""}`}</div>
+        ${r.newRecord && r.online ? `<div class="muted small">${r.saved === true ? `🌍 Record enregistré en ligne au nom de <b>${esc(r.names)}</b>` : r.saved === false ? "⚠️ Pas de connexion : record gardé sur ce PC seulement" : "🌍 Enregistrement du record en ligne…"}</div>` : ""}
       </div>
       ${nextBtn}
     </div>`;

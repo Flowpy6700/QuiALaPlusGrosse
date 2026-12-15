@@ -366,7 +366,7 @@
 
   function vCountdown() {
     const amCh = amSpeaker();
-    const label = S.mode === "coop" ? `🤝 Tous ensemble : un max de mots !${S.target ? ` Record : <b>${S.target}</b>` : ""}`
+    const label = S.mode === "coop" ? `🤝 Tous ensemble : un max de mots !${S.target ? ` Record : <b>${S.target}</b>${S.recordBy ? ` (${esc(S.recordBy)})` : ""}` : ""}`
       : S.mode === "race" ? `🏁 ${TEAMS[myGroup()] || ""} : un max de mots, plus que l'autre équipe !`
       : amCh ? `C'est ${S.mode === "duo" ? "ton équipe" : "toi"} ! Cite${S.mode === "duo" ? "z" : ""} <b>${S.target}</b> mots !`
       : `<b>${esc(nameOf(S.challenger))}</b> doit citer <b>${S.target}</b> mots`;
@@ -431,7 +431,8 @@
     if (r.mode === "coop") return `<div class="center-stack">
       <div class="result ${r.success ? "win" : "lose"}"><div class="result-emoji">${r.newRecord ? "🔥" : "🤝"}</div>
         <div class="result-text">L'équipe a cité <b>${r.count}</b> mot(s)</div>
-        <div class="result-delta">${r.newRecord ? (r.record ? "Nouveau record !" : "Premier record !") : `Record : ${r.record}`}</div></div>
+        <div class="result-delta">${r.newRecord ? (r.record ? `Nouveau record ! (ancien : ${r.record}${r.recordBy ? ` par ${esc(r.recordBy)}` : ""})` : "Premier record !") : `Record : ${r.record}${r.recordBy ? ` par ${esc(r.recordBy)}` : ""}`}</div>
+        ${r.newRecord && r.saved ? `<div class="muted small">🌍 Record enregistré en ligne</div>` : ""}</div>
       ${scores()}</div>`;
     if (r.mode === "race") return `<div class="center-stack">
       <div class="result win"><div class="result-emoji">${r.winner ? TEAMS[r.winner].slice(0, 2) : "🤝"}</div>
