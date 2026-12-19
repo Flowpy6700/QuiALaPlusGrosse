@@ -202,16 +202,16 @@ d'une partie à l'autre. Une partie ne tire que parmi les catégories cochées.
 | 🎮 Jeux vidéo | Jeux vidéo (tous), Ubisoft, Rockstar, Call of Duty, Jeux Nintendo, Pokémon, Protagonistes de jeux vidéo, Champions de LoL, Agents de Valorant, Consoles |
 | 🎬 Films & séries | Marvel, DC, Pixar, Disney, Films d'animation, Séries d'animation, Dessins animés de notre enfance, Netflix, Séries TV, Star Wars, Films d'horreur, Comédies françaises, Chaînes de télé |
 | 🎌 Animés | Animés, Mangas, Personnages de One Piece, de Naruto, de Dragon Ball |
-| 🦸 Personnages | Super-héros, Méchants, Harry Potter, Simpson, Personnages Disney, Contes & légendes, Personnages de BD franco-belge, Super-pouvoirs |
+| 🦸 Personnages | Super-héros, Méchants, Harry Potter, Simpson, Personnages Disney, Contes & légendes, Personnages de BD franco-belge, Super-pouvoirs, Game of Thrones |
 | 🎵 Musique | 4 catégories de chanteurs/chanteuses, Genres musicaux, Rappeurs français, Rappeurs US, Groupes et duos de musique, Danses |
 | 📱 Internet & créateurs | Streamers, Streameuses, Réseaux sociaux & applis, Mèmes cultes d’Internet |
-| 🍔 Manger & boire | Fruits, Viennoiseries, Fast-foods, Sodas, Marques d'eau, Légumes, Épices & herbes, Sauces |
+| 🍔 Manger & boire | Fruits, Viennoiseries, Fast-foods, Sodas, Marques d'eau, Légumes, Épices & herbes, Sauces, Pâtisseries, Spécialités françaises |
 | 🌍 Géographie | Pays du monde, Capitales du monde, Villes de France, Régions, Départements |
-| 🧠 Culture générale | Personnages historiques, Animaux, Matières scolaires, Maladies, Métiers, Planètes & astres, Instruments de musique, Races de chiens, Langues du monde, Dieux & créatures mythologiques, Philosophes, Peintres, Présidents français, Théories du complot |
+| 🧠 Culture générale | Personnages historiques, Animaux, Matières scolaires, Maladies, Métiers, Planètes & astres, Instruments de musique, Races de chiens, Langues du monde, Dieux & créatures mythologiques, Philosophes, Peintres, Présidents français, Théories du complot, Dinosaures, Fleurs & plantes, Oiseaux, Inventions du 20e siècle |
 | ⚽ Sport | Sports, Footballeurs, Clubs de foot, Marques de sport, Pilotes de Formule 1 |
-| 🛍️ Marques | Marques de vêtements, Marques de jouets, Marques High-Tech, Enseignes de magasins |
+| 🛍️ Marques | Marques de vêtements, Marques de jouets, Marques High-Tech, Enseignes de magasins, Marques de chaussures, Maquillage |
 | 🎲 Divers | Couleurs, Voitures, Vêtements, Fêtes, Moyens de transport, Mots anglais utilisés en français, Prénoms masculins/féminins, Objets qui vibrent, Objets qu’on achète par deux, Objets qu’on perd tout le temps, Jeux de société, Choses qui fondent, Choses qui collent, Choses qu’on trouve dans une trousse |
-| 🔞 Adulte | Alcools, Actrices X, Insultes, Sites pornographiques, Catégories pornographiques, Positions sexuelles, Sextoys, Synonymes de caca / pénis / vulve, Bières, Cocktails — **décoché par défaut**, « Tout cocher » ne le coche pas : il faut le cocher volontairement |
+| 🔞 Adulte | Alcools, Actrices X, Insultes, Sites pornographiques, Catégories pornographiques, Positions sexuelles, Sextoys, Synonymes de caca / pénis / vulve, Bières, Cocktails — **décoché par défaut**, « Tout cocher » ne le coche pas : il faut le cocher volontairement, Cigarettes, Cannabis, Drogues |
 | ⭐ Mes catégories | tes catégories perso créées depuis l'écran |
 
 Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit dans 🎲 Divers).
@@ -332,6 +332,18 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🇬🇧 Mots anglais utilisés en français | 462 | mots courants (week-end, parking, selfie…) |
 | 👦 Prénoms masculins | ≈2 760 | fichier à part `js/categories-prenoms.js` ; **chaque orthographe = 1 point**, toutes débloquées d'un coup (voir plus bas) |
 | 👧 Prénoms féminins | ≈2 755 | prénoms mixtes (Camille, Charlie…) dans les deux |
+| 🦖 Dinosaures & préhistoire | 107 | dinosaures, reptiles marins et volants, mammouth, smilodon… |
+| 🌸 Fleurs & plantes | 222 | fleurs, plantes d'intérieur, arbres, aromatiques |
+| 💄 Maquillage : produits & marques | 135 | produits, accessoires et marques de maquillage |
+| 🐉 Personnages de Game of Thrones | 168 | série + House of the Dragon, dragons et loups compris |
+| 👟 Marques de chaussures | 144 | sport, luxe, ville ; quelques modèles cultes (Air Max, Stan Smith) |
+| 💡 Inventions du 20e siècle | 155 | objets et découvertes de 1901 à 2000 |
+| 🍰 Pâtisseries & gâteaux | 153 | pâtisseries françaises et du monde (hors viennoiseries) |
+| 🥖 Spécialités gastronomiques françaises | 201 | plats régionaux, fromages, desserts et boissons |
+| 🐦 Oiseaux | 206 | oiseaux de France et du monde |
+| 🚬 Marques de cigarettes & tabac | 86 | pack 🔞 Adulte |
+| 🌿 Variétés de cannabis | 108 | pack 🔞 Adulte |
+| 💊 Drogues | 92 | substances et noms d'argot ; pack 🔞 Adulte |
 
 Pour les films : titres **français et anglais** acceptés, sous-titre seul accepté (« Le Soldat de l'hiver »),
 et les suites se disent avec le numéro, en chiffre ou en lettres (« Iron Man 2 » / « Iron Man deux »).
@@ -566,6 +578,7 @@ qui-a-la-plus-grosse/
 | 41 | Catégories **Mangas** (254) et **Jeux vidéo** (590, chaque épisode compte) |
 | 42 | **Dessins animés** : séries uniquement, ~270 films retirés, ~230 séries des chaînes jeunesse ajoutées (783) ; **Séries d'animation** 209 → 488 ; **Streamers** 193 → 343 et **Streameuses** 156 → 183 (participants du ZEvent, Horty chez les streameuses, Djilsi chez les streamers) ; **Jeux vidéo** 590 → 1 452, **Mangas** 254 → 435, **Animés** 244 → 374 (listes Wikipédia) ; lettres collées aux chiffres reconnues (« Ben10 », « Foot2Rue ») |
 | 43 | **Streamers** : Horty et autres créateurs ajoutés ; **Page « 🏆 Records Coop »** (`records.html`) : record de chaque catégorie avec tous les pseudos de l'équipe, anciens records, « Le plus de records », recherche par catégorie ou pseudo ; liens depuis l'accueil et la fin de manche Coop |
+| 44 | **12 nouvelles catégories** : Dinosaures, Fleurs & plantes, Maquillage, Personnages de Game of Thrones, Marques de chaussures, Inventions du 20e siècle, Pâtisseries, Spécialités françaises, Oiseaux ; pack Adulte : Marques de cigarettes, Variétés de cannabis, Drogues |
 
 ---
 
