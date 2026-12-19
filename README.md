@@ -344,6 +344,46 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🚬 Marques de cigarettes & tabac | 86 | pack 🔞 Adulte |
 | 🌿 Variétés de cannabis | 108 | pack 🔞 Adulte |
 | 💊 Drogues | 92 | substances et noms d'argot ; pack 🔞 Adulte |
+| 🧀 Fromages | 182 | pack 🍔 Manger & boire |
+| 🍬 Bonbons & confiseries | 152 | pack 🍔 Manger & boire |
+| 🍫 Marques de chocolat & de biscuits | 142 | pack 🍔 Manger & boire |
+| 🍷 Vins & appellations | 240 | pack 🔞 Adulte |
+| 🍝 Pâtes & plats italiens | 145 | pack 🍔 Manger & boire |
+| 🌍 Plats du monde | 217 | pack 🍔 Manger & boire |
+| 🎬 Acteurs & actrices français | 188 | pack 🎬 Films & séries |
+| 🌟 Acteurs & actrices d'Hollywood | 238 | pack 🎬 Films & séries |
+| 📺 Émissions de télé réalité | 87 | pack 🎬 Films & séries |
+| 🌴 Candidats de télé réalité | 98 | pack 🎬 Films & séries |
+| 💍 Seigneur des Anneaux & Hobbit : personnages et lieux | 122 | pack 🦸 Personnages |
+| 🕵️ Films & personnages de James Bond | 92 | pack 🎬 Films & séries |
+| ⚔️ Personnages de Kaamelott | 51 | pack 🦸 Personnages |
+| 🎤 Tubes des années 2000 & 2010 | 180 | pack 🎵 Musique |
+| 🎸 Groupes de rock | 247 | pack 🎵 Musique |
+| 🌐 Sites internet & applis du quotidien | 210 | pack 📱 Internet & créateurs |
+| 🏛️ Monuments du monde | 177 | pack 🌍 Géographie |
+| 🏝️ Îles du monde | 203 | pack 🌍 Géographie |
+| 🐠 Animaux marins & poissons | 177 | pack 🧠 Culture générale |
+| 🦋 Insectes & petites bêtes | 129 | pack 🧠 Culture générale |
+| 🌳 Arbres | 147 | pack 🧠 Culture générale |
+| ⚛️ Éléments chimiques | 118 | pack 🧠 Culture générale |
+| 🦴 Parties du corps & os | 178 | pack 🧠 Culture générale |
+| 👑 Rois, reines & favorites de France | 85 | pack 🧠 Culture générale |
+| 🏀 Joueurs de NBA | 162 | pack ⚽ Sport |
+| 🎾 Joueurs & joueuses de tennis | 135 | pack ⚽ Sport |
+| 🥊 Combattants MMA & boxe | 114 | pack ⚽ Sport |
+| 🏅 Sportifs & sportives français | 179 | pack ⚽ Sport |
+| 😱 Phobies | 98 | pack 🧠 Culture générale |
+| 💀 Façons de mourir | 129 | pack 🎲 Divers |
+| 🛁 Choses dans une salle de bain | 129 | pack 🎲 Divers |
+| 🍳 Choses dans une cuisine | 134 | pack 🎲 Divers |
+| 🧊 Choses dans un frigo | 145 | pack 🍔 Manger & boire |
+| ⚪ Choses rondes | 185 | pack 🎲 Divers |
+| 🔴 Choses rouges | 142 | pack 🎲 Divers |
+| 💸 Choses qui coûtent cher | 200 | pack 🎲 Divers |
+| 🔤 Mots qui commencent par Z ou W | 186 | pack 🎲 Divers |
+| ⛓️ Fétiches & pratiques coquines | 120 | pack 🔞 Adulte |
+| 🍈 Surnoms des seins | 97 | pack 🔞 Adulte |
+| 🛏️ Synonymes de faire l'amour | 103 | pack 🔞 Adulte |
 
 Pour les films : titres **français et anglais** acceptés, sous-titre seul accepté (« Le Soldat de l'hiver »),
 et les suites se disent avec le numéro, en chiffre ou en lettres (« Iron Man 2 » / « Iron Man deux »).
@@ -579,6 +619,7 @@ qui-a-la-plus-grosse/
 | 42 | **Dessins animés** : séries uniquement, ~270 films retirés, ~230 séries des chaînes jeunesse ajoutées (783) ; **Séries d'animation** 209 → 488 ; **Streamers** 193 → 343 et **Streameuses** 156 → 183 (participants du ZEvent, Horty chez les streameuses, Djilsi chez les streamers) ; **Jeux vidéo** 590 → 1 452, **Mangas** 254 → 435, **Animés** 244 → 374 (listes Wikipédia) ; lettres collées aux chiffres reconnues (« Ben10 », « Foot2Rue ») |
 | 43 | **Streamers** : Horty et autres créateurs ajoutés ; **Page « 🏆 Records Coop »** (`records.html`) : record de chaque catégorie avec tous les pseudos de l'équipe, anciens records, « Le plus de records », recherche par catégorie ou pseudo ; liens depuis l'accueil et la fin de manche Coop |
 | 44 | **12 nouvelles catégories** : Dinosaures, Fleurs & plantes, Maquillage, Personnages de Game of Thrones, Marques de chaussures, Inventions du 20e siècle, Pâtisseries, Spécialités françaises, Oiseaux ; pack Adulte : Marques de cigarettes, Variétés de cannabis, Drogues |
+| 45 | **40 nouvelles catégories** : Fromages, Bonbons, Chocolats & biscuits, Pâtes & plats italiens, Plats du monde, Vins, Acteurs français, Acteurs d'Hollywood, Émissions et candidats de télé réalité, Seigneur des Anneaux, James Bond, Kaamelott, Tubes 2000-2010, Groupes de rock, Sites & applis, Monuments, Îles, Animaux marins, Insectes, Arbres, Éléments chimiques, Parties du corps, Rois de France, NBA, Tennis, MMA & boxe, Sportifs français, Phobies, Façons de mourir, Salle de bain, Cuisine, Frigo, Choses rondes / rouges / chères, Mots en Z ou W ; Adulte : Fétiches, Surnoms des seins, Synonymes de faire l'amour |
 
 ---
 
