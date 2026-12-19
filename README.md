@@ -669,6 +669,7 @@ qui-a-la-plus-grosse/
 | 51 | Recherches suite : Humoristes 144 → 299 (catégorie Wikipédia + humoristes femmes), Joueurs NBA 162 → 290 (All-Stars + Français de NBA), Tennis 135 → 188 (vainqueurs de Grand Chelem + Français) |
 | 52 | Recherches suite : Phobies 98 → 230 (liste Wikipédia), Sports de combat 114 → 280 (champions UFC + combattants français), Films Disney 124 → 166, Fruits 143 → 172 (fruits exotiques et oubliés), Insectes 129 → 292 (papillons, coléoptères, libellules, fourmis…) |
 | 53 | Catégories agrandies : Légumes 147 → 328 (variétés, champignons, légumes oubliés), Oiseaux 206 → 444 (espèces européennes et exotiques), Instruments de musique 152 → 383 (instruments du monde, électroniques, percussions), Animaux marins & poissons 177 → 437 (requins, cétacés, coquillages, poissons de mer et d'eau douce) |
+| 54 | Passage de toutes les catégories (1re partie, dans l'ordre du fichier) : 32 catégories agrandies, dont Couleurs 307, Sodas 149, Viennoiseries 138, Ubisoft 232, Alcools 347, Insultes 296, Personnages historiques 429, Animaux 462, Méchants 356, Vêtements 268, Maladies 258, et les 6 catégories de synonymes adultes ; mots trop vagues écartés, variante « ça » de Pennywise retirée (Monstres) |
 
 ---
 
