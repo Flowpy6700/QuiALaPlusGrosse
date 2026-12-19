@@ -344,6 +344,7 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🚬 Marques de cigarettes & tabac | 86 | pack 🔞 Adulte |
 | 🌿 Variétés de cannabis | 108 | pack 🔞 Adulte |
 | 💊 Drogues | 92 | substances et noms d'argot ; pack 🔞 Adulte |
+| 👨‍👩‍👧 Membres de la famille | 130 | père, mère, cousin, belle-sœur, parrain… et l'argot (daron, frérot) ; pack 🧠 Culture générale |
 | 🧀 Fromages | 182 | pack 🍔 Manger & boire |
 | 🍬 Bonbons & confiseries | 152 | pack 🍔 Manger & boire |
 | 🍫 Marques de chocolat & de biscuits | 142 | pack 🍔 Manger & boire |
@@ -620,6 +621,7 @@ qui-a-la-plus-grosse/
 | 43 | **Streamers** : Horty et autres créateurs ajoutés ; **Page « 🏆 Records Coop »** (`records.html`) : record de chaque catégorie avec tous les pseudos de l'équipe, anciens records, « Le plus de records », recherche par catégorie ou pseudo ; liens depuis l'accueil et la fin de manche Coop |
 | 44 | **12 nouvelles catégories** : Dinosaures, Fleurs & plantes, Maquillage, Personnages de Game of Thrones, Marques de chaussures, Inventions du 20e siècle, Pâtisseries, Spécialités françaises, Oiseaux ; pack Adulte : Marques de cigarettes, Variétés de cannabis, Drogues |
 | 45 | **40 nouvelles catégories** : Fromages, Bonbons, Chocolats & biscuits, Pâtes & plats italiens, Plats du monde, Vins, Acteurs français, Acteurs d'Hollywood, Émissions et candidats de télé réalité, Seigneur des Anneaux, James Bond, Kaamelott, Tubes 2000-2010, Groupes de rock, Sites & applis, Monuments, Îles, Animaux marins, Insectes, Arbres, Éléments chimiques, Parties du corps, Rois de France, NBA, Tennis, MMA & boxe, Sportifs français, Phobies, Façons de mourir, Salle de bain, Cuisine, Frigo, Choses rondes / rouges / chères, Mots en Z ou W ; Adulte : Fétiches, Surnoms des seins, Synonymes de faire l'amour |
+| 46 | Catégorie **Membres de la famille** (130) |
 
 ---
 

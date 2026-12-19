@@ -4247,5 +4247,25 @@ pingre`
       faire crac boum, sexer, netflix and chill, faire des cochonneries, cochonneries, faire des bêtises, tagada,
       faire tagada, se donner, s'offrir, connaître au sens biblique, faire le grand saut, passer à l'acte, nique,
       sauter le pas`
+  },
+  {
+    id: "famille", name: "Membres de la famille", emoji: "👨‍👩‍👧",
+    ignore: "famille membre membres",
+    words: `père/papa, mère/maman, fils, fille, frère, sœur/soeur, grand-père/papi/papy/pépé/grand-papa,
+      grand-mère/mamie/mémé/grand-maman/mamy, petit-fils, petite-fille, petits-enfants, arrière-grand-père,
+      arrière-grand-mère, arrière-petit-fils, arrière-petite-fille, arrière-arrière-grand-père, oncle/tonton,
+      tante/tata/tatie, neveu, nièce, cousin, cousine, cousin germain, cousine germaine, cousin issu de germain,
+      petit-cousin, petite-cousine, grand-oncle, grand-tante, petit-neveu, petite-nièce, mari/époux, femme/épouse,
+      conjoint, conjointe, compagnon, compagne, concubin, concubine, fiancé, fiancée, beau-père, belle-mère,
+      beau-frère, belle-sœur/belle-soeur, gendre/beau-fils, belle-fille/bru, beaux-parents, demi-frère,
+      demi-sœur/demi-soeur, frère jumeau/jumeau, sœur jumelle/jumelle, triplés, quadruplés, parrain, marraine,
+      filleul, filleule, parent, enfant, bébé, nourrisson, aîné, aînée, cadet, cadette, benjamin, benjamine,
+      petit dernier, fils unique, fille unique, ancêtre, aïeul, aïeule, aïeux, descendant, descendante, héritier,
+      héritière, orphelin, orpheline, veuf, veuve, divorcé, divorcée, ex-mari, ex-femme, tuteur, tutrice, pupille,
+      enfant adopté, parent adoptif, père adoptif, mère adoptive, famille d'accueil, famille recomposée, quasi-frère,
+      quasi-sœur, famille nombreuse, mère porteuse, papa poule, maman solo, belle-famille, clan, tribu, lignée,
+      dynastie, arbre généalogique, génération, consanguin, utérin, germain, demi-cousin, coparent, nounou, marâtre,
+      parâtre, patriarche, matriarche, fratrie, progéniture, rejeton, marmot, gamin, gamine, môme, daron, daronne,
+      reuf/frérot/frangin, reus/sista/frangine/sœurette`
   }
 ];
