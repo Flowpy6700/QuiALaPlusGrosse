@@ -362,6 +362,29 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🍑 Synonymes de fesses | 67 | pack 🔞 Adulte |
 | 🥜 Synonymes de testicules | 56 | pack 🔞 Adulte |
 | 🔥 Endroits insolites pour faire l'amour | 149 | pack 🔞 Adulte |
+| 🏟️ Villes des Jeux olympiques | 47 | pack 🌍 Géographie |
+| 🚙 Types de voitures | 69 | pack 🎲 Divers |
+| 🪖 Guerres & batailles | 113 | pack 🧠 Culture générale |
+| 💎 Piercings | 66 | pack 🎲 Divers |
+| 🐂 Red Bull & boissons énergisantes | 82 | pack 🍔 Manger & boire |
+| 🚸 Panneaux de signalisation | 108 | pack 🎲 Divers |
+| 💞 Shōjo (mangas & animés) | 83 | pack 🎌 Animés |
+| 💇 Coupes de cheveux & coiffures | 105 | pack 🎲 Divers |
+| 💰 Monnaies du monde | 122 | pack 🧠 Culture générale |
+| 🗽 États des États-Unis | 55 | pack 🌍 Géographie |
+| 🍿 Genres de films | 109 | pack 🎬 Films & séries |
+| ☕ Cafés | 89 | pack 🍔 Manger & boire |
+| 🌹 Parfums | 133 | pack 🛍️ Marques |
+| 🥣 Céréales du petit-déjeuner | 77 | pack 🍔 Manger & boire |
+| 👜 Marques de luxe | 140 | pack 🛍️ Marques |
+| 🏋️ Exercices de musculation & sport | 123 | pack ⚽ Sport |
+| 🚇 Stations de métro parisien | 275 | pack 🌍 Géographie |
+| 🔫 Armes à feu | 116 | pack 🎲 Divers |
+| 👹 Démons & entités démoniaques | 116 | pack 🧠 Culture générale |
+| 🔌 Appareils électroniques | 145 | pack 🎲 Divers |
+| 😂 Humoristes | 144 | pack 🎬 Films & séries |
+| 🎢 Attractions Disney | 98 | pack 🎬 Films & séries |
+| 📱 Marques & modèles de téléphones | 101 | pack 🛍️ Marques |
 | 🧀 Fromages | 182 | pack 🍔 Manger & boire |
 | 🍬 Bonbons & confiseries | 152 | pack 🍔 Manger & boire |
 | 🍫 Marques de chocolat & de biscuits | 142 | pack 🍔 Manger & boire |
@@ -641,6 +664,7 @@ qui-a-la-plus-grosse/
 | 46 | Catégorie **Membres de la famille** (130) |
 | 47 | **17 nouvelles catégories** : Parfums de glace, Monstres, Marvel, DC, Villes du monde, Unités de mesure, Choses longues/molles/qui piquent, Vacances, École, Supermarché, Au lit, Jeux de récré, + 3 adultes |
 | 48 | **Noms japonais** mieux reconnus quand le micro les coupe (« kaka chi », « tsou na dé », « chan ks ») dans Animés, Mangas, One Piece, Naruto, Dragon Ball, Pokémon ; variantes ajoutées (One Piece, Bleach, Death Note, Mewtwo…) ; « je sais pas » ne valide plus Saï ; **mots non reconnus** envoyés en ligne (catégorie + texte, sans pseudo) et page `missed.html` pour compléter les listes |
+| 49 | **23 nouvelles catégories** : Villes des JO, Types de voitures, Guerres & batailles, Piercings, Red Bull & boissons énergisantes, Panneaux, Shōjo, Coupes de cheveux, Monnaies, États des USA, Genres de films, Cafés, Parfums, Céréales, Marques de luxe, Musculation, Métro parisien, Armes à feu, Démons, Appareils électroniques, Humoristes, Attractions Disney, Téléphones |
 
 ---
 
