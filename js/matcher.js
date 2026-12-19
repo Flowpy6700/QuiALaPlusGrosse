@@ -193,6 +193,10 @@
       for (const list of byKey.values()) if (list.length > 1) for (const w of list) groups.set(w, list);
     }
     const ignore = new Set(baseNormalize(category.ignore || "").split(" ").filter(Boolean));
+    // mots de liaison qu'on accepte quand même comme réponse dans cette catégorie
+    // (« allow: "bref" » pour la série Bref, « allow: "*" » pour les Mots de 3 lettres : les, que, pas…)
+    const allowAll = String(category.allow || "").trim() === "*";
+    const allow = new Set(allowAll ? [] : baseNormalize(category.allow || "").split(" ").filter(Boolean));
     // noms japonais (category.lang === "ja") : empreinte sans le e final, que le japonais prononce
     // (« tsou na dé » = Tsunade, « saso ké » = Sasuke) ; sert au recollage des morceaux
     let jaPhon = null;
@@ -200,7 +204,7 @@
       jaPhon = new Map();
       for (const [k, w] of phon) { const j = k.replace(/e$/, ""); if (j.length < 3) continue; if (!jaPhon.has(j)) jaPhon.set(j, w); else if (jaPhon.get(j) !== w) jaPhon.set(j, null); }
     }
-    return { ignore, stopForms, index, exact, keys, phon, phonKeys, compact, compactKeys, groups, jaPhon, maxLen: Math.min(maxLen, 12), size: entries.length };
+    return { ignore, allow, allowAll, stopForms, index, exact, keys, phon, phonKeys, compact, compactKeys, groups, jaPhon, maxLen: Math.min(maxLen, 12), size: entries.length };
   }
 
   function lookupExact(idx, toks) {
@@ -333,7 +337,7 @@
         if (found && n >= 2 && !lookupExact(idx, toks) && lookupExact(idx, [toks[0]])) found = null;
         // un mot de liaison seul (« de », « mais », « car », « ok ») ne valide une réponse que si l'accent
         // fait la différence et a bien été entendu (« dé », « maïs ») ; sinon c'est juste la phrase du joueur
-        if (found && n === 1 && FUNCTION_WORDS.has(toks[0])) {
+        if (found && n === 1 && FUNCTION_WORDS.has(toks[0]) && !idx.allowAll && !(idx.allow && idx.allow.has(toks[0]))) {
           const forms = idx.stopForms && idx.stopForms.get(toks[0]);
           if (!(forms && accOk && forms.has(acc[i]))) found = null;
         }
