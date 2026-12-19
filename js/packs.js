@@ -4,7 +4,7 @@
  * Le pack "adulte" est décoché par défaut (voir host.js).
  */
 window.QALPG_PACKS = [
-  { id: "jeux-video", name: "Jeux vidéo", emoji: "🎮", cats: ["jeux-video-tous", "ubisoft", "rockstar", "call-of-duty", "jeux-nintendo", "pokemon", "heros-jeux-video", "lol", "valorant", "consoles"] },
+  { id: "jeux-video", name: "Jeux vidéo", emoji: "🎮", cats: ["jeux-video-tous", "ubisoft", "rockstar", "call-of-duty", "jeux-star-wars", "jeux-nintendo", "pokemon", "heros-jeux-video", "lol", "valorant", "consoles"] },
   { id: "films-series", name: "Films", emoji: "🎬", cats: ["films-marvel", "films-dc", "films-pixar", "films-disney", "films-animation", "films-horreur", "comedies-fr", "star-wars-films", "james-bond-films", "genres-films", "acteurs-fr", "acteurs-hollywood"] },
   { id: "series-tele", name: "Séries & télé", emoji: "📺", cats: ["series-tv", "netflix", "series-animation", "dessins-animes-enfance", "tele-realite", "candidats-tele-realite", "chaines-tv", "humoristes"] },
   { id: "animes", name: "Animés", emoji: "🎌", cats: ["animes", "mangas", "one-piece", "naruto", "dragon-ball", "shojo"] },

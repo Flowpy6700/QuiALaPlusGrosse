@@ -674,6 +674,7 @@ qui-a-la-plus-grosse/
 | 56 | Passage de toutes les catégories (3e partie) : 22 catégories agrandies, dont Inventions 271, Pâtisseries 226, Spécialités françaises 335, Bonbons 217, Chocolat & biscuits 217, Plats du monde 299, Acteurs d'Hollywood 305, Émissions de télé réalité 190, James Bond 152, Tubes 2000-2010 285, Groupes de rock 326, Sites internet 295, Monuments 237, Îles 276, Rois & reines 150, Sportifs français 263 |
 | 57 | Passage complet des catégories, 4e partie : 54 catégories agrandies (+4 409 réponses), dont Villes du monde, Séries d'animation, Appareils électroniques, Cigarettes, Cannabis, Mèmes, Armes à feu, Monstres |
 | 58 | Rangement des catégories : Star Wars, James Bond et Seigneur des Anneaux séparés en personnages / films / lieux (6 nouvelles catégories) ; Séries d'animation réservée aux ados & adultes, sans doublon avec les Dessins animés ; nouveaux packs Séries & télé, Univers & sagas, Nature & animaux, Objets & choses du quotidien ; Piercings et Choses qu'on fait au lit passent en Adulte |
+| 59 | Jeux vidéo Star Wars : nouvelle catégorie (59 jeux) dans le pack Jeux vidéo ; Star Wars : films & séries ne contient plus les jeux |
 
 ---
 
