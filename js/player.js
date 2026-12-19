@@ -254,7 +254,7 @@
     return `<div class="center-stack">
       <h2>✅ Tu es dans la partie !</h2>
       <p>En attente du lancement par l'hôte…</p>
-      ${S.mode && S.mode !== "classic" ? `<p class="big-label">${{ duo: "⚔️ Duo — enchères", race: "🏁 Duo — en même temps", coop: "🤝 Coop" }[S.mode] || ""}</p>` : ""}
+      ${S.mode && S.mode !== "classic" ? `<p class="big-label">${{ duo: "⚔️ Duo — enchères", race: "🏁 Duo — en même temps", coop: "🤝 Coop", solo: "🎯 Solo" }[S.mode] || ""}</p>` : ""}
       ${teamMode() && me() ? `<p>Ton équipe : <b>${TEAMS[me().team] || "?"}</b> <span class="muted small">(l'hôte peut te changer d'équipe)</span></p>` : ""}
       <ul class="player-list compact">${S.players.map(p => `<li class="${p.id === pid ? "me" : ""}">${p.local ? "🖥️" : "📱"} ${esc(p.name)}${teamMode() && TEAMS[p.team] ? " " + TEAMS[p.team].slice(0, 2) : ""}</li>`).join("")}</ul>
       <form id="renameForm" class="row"><input id="renameInput" maxlength="20" value="${esc(myName)}" placeholder="Pseudo"><button class="btn small">✏️ Renommer</button></form>
@@ -366,7 +366,7 @@
 
   function vCountdown() {
     const amCh = amSpeaker();
-    const label = S.mode === "coop" ? `🤝 Tous ensemble : un max de mots !${S.target ? ` Record : <b>${S.target}</b>${S.recordBy ? ` (${esc(S.recordBy)})` : ""}` : ""}`
+    const label = (S.mode === "coop" || S.mode === "solo") ? `${S.mode === "solo" ? "🎯 Solo" : "🤝 Tous ensemble"} : un max de mots !${S.target ? ` Record : <b>${S.target}</b>${S.recordBy ? ` (${esc(S.recordBy)})` : ""}` : ""}`
       : S.mode === "race" ? `🏁 ${TEAMS[myGroup()] || ""} : un max de mots, plus que l'autre équipe !`
       : amCh ? `C'est ${S.mode === "duo" ? "ton équipe" : "toi"} ! Cite${S.mode === "duo" ? "z" : ""} <b>${S.target}</b> mots !`
       : `<b>${esc(nameOf(S.challenger))}</b> doit citer <b>${S.target}</b> mots`;
@@ -402,14 +402,14 @@
     const amCh = amSpeaker();
     const mine = (r) => amCh && myGroup() === (r.g || "main");      // mot de ma liste : je ne vote pas dessus
     const count = S.mode === "race" ? groupCount(myGroup()) : S.found.filter(f => !f.removed).length;
-    const head = S.mode === "coop" ? `🤝 L'équipe : ${count} mot(s) validé(s)`
+    const head = (S.mode === "coop" || S.mode === "solo") ? `🤝 L'équipe : ${count} mot(s) validé(s)`
       : S.mode === "race" ? `${TEAMS.A} : ${groupCount("A")} · ${TEAMS.B} : ${groupCount("B")}`
       : `<b>${esc(nameOf(S.challenger))}</b> : ${count} mot(s) validé(s) pour ${S.target} annoncé(s)`;
-    const list = S.rejected.filter(r => S.mode !== "coop");
+    const list = S.rejected.filter(r => !(S.mode === "coop" || S.mode === "solo"));
     return `${catTitle()}
       <div class="review-head"><div>${head}</div></div>
       <h3>🗳️ Mots non reconnus</h3>
-      ${S.mode === "coop" ? `<p class="hint">L'hôte accepte ou refuse les mots non reconnus.</p>`
+      ${(S.mode === "coop" || S.mode === "solo") ? `<p class="hint">L'hôte accepte ou refuse les mots non reconnus.</p>`
         : amCh ? `<p class="hint">${S.mode === "race" ? "Vote sur les mots de l'autre équipe ! Elle vote sur les vôtres." : "Les autres joueurs votent pour accepter ou non tes mots…"}</p>` : `<p class="hint">Ce mot compte-t-il ? Vote !</p>`}
       <div class="vote-list phone">${list.map(r => {
         const my = r.votes[pid];
@@ -428,9 +428,9 @@
 
   function vRoundEnd() {
     const r = S.result;
-    if (r.mode === "coop") return `<div class="center-stack">
+    if ((r.mode === "coop" || r.mode === "solo")) return `<div class="center-stack">
       <div class="result ${r.success ? "win" : "lose"}"><div class="result-emoji">${r.newRecord ? "🔥" : "🤝"}</div>
-        <div class="result-text">L'équipe a cité <b>${r.count}</b> mot(s)</div>
+        <div class="result-text">${r.mode === "solo" ? "Tu as cité" : "L'équipe a cité"} <b>${r.count}</b> mot(s)</div>
         <div class="result-delta">${r.newRecord ? (r.record ? `Nouveau record ! (ancien : ${r.record}${r.recordBy ? ` par ${esc(r.recordBy)}` : ""})` : "Premier record !") : `Record : ${r.record}${r.recordBy ? ` par ${esc(r.recordBy)}` : ""}`}</div>
         ${r.newRecord && r.saved ? `<div class="muted small">🌍 Record enregistré en ligne</div>` : ""}</div>
       ${scores()}</div>`;
@@ -455,7 +455,7 @@
       const ts = S.teamScores || { A: 0, B: 0 };
       return `<ol class="final-list">${["A", "B"].sort((a, b) => ts[b] - ts[a]).map(t => `<li class="${me() && me().team === t ? "me" : ""}">${TEAMS[t]} — <b>${ts[t]}</b> pts</li>`).join("")}</ol>`;
     }
-    if (S.mode === "coop") return `<p class="big-label">🤝 Total de l'équipe : <b>${S.coopTotal || 0}</b></p>`;
+    if ((S.mode === "coop" || S.mode === "solo")) return `<p class="big-label">🤝 Total de l'équipe : <b>${S.coopTotal || 0}</b></p>`;
     const sorted = S.players.slice().sort((a, b) => b.score - a.score);
     return `<ol class="final-list">${sorted.map(p => `<li class="${p.id === pid ? "me" : ""}">${esc(p.name)} — <b>${p.score}</b> pts</li>`).join("")}</ol>`;
   }
@@ -467,7 +467,7 @@
       return `<div class="center-stack"><h2>🏆 Fin de la partie</h2>
         <div class="big-label">${ts.A === ts.B ? "🤝 Égalité !" : ts[mine] > ts[other] ? "🥇 Ton équipe a la plus grosse !" : "😢 L'autre équipe l'emporte"}</div>${scores()}</div>`;
     }
-    if (S.mode === "coop") return `<div class="center-stack"><h2>🤝 Fin de la partie</h2>${scores()}</div>`;
+    if ((S.mode === "coop" || S.mode === "solo")) return `<div class="center-stack"><h2>🤝 Fin de la partie</h2>${scores()}</div>`;
     const sorted = S.players.slice().sort((a, b) => b.score - a.score);
     const rank = sorted.findIndex(p => p.id === pid) + 1;
     return `<div class="center-stack">

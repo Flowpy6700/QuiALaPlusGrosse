@@ -6,7 +6,7 @@
  * phases  : les 5 semaines de test (du lundi au dimanche, dates au format AAAA-MM-JJ).
  */
 window.QALPG_PLAYTEST = {
-  testers: ["Coco Mojoo", "Flowpy Cataplexie", "Justhoo", "Marzo", "Mustaflux", "Nogyrone", "Rafy", "Taiyô"],
+  testers: ["Coco Mojoo", "Fawell", "Flowpy Cataplexie", "Justhoo", "Marzo", "Mustaflux", "Nogyrone", "Rafy", "Taiyô"],
   phases: [
     { n: 1, start: "2026-12-28", end: "2027-01-03" },
     { n: 2, start: "2027-01-04", end: "2027-01-10" },

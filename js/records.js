@@ -1,7 +1,7 @@
 /*
  * Page « Records » : les meilleurs scores de tous les modes, avec des filtres.
  * Sources (Supabase) :
- *  - game_records  : chaque manche jouée (classique, duo, duo en même temps, coop) avec la durée ;
+ *  - game_records  : chaque manche jouée (classique, duo, duo en même temps, coop, solo) avec la durée ;
  *  - daily_scores  : les parties du Défi du jour (60 secondes) ;
  *  - coop_records  : les anciens records coop (avant game_records, durée inconnue).
  */
@@ -21,6 +21,7 @@
     duo: { emoji: "⚔️", name: "Duo — enchères" },
     race: { emoji: "🏁", name: "Duo — en même temps" },
     coop: { emoji: "🤝", name: "Coop" },
+    solo: { emoji: "🎯", name: "Solo" },
     daily: { emoji: "📅", name: "Défi du jour" },
   };
   const DAILY_DURATION = 60;

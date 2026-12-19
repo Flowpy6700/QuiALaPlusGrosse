@@ -116,6 +116,7 @@ Le mode se choisit dans le salon, **en haut du bloc des joueurs et du QR code** 
 | ⚔️ **Duo — enchères** | 2 équipes (🔴 / 🔵) surenchérissent à tour de rôle ; n'importe quel membre de l'équipe peut annoncer ou dire stop ; l'équipe gagnante cite les mots **à deux**, sur une liste commune | même barème, pour toute l'équipe |
 | 🏁 **Duo — en même temps** | pas d'enchères : les 2 équipes parlent **en même temps** sur **la même catégorie**, chacune sa liste (un même mot peut compter pour les deux) ; chaque équipe vote sur les mots non reconnus de l'autre | 1 mot validé = 1 point ; l'équipe qui a le plus de points à la fin gagne |
 | 🤝 **Coop** | **3 joueurs maximum** (un 4e téléphone est refusé), tous parlent en même temps sur une liste commune ; l'hôte valide les mots non reconnus (✔️ / ✖️) | 1 mot = 1 point pour l'équipe ; **record par catégorie** gardé sur l'écran principal |
+| 🎯 **Solo** | **1 joueur**, sans enchères : il cite un maximum de mots dans la catégorie avant la fin du chrono ; l'hôte valide les mots non reconnus | 1 mot = 1 point ; **record solo par catégorie** (sur ce PC et en ligne, page Records) |
 | 📅 **Défi du jour** | page à part (`daily.html`), en solo, voir plus bas | nombre de mots cités |
 
 - **Nombre de joueurs** : Coop **3 max**, Duo (les deux variantes) **4 max** (2 contre 2), Classique sans limite. Un mode qui a trop de joueurs est **grisé** dans le salon, et un téléphone de trop reçoit « La partie est complète » (`MODE_MAX` dans `js/host.js`).
@@ -233,7 +234,7 @@ Chaque manche terminée envoie son score (catégories intégrées seulement) dan
 create table game_records (
   id bigint generated always as identity primary key,
   created_at timestamptz not null default now(),
-  mode text not null check (mode in ('classique', 'duo', 'race', 'coop')),
+  mode text not null check (mode in ('classique', 'duo', 'race', 'coop', 'solo')),
   category text not null check (char_length(category) <= 80),
   count smallint not null check (count between 1 and 500),
   duration smallint not null check (duration between 5 and 600),
@@ -246,6 +247,13 @@ alter table game_records enable row level security;
 create policy "lire les scores des manches" on game_records for select using (true);
 create policy "ajouter le score d'une manche" on game_records for insert with check (true);
 grant select, insert on game_records to anon;
+```
+
+Si la table a été créée avant le mode Solo (v63), autorise la valeur `solo` :
+
+```sql
+alter table game_records drop constraint game_records_mode_check;
+alter table game_records add constraint game_records_mode_check check (mode in ('classique', 'duo', 'race', 'coop', 'solo'));
 ```
 
 ## 🌐 Héberger le jeu sur GitHub Pages (gratuit)
@@ -766,6 +774,7 @@ qui-a-la-plus-grosse/
 | 60 | 9 nouvelles catégories : Jeux mobiles (277), Personnages Pixar (240), Séries françaises (216), Mots qui commencent par Q / K / X / Y, Mots de 3 lettres (251, petits mots comme « les », « que », « pas » acceptés), Mots qui finissent par -ette ; nouveau pack Lettres & mots ; nouvelle option « allow » par catégorie (Bref compte dans Séries françaises) |
 | 61 | Page Playtest (playtest.html) : 5 phases d'une semaine (28 déc. → 31 janv.), tableau catégories × phases coloré 🟢🟠🔴, formulaire de retour guidé, détails par case et synthèse copiable ; table Supabase playtest_feedback |
 | 62 | Page Records pour tous les modes (Classique, Duo, Duo en même temps, Coop, Défi du jour) avec durée en secondes, filtres mode / pack / durée / recherche ; chaque manche enregistre son score (table game_records) ; Playtest : pseudos des 8 testeurs (ordre alphabétique), « Je suis » + réservation d'une case en un clic (📌) et possibilité de la libérer (table playtest_claims) ; captures d'écran et « ce que le micro a écrit » dans le formulaire (bucket Storage playtest) ; consignes « Comment tester » réécrites (s'enregistrer, réessayer un mot, capturer l'écran de fin) |
+| 63 | Nouveau mode 🎯 Solo : un seul joueur, sans enchères, un maximum de mots dans la catégorie, record solo par catégorie (sur ce PC et en ligne, table game_records) ; filtre Solo sur la page Records ; Playtest : ajout du testeur Fawell |
 
 ---
 

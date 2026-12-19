@@ -150,13 +150,22 @@
     duo: { name: "⚔️ Duo — enchères", desc: "2 équipes surenchérissent, l'équipe gagnante parle à deux (liste commune)" },
     race: { name: "🏁 Duo — en même temps", desc: "Les 2 équipes parlent en même temps, chacune sa liste : l'équipe qui a le plus de points gagne" },
     coop: { name: "🤝 Coop", desc: "3 joueurs max, tous ensemble sur une liste commune : battez votre record" },
+    solo: { name: "🎯 Solo", desc: "Tout seul : un max de mots dans la catégorie, bats ton record" },
   };
   const TEAMS = { A: { name: "Équipe Rouge", emoji: "🔴" }, B: { name: "Équipe Bleue", emoji: "🔵" } };
   // nombre maximum de joueurs par mode (le Classique n'a pas de limite)
-  const MODE_MAX = { coop: 3, duo: 4, race: 4 };
+  const MODE_MAX = { coop: 3, duo: 4, race: 4, solo: 1 };
+  // Solo = même déroulement que la Coop (pas d'enchères, une liste, un record à battre), avec ses propres records
+  const isCoop = () => S.mode === "coop" || S.mode === "solo";
+  const isCoopRes = (r) => !!r && (r.mode === "coop" || r.mode === "solo");
   const maxOf = (mode) => MODE_MAX[mode] || Infinity;
   const LS_COOP = "qalpg-coop-records";
-  const coopRecords = safeJSON(localStorage.getItem(LS_COOP)) || {};   // catId -> nombre (ancien format) ou { count, names, at }
+  const coopRecords = safeJSON(localStorage.getItem(LS_COOP)) || {};
+  const LS_SOLO = "qalpg-solo-records";
+  const soloRecords = safeJSON(localStorage.getItem(LS_SOLO)) || {};
+  const recStore = () => S.mode === "solo" ? soloRecords : coopRecords;
+  const saveRecStore = () => S.mode === "solo" ? localStorage.setItem(LS_SOLO, JSON.stringify(soloRecords)) : localStorage.setItem(LS_COOP, JSON.stringify(coopRecords));
+  const onKey = (catId) => (S.mode === "solo" ? "solo|" : "") + catId;   // catId -> nombre (ancien format) ou { count, names, at }
   const recCount = (r) => !r ? 0 : typeof r === "number" ? r : r.count || 0;
   const recNames = (r) => r && typeof r === "object" ? r.names || "" : "";
 
@@ -173,13 +182,16 @@
   }
   async function fetchCoopRecord(catId) {
     if (!REC_API || !isBuiltinCat(catId)) return;
+    const solo = S.mode === "solo", key = onKey(catId);
     try {
-      const res = await fetch(`${REC_API}?select=count,names,created_at&category=eq.${encodeURIComponent(catId)}&order=count.desc,created_at.asc&limit=1`, { headers: recHeaders() });
+      const url = solo ? `${GAME_API}?select=count,names,created_at&mode=eq.solo&category=eq.${encodeURIComponent(catId)}&order=count.desc,created_at.asc&limit=1`
+        : `${REC_API}?select=count,names,created_at&category=eq.${encodeURIComponent(catId)}&order=count.desc,created_at.asc&limit=1`;
+      const res = await fetch(url, { headers: recHeaders() });
       if (!res.ok) return;
       const rows = await res.json();
-      onlineRec[catId] = rows[0] || null;
+      onlineRec[key] = rows[0] || null;
       // chargé pendant le décompte ou le défi : on met l'objectif à jour
-      if (S.mode === "coop" && S.category && S.category.id === catId && ["countdown", "challenge"].includes(S.phase)) { setCoopTarget(); update(); }
+      if (isCoop() && S.category && S.category.id === catId && ["countdown", "challenge"].includes(S.phase)) { setCoopTarget(); update(); }
     } catch (_) {}
   }
   async function saveCoopRecordOnline(catId, count, names, players) {
@@ -193,13 +205,13 @@
   }
   /* ---------- Scores de toutes les manches (page Records : classique, duo, coop…) ---------- */
   const GAME_API = CFG.supabaseUrl && CFG.supabaseKey ? CFG.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/game_records" : "";
-  const MODE_DB = { classic: "classique", duo: "duo", race: "race", coop: "coop" };
+  const MODE_DB = { classic: "classique", duo: "duo", race: "race", coop: "coop", solo: "solo" };
   function saveGameRecord(count, names, players, team) {
-    if (!GAME_API || !S.category || !isBuiltinCat(S.category.id) || !(count >= 1) || !MODE_DB[S.mode]) return;
+    if (!GAME_API || !S.category || !isBuiltinCat(S.category.id) || !(count >= 1) || !MODE_DB[S.mode]) return Promise.resolve(false);
     const body = { mode: MODE_DB[S.mode], category: S.category.id, count: Math.min(count, 500),
       duration: Math.max(5, Math.min(600, S.curDuration || S.duration || 60)), names: String(names || "?").slice(0, 120),
       players: Math.max(1, Math.min(20, players || 1)), team: team || null, device: deviceId() };
-    fetch(GAME_API, { method: "POST", headers: Object.assign(recHeaders(), { Prefer: "return=minimal" }), body: JSON.stringify(body) }).catch(() => {});
+    return fetch(GAME_API, { method: "POST", headers: Object.assign(recHeaders(), { Prefer: "return=minimal" }), body: JSON.stringify(body) }).then(r => r.ok).catch(() => false);
   }
   /* ---------- Mots non reconnus : envoyés en ligne pour améliorer les listes ----------
      Seulement la catégorie et le texte écrit par la reconnaissance vocale (pas de pseudo). */
@@ -231,17 +243,17 @@
   }
   /** Record à battre : le meilleur entre celui de ce PC et le record en ligne. */
   function setCoopTarget() {
-    const id = S.category.id, loc = coopRecords[id], on = onlineRec[id];
+    const id = S.category.id, loc = recStore()[id], on = onlineRec[onKey(id)];
     if (on && on.count >= recCount(loc)) { S.target = on.count; S.recordBy = on.names; S.recordOnline = true; }
     else { S.target = recCount(loc); S.recordBy = recNames(loc); S.recordOnline = false; }
   }
   const isTeamMode = () => S.mode === "duo" || S.mode === "race";
   const isTeamId = (id) => id === "A" || id === "B";
   const teamLabel = (t) => TEAMS[t] ? `${TEAMS[t].emoji} ${TEAMS[t].name}` : "?";
-  const nameOf = (id) => isTeamId(id) ? teamLabel(id) : id === "coop" ? "L'équipe" : id === "race" ? "Les deux équipes" : (P(id) || {}).name || "?";
+  const nameOf = (id) => isTeamId(id) ? teamLabel(id) : id === "coop" ? "L'équipe" : id === "solo" ? ((S.players.find(isActive) || {}).name || "Solo") : id === "race" ? "Les deux équipes" : (P(id) || {}).name || "?";
   /** Joueurs (actifs) derrière une clé : un joueur, une équipe, ou tout le monde. */
   const members = (key) => isTeamId(key) ? S.players.filter(p => p.team === key && isActive(p)).map(p => p.id)
-    : (key === "coop" || key === "race") ? S.players.filter(isActive).map(p => p.id) : [key];
+    : (key === "coop" || key === "race" || key === "solo") ? S.players.filter(isActive).map(p => p.id) : [key];
   /** Qui enchérit pour ce joueur : lui-même, ou son équipe en duo. */
   const bidKey = (pid) => S.mode === "duo" ? (P(pid) || {}).team : pid;
   /** Liste de mots d'un joueur pendant le défi : une par équipe en « race », une seule sinon. */
@@ -448,7 +460,7 @@
     if (!enabledCats().length) { alert("Coche au moins une catégorie (ou un pack) pour lancer la partie."); return; }
     const ready = S.players.filter(isActive);
     S.mode = MODES[settings.mode] ? settings.mode : "classic";
-    if (S.mode === "coop") {
+    if (isCoop()) {
       if (!ready.length) { alert("Ajoute au moins un joueur pour lancer la partie."); return; }
     } else if (ready.length < 2) { alert("Il faut au moins 2 joueurs (locaux ou connectés) pour lancer la partie."); return; }
     if (ready.length > maxOf(S.mode)) { alert(`${MODES[S.mode].name} : ${maxOf(S.mode)} joueurs maximum (retire des joueurs avec ✖).`); return; }
@@ -485,7 +497,7 @@
     clearTimers();
     stopLocalMic();
     const active = S.players.filter(isActive);
-    if (active.length < (S.mode === "coop" ? 1 : 2) || (isTeamMode() && !(members("A").length && members("B").length))) {
+    if (active.length < (isCoop() ? 1 : 2) || (isTeamMode() && !(members("A").length && members("B").length))) {
       alert("Plus assez de joueurs connectés. Retour au salon."); goLobby(); return;
     }
     S.round++;
@@ -511,7 +523,7 @@
     currentCat = cat;
     index = M.buildIndex(cat);
     S.category = { id: cat.id, name: cat.name, emoji: cat.emoji || "🎯", size: index.size };
-    if (S.mode === "coop") fetchCoopRecord(cat.id);
+    if (isCoop()) fetchCoopRecord(cat.id);
     if (!S.usedCats.includes(cat.id)) S.usedCats.push(cat.id);
   }
 
@@ -664,7 +676,7 @@
 
   function startBidding() {
     // coop et « en même temps » : pas d'enchères, tout le monde parle
-    if (S.mode === "coop" || S.mode === "race") { startCountdown(S.mode); return; }
+    if (isCoop() || S.mode === "race") { startCountdown(S.mode); return; }
     S.order = S.order.filter(id => !S.banned.includes(id));
     S.phase = "bidding";
     setBidder(S.order[0]);
@@ -758,7 +770,7 @@
   function startCountdown(pid) {
     S.challenger = pid; S.target = S.highestBid; S.currentBidder = null; S.bidRemaining = null;
     S.speakers = members(pid); S.flushed = [];
-    if (S.mode === "coop") setCoopTarget();   // objectif = record à battre (ce PC ou en ligne)
+    if (isCoop()) setCoopTarget();   // objectif = record à battre (ce PC ou en ligne)
     if (S.mode === "race") S.target = 0;
     // jokers révélés au début du défi
     const m = mods || newMods();
@@ -975,7 +987,7 @@
   function finalizeRound() {
     if (S.phase !== "review") return;
     logMisses();
-    if (S.mode === "coop" || S.mode === "race") { finalizeTogether(); return; }
+    if (isCoop() || S.mode === "race") { finalizeTogether(); return; }
     const count = validCount();
     const success = count >= S.target;
     const ch = S.challenger;
@@ -1040,19 +1052,24 @@
   /** Coop / deux équipes en même temps : chaque mot validé = 1 point (pas d'annonce). */
   function finalizeTogether() {
     let res;
-    if (S.mode === "coop") {
+    if (isCoop()) {
       const count = validCount();
       const prev = S.target || 0, prevBy = S.recordBy || "";
       const newRecord = count > prev;
       const names = S.speakers.map(id => nameOf(id)).join(", ");
       if (newRecord) {
-        coopRecords[S.category.id] = { count, names, at: Date.now() }; localStorage.setItem(LS_COOP, JSON.stringify(coopRecords));
-        saveCoopRecordOnline(S.category.id, count, names, S.speakers.length).then(ok => { if (S.result && S.result.mode === "coop") { S.result.saved = ok; update(); } });
+        recStore()[S.category.id] = { count, names, at: Date.now() }; saveRecStore();
+        if (isCoop()) saveCoopRecordOnline(S.category.id, count, names, S.speakers.length).then(ok => { if (isCoopRes(S.result)) { S.result.saved = ok; update(); } });
       }
-      saveGameRecord(count, names, S.speakers.length);
+      const mode = S.mode;
+      saveGameRecord(count, names, S.speakers.length).then(ok => {
+        if (mode !== "solo" || !newRecord) return;
+        if (ok) onlineRec["solo|" + S.category.id] = { count, names };
+        if (isCoopRes(S.result)) { S.result.saved = ok; update(); }
+      });
       S.coopTotal += count;
       S.players.forEach(p => { if (isSpeaker(p.id)) p.score += count; });
-      res = { mode: "coop", count, record: prev, recordBy: prevBy, names, newRecord, success: newRecord || !prev, online: !!REC_API && isBuiltinCat(S.category.id) };
+      res = { mode: S.mode, count, record: prev, recordBy: prevBy, names, newRecord, success: newRecord || !prev, online: !!REC_API && isBuiltinCat(S.category.id) };
     } else {
       const counts = { A: validCount("A"), B: validCount("B") };
       ["A", "B"].forEach(t => { const ids = S.players.filter(p => p.team === t && isActive(p)).map(p => p.id);
@@ -1202,7 +1219,7 @@
     }).join("")
       + `<a class="mode-btn" href="daily.html">📅 Défi du jour <span class="muted small">(solo)</span></a>`);
     $("#jokerRow").classList.toggle("hidden", S.mode !== "classic");
-    $("#bidRow").classList.toggle("hidden", S.mode === "coop" || S.mode === "race");
+    $("#bidRow").classList.toggle("hidden", isCoop() || S.mode === "race");
     renderInto($("#playerList"), S.players.length ? S.players.map(p => `
       <li class="${isActive(p) ? "" : "off"}">
         <span class="pname">${p.local ? "🖥️" : "📱"} ${esc(p.name)}</span>
@@ -1305,8 +1322,8 @@
         </li>`).join("")}</ol>`);
       return;
     }
-    if (S.mode === "coop") {
-      renderInto($("#scoreboard"), `<h3>🤝 Total de l'équipe</h3><div class="bid-value">${S.coopTotal}</div>
+    if (isCoop()) {
+      renderInto($("#scoreboard"), `<h3>${S.mode === "solo" ? "🎯 Ton total" : "🤝 Total de l'équipe"}</h3><div class="bid-value">${S.coopTotal}</div>
         <ol>${S.players.map(p => `<li class="${isActive(p) ? "" : "off"}"><span>${icon(p)} ${esc(p.name)}${extra(p)}</span></li>`).join("")}</ol>`);
       return;
     }
@@ -1447,7 +1464,7 @@
 
   function viewCountdown() {
     const hm = speakersOnHostMic().length, phones = S.speakers.length - hm;
-    const label = S.mode === "coop" ? `🤝 Tous ensemble : un max de mots !${S.target ? ` Record à battre : <b>${S.target}</b>${S.recordBy ? ` (${S.recordOnline ? "🌍 " : ""}${esc(S.recordBy)})` : ""}` : ""}`
+    const label = isCoop() ? `${S.mode === "solo" ? "🎯 Solo" : "🤝 Tous ensemble"} : un max de mots !${S.target ? ` Record à battre : <b>${S.target}</b>${S.recordBy ? ` (${S.recordOnline ? "🌍 " : ""}${esc(S.recordBy)})` : ""}` : ""}`
       : S.mode === "race" ? `🏁 ${teamLabel("A")} contre ${teamLabel("B")} : un max de mots !`
       : `<b>${esc(nameOf(S.challenger))}</b> doit citer <b>${S.target}</b> mots !${S.mode === "duo" ? " (à deux)" : ""}`;
     return `<div class="center-stack">
@@ -1482,7 +1499,7 @@
         ${label ? `<div class="muted">${label}</div>` : ""}
         <div class="count">${count}${S.target ? `<span>/${S.target}</span>` : ""}</div>
         ${S.target ? `<div class="bar"><div style="width:${pct}%"></div></div>` : ""}
-        ${S.target && count >= S.target ? `<div class="reached-label">${S.mode === "coop" ? "🔥 Record battu ! Continuez !" : "🎉 Objectif atteint ! Chaque mot en plus vaut 2 points"}</div>` : ""}
+        ${S.target && count >= S.target ? `<div class="reached-label">${isCoop() ? "🔥 Record battu ! Continuez !" : "🎉 Objectif atteint ! Chaque mot en plus vaut 2 points"}</div>` : ""}
       </div>`;
     };
     const timer = `<div class="timer ${S.remaining <= 10 ? "danger" : ""}">
@@ -1490,11 +1507,11 @@
           <div class="bar"><div style="width:${tpct}%"></div></div>
         </div>`;
     const one = S.speakers.length === 1 ? P(S.speakers[0]) : null;
-    const head = S.mode === "race" ? "🏁 Les deux équipes parlent !" : S.mode === "coop" ? "🤝 " + S.speakers.map(nameOf).map(esc).join(", ")
+    const head = S.mode === "race" ? "🏁 Les deux équipes parlent !" : isCoop() ? (S.mode === "solo" ? "🎯 " : "🤝 ") + S.speakers.map(nameOf).map(esc).join(", ")
       : "🎤 " + esc(nameOf(S.challenger)) + (S.mode === "duo" ? ` <span class="muted small">(${S.speakers.map(nameOf).map(esc).join(" & ")})</span>` : "");
     const body = S.mode === "race"
       ? `<div class="challenge-grid race">${["A", "B"].map(t => `<div>${counter(t, teamLabel(t))}${wordList(t)}</div>`).join("")}</div><div class="challenge-grid single">${timer}</div>`
-      : `<div class="challenge-grid">${counter("main", S.mode === "coop" ? (S.target ? "Record : " + S.target : "Premier record !") : "")}${timer}</div>`;
+      : `<div class="challenge-grid">${counter("main", isCoop() ? (S.target ? "Record : " + S.target : "Premier record !") : "")}${timer}</div>`;
     return `
       <div class="challenge-head">
         ${catTitle()}
@@ -1502,7 +1519,7 @@
       </div>
       ${body}
       ${S.phase === "finishing" ? `<div class="flash finishing">⏱️ Temps écoulé ! Analyse des derniers mots…</div>` : ""}
-      ${S.recordAt && Date.now() - S.recordAt < 2500 ? `<div class="flash record">${S.mode === "coop" ? "🔥 Nouveau record !" : "🔥 Annonce dépassée ! Chaque mot en plus vaut 2 points"}</div>` : ""}
+      ${S.recordAt && Date.now() - S.recordAt < 2500 ? `<div class="flash record">${isCoop() ? "🔥 Nouveau record !" : "🔥 Annonce dépassée ! Chaque mot en plus vaut 2 points"}</div>` : ""}
       ${lastWord && lastWord.type === "dupe" ? `<div class="flash pass">Déjà dit : ${esc(lastWord.word)}</div>` : ""}
       ${lastWord && lastWord.type === "letter" ? `<div class="flash pass">🔤 Lettre interdite : ${esc(lastWord.word)} ne compte pas !</div>` : ""}
       ${notesHtml(true)}
@@ -1524,13 +1541,13 @@
       const localVoters = S.players.filter(p => p.local && isActive(p) && canVote(p.id, { g }));
       const count = validCount(g);
       const title = S.mode === "race" ? `${teamLabel(g)} : <b>${count}</b> mot(s)`
-        : S.mode === "coop" ? `🤝 L'équipe : <b>${count}</b> mot(s)${S.target ? ` — record : ${S.target}` : ""}`
+        : isCoop() ? `${S.mode === "solo" ? "🎯 " + esc(nameOf("solo")) : "🤝 L'équipe"} : <b>${count}</b> mot(s)${S.target ? ` — record : ${S.target}` : ""}`
         : `<b>${esc(nameOf(S.challenger))}</b> devait citer <b>${S.target}</b> mots`;
-      const ok = S.mode === "coop" ? count > S.target : count >= S.target;
+      const ok = isCoop() ? count > S.target : count >= S.target;
       return `
       <div class="review-head">
         <div>${title}</div>
-        ${S.mode === "race" ? "" : `<div class="review-total ${ok ? "ok" : "err"}">${count}${S.mode === "coop" ? "" : " / " + S.target} ${ok ? "✅" : S.mode === "coop" ? "" : "❌"}</div>`}
+        ${S.mode === "race" ? "" : `<div class="review-total ${ok ? "ok" : "err"}">${count}${isCoop() ? "" : " / " + S.target} ${ok ? "✅" : isCoop() ? "" : "❌"}</div>`}
       </div>
       <div class="review-grid">
         <section>
@@ -1542,7 +1559,7 @@
         </section>
         <section>
           <h3>🗳️ Mots non reconnus — on vote ? (${rejected.length})</h3>
-          <p class="hint">${S.mode === "coop" ? "Pas d'adversaire pour voter : l'hôte accepte (✔️) ou refuse (✖️) les mots."
+          <p class="hint">${isCoop() ? "Pas d'adversaire pour voter : l'hôte accepte (✔️) ou refuse (✖️) les mots."
             : S.mode === "race" ? `L'autre équipe vote sur son téléphone ou ici. Majorité de 👍 = mot accepté.`
             : `Les joueurs (sauf ${esc(nameOf(S.challenger))}) votent sur leur téléphone ou ici. Majorité de 👍 = mot accepté.`}</p>
           <div class="vote-list">${rejected.map(([r, i]) => {
@@ -1550,7 +1567,7 @@
             const acc = isAccepted(r);
             return `<div class="vote-item ${acc ? "accepted" : ""}">
               <span class="vote-word">${esc(r.w)}</span>
-              ${S.mode === "coop" ? "" : `<span class="tally">👍 ${yes} · 👎 ${no}</span>`}
+              ${isCoop() ? "" : `<span class="tally">👍 ${yes} · 👎 ${no}</span>`}
               <span class="local-votes">${localVoters.map(p => `
                 <span class="lv"><span class="small">${esc(p.name)}</span>
                   <button class="icon-btn ${r.votes[p.id] === true ? "sel" : ""}" data-act="lvote" data-i="${i}" data-pid="${p.id}" data-yes="1">👍</button>
@@ -1577,13 +1594,13 @@
   function viewRoundEnd() {
     const r = S.result;
     const nextBtn = `<button class="btn big primary" data-act="next">${S.round >= S.totalRounds ? "🏆 Classement final" : "➡️ Manche suivante"}</button>`;
-    if (r.mode === "coop") return `<div class="center-stack">
+    if (isCoopRes(r)) return `<div class="center-stack">
       ${catTitle()}
       <div class="result ${r.success ? "win" : "lose"}">
-        <div class="result-emoji">${r.newRecord ? "🔥" : "🤝"}</div>
-        <div class="result-text">L'équipe a cité <b>${r.count}</b> mot(s)</div>
-        <div class="result-delta">${r.newRecord ? (r.record ? `Nouveau record ! (ancien : ${r.record}${r.recordBy ? ` par ${esc(r.recordBy)}` : ""})` : "Premier record !") : `Record à battre : ${r.record}${r.recordBy ? ` par ${esc(r.recordBy)}` : ""}`}</div>
-        ${r.online ? `<a class="btn small ghost" href="records.html" target="_blank">🏆 Voir tous les records Coop</a>` : ""}
+        <div class="result-emoji">${r.newRecord ? "🔥" : r.mode === "solo" ? "🎯" : "🤝"}</div>
+        <div class="result-text">${r.mode === "solo" ? esc(r.names) + " a cité" : "L'équipe a cité"} <b>${r.count}</b> mot(s)</div>
+        <div class="result-delta">${r.newRecord ? (r.record ? `Nouveau record ! (ancien : ${r.record}${r.recordBy ? ` par ${esc(r.recordBy)}` : ""})` : "Premier record !") : r.record ? `Record à battre : ${r.record}${r.recordBy ? ` par ${esc(r.recordBy)}` : ""}` : "Pas encore de record dans cette catégorie"}</div>
+        ${r.online ? `<a class="btn small ghost" href="records.html" target="_blank">🏆 Voir tous les records ${r.mode === "solo" ? "Solo" : "Coop"}</a>` : ""}
         ${r.newRecord && r.online ? `<div class="muted small">${r.saved === true ? `🌍 Record enregistré en ligne au nom de <b>${esc(r.names)}</b>` : r.saved === false ? "⚠️ Pas de connexion : record gardé sur ce PC seulement" : "🌍 Enregistrement du record en ligne…"}</div>` : ""}
       </div>
       ${nextBtn}
@@ -1628,11 +1645,11 @@
         ${again}
       </div>`;
     }
-    if (S.mode === "coop") return `<div class="center-stack">
-        <h1 class="final-title">🤝 Bravo l'équipe !</h1>
+    if (isCoop()) return `<div class="center-stack">
+        <h1 class="final-title">${S.mode === "solo" ? "🎯 Bravo !" : "🤝 Bravo l'équipe !"}</h1>
         <div class="big-label"><b>${S.coopTotal}</b> mots en ${S.totalRounds} manche(s)</div>
         <div class="muted">${S.players.map(p => esc(p.name)).join(", ")}</div>
-        <a class="btn ghost" href="records.html" target="_blank">🏆 Voir tous les records Coop</a>
+        <a class="btn ghost" href="records.html" target="_blank">🏆 Voir tous les records ${S.mode === "solo" ? "Solo" : "Coop"}</a>
         ${again}
       </div>`;
     const sorted = S.players.slice().sort((a, b) => b.score - a.score);
