@@ -668,6 +668,7 @@ qui-a-la-plus-grosse/
 | 50 | Catégories agrandies grâce à des recherches (Wikipédia) : Métro parisien 275 → 323 (toutes les stations), Simpson 151 → 192, Kaamelott 51 → 126, Dragon Ball 141 → 189, Dinosaures 107 → 282, Marques de voiture 141 → 289, Seigneur des Anneaux 122 → 237 |
 | 51 | Recherches suite : Humoristes 144 → 299 (catégorie Wikipédia + humoristes femmes), Joueurs NBA 162 → 290 (All-Stars + Français de NBA), Tennis 135 → 188 (vainqueurs de Grand Chelem + Français) |
 | 52 | Recherches suite : Phobies 98 → 230 (liste Wikipédia), Sports de combat 114 → 280 (champions UFC + combattants français), Films Disney 124 → 166, Fruits 143 → 172 (fruits exotiques et oubliés), Insectes 129 → 292 (papillons, coléoptères, libellules, fourmis…) |
+| 53 | Catégories agrandies : Légumes 147 → 328 (variétés, champignons, légumes oubliés), Oiseaux 206 → 444 (espèces européennes et exotiques), Instruments de musique 152 → 383 (instruments du monde, électroniques, percussions), Animaux marins & poissons 177 → 437 (requins, cétacés, coquillages, poissons de mer et d'eau douce) |
 
 ---
 
