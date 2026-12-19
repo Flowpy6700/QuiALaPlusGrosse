@@ -160,6 +160,47 @@ GitHub Pages ne sert que des fichiers : pour un classement commun, les scores vo
 
 ---
 
+### 7. Playtest 🧪
+
+La page **playtest.html** (lien à partager aux testeurs, elle n'est pas affichée sur l'accueil) organise 5 semaines de test :
+toutes les catégories en lignes, les 5 phases en colonnes. Chaque testeur choisit son pseudo et une catégorie encore grise, joue une partie,
+puis remplit le formulaire : notes de 1 à 5 (détection des mots, fluidité, liste de réponses), fun, difficulté, mots pas détectés,
+mots validés à tort, bugs, commentaire, et un verdict 🟢 Parfait / 🟠 Moyen / 🔴 Critique. La case prend la couleur du pire verdict.
+Si un testeur renvoie un retour pour la même case, seul son dernier compte. Le bouton **📊 Synthèse** liste les catégories 🟠/🔴 d'une phase
+et copie tous les détails d'un clic.
+
+Réglages (pseudos des testeurs, dates des phases) : `js/playtest-config.js`. Table Supabase à créer une fois (SQL Editor) :
+
+```sql
+create table playtest_feedback (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  phase smallint not null check (phase between 1 and 5),
+  category_id text not null check (char_length(category_id) <= 80),
+  category_name text check (char_length(category_name) <= 120),
+  pseudo text not null check (char_length(pseudo) between 1 and 40),
+  verdict text not null check (verdict in ('vert', 'orange', 'rouge')),
+  detection smallint check (detection between 1 and 5),
+  fluidite smallint check (fluidite between 1 and 5),
+  liste smallint check (liste between 1 and 5),
+  fun text check (fun in ('genial', 'sympa', 'bof', 'revoir')),
+  difficulty text check (difficulty in ('facile', 'equilibree', 'dure')),
+  mode text check (char_length(mode) <= 20),
+  device text check (char_length(device) <= 20),
+  players smallint check (players between 1 and 20),
+  score smallint check (score between 0 and 999),
+  missed_words text check (char_length(missed_words) <= 2000),
+  wrong_words text check (char_length(wrong_words) <= 2000),
+  bugs text check (char_length(bugs) <= 2000),
+  comment text check (char_length(comment) <= 3000),
+  app_version text check (char_length(app_version) <= 10)
+);
+alter table playtest_feedback enable row level security;
+create policy "lire les retours" on playtest_feedback for select using (true);
+create policy "ajouter un retour" on playtest_feedback for insert with check (true);
+grant select, insert on playtest_feedback to anon;
+```
+
 ## 🌐 Héberger le jeu sur GitHub Pages (gratuit)
 
 1. Crée un dépôt sur GitHub (ex : `qui-a-la-plus-grosse`).
@@ -676,6 +717,7 @@ qui-a-la-plus-grosse/
 | 58 | Rangement des catégories : Star Wars, James Bond et Seigneur des Anneaux séparés en personnages / films / lieux (6 nouvelles catégories) ; Séries d'animation réservée aux ados & adultes, sans doublon avec les Dessins animés ; nouveaux packs Séries & télé, Univers & sagas, Nature & animaux, Objets & choses du quotidien ; Piercings et Choses qu'on fait au lit passent en Adulte |
 | 59 | Jeux vidéo Star Wars : nouvelle catégorie (59 jeux) dans le pack Jeux vidéo ; Star Wars : films & séries ne contient plus les jeux |
 | 60 | 9 nouvelles catégories : Jeux mobiles (277), Personnages Pixar (240), Séries françaises (216), Mots qui commencent par Q / K / X / Y, Mots de 3 lettres (251, petits mots comme « les », « que », « pas » acceptés), Mots qui finissent par -ette ; nouveau pack Lettres & mots ; nouvelle option « allow » par catégorie (Bref compte dans Séries françaises) |
+| 61 | Page Playtest (playtest.html) : 5 phases d'une semaine (28 déc. → 31 janv.), tableau catégories × phases coloré 🟢🟠🔴, formulaire de retour guidé, détails par case et synthèse copiable ; table Supabase playtest_feedback |
 
 ---
 
