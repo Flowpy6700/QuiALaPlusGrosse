@@ -398,3 +398,36 @@ body.player.playtest-page #app { max-width: 1200px; }
 .pt-fb-notes { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.88em; margin: 4px 0; }
 .pt-others summary { cursor: pointer; margin: 10px 0; }
 #ptSumPh { width: auto; display: inline-block; margin: 0; padding: 2px 6px; }
+
+/* ---------- Records (tous les modes) ---------- */
+body.player.records-page #app { max-width: 900px; }
+.rec-modes { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.chip-btn { font: inherit; color: var(--text); background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); border-radius: 99px; padding: 7px 12px; cursor: pointer; font-weight: 700; }
+.chip-btn small { opacity: 0.6; font-weight: 400; margin-left: 2px; }
+.chip-btn.on { background: rgba(255, 61, 139, 0.3); border-color: var(--accent); }
+.rec-filters { display: grid; grid-template-columns: 2fr 1.2fr 1fr 1.1fr; gap: 8px; }
+.rec-filters input, .rec-filters select { margin: 0; }
+@media (max-width: 760px) { .rec-filters { grid-template-columns: 1fr 1fr; } .rec-filters input { grid-column: 1 / -1; } }
+.rec-table { display: flex; flex-direction: column; gap: 8px; }
+.rec-row { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; }
+.rec-rank { font-weight: 900; font-size: 1.2em; color: var(--accent2); text-align: center; }
+.rec-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.rec-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.rec-mode { font-size: 0.85em; font-weight: 700; background: rgba(255, 255, 255, 0.08); border-radius: 99px; padding: 2px 8px; }
+.rec-score { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.rec-dur { font-weight: 700; color: var(--accent2); white-space: nowrap; }
+.rec-names .chip { padding: 3px 10px; font-size: 0.85em; }
+.pt-cell.resa { background: rgba(120, 140, 255, 0.22); border-color: #7f8cff; }
+.pt-cell.resa.mine { background: rgba(255, 182, 39, 0.28); border-color: var(--accent2); font-weight: 700; }
+.pt-me { max-width: 760px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
+.pt-me label { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05em; }
+.pt-me label select, .pt-me label input { margin: 0; flex: 1; }
+.pt-me p { margin: 0; }
+.pt-me.empty { border-color: var(--accent); }
+.pt-me.flash-me { animation: pop 0.5s; box-shadow: 0 0 30px rgba(255, 61, 139, 0.6); }
+
+/* Playtest : captures d'écran */
+.pt-shots { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.pt-shot { position: relative; width: 96px; height: 64px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,.15); display: block; }
+.pt-shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pt-shot button { position: absolute; top: 2px; right: 2px; border: 0; border-radius: 50%; width: 22px; height: 22px; background: rgba(0,0,0,.7); color: #fff; cursor: pointer; font-size: 12px; line-height: 22px; padding: 0; }

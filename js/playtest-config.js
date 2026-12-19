@@ -1,12 +1,12 @@
 /*
  * Réglages du Playtest (page playtest.html).
  *
- * testers : la liste des pseudos des testeurs, dans l'ordre où ils apparaissent dans le menu.
+ * testers : la liste des pseudos des testeurs (toujours affichée par ordre alphabétique).
  *           Tant qu'elle est vide, chacun tape son pseudo à la main.
  * phases  : les 5 semaines de test (du lundi au dimanche, dates au format AAAA-MM-JJ).
  */
 window.QALPG_PLAYTEST = {
-  testers: [],
+  testers: ["Coco Mojoo", "Flowpy Cataplexie", "Justhoo", "Marzo", "Mustaflux", "Nogyrone", "Rafy", "Taiyô"],
   phases: [
     { n: 1, start: "2026-12-28", end: "2027-01-03" },
     { n: 2, start: "2027-01-04", end: "2027-01-10" },

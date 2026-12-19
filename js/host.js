@@ -191,6 +191,16 @@
       return res.ok;
     } catch (_) { return false; }
   }
+  /* ---------- Scores de toutes les manches (page Records : classique, duo, coop…) ---------- */
+  const GAME_API = CFG.supabaseUrl && CFG.supabaseKey ? CFG.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/game_records" : "";
+  const MODE_DB = { classic: "classique", duo: "duo", race: "race", coop: "coop" };
+  function saveGameRecord(count, names, players, team) {
+    if (!GAME_API || !S.category || !isBuiltinCat(S.category.id) || !(count >= 1) || !MODE_DB[S.mode]) return;
+    const body = { mode: MODE_DB[S.mode], category: S.category.id, count: Math.min(count, 500),
+      duration: Math.max(5, Math.min(600, S.curDuration || S.duration || 60)), names: String(names || "?").slice(0, 120),
+      players: Math.max(1, Math.min(20, players || 1)), team: team || null, device: deviceId() };
+    fetch(GAME_API, { method: "POST", headers: Object.assign(recHeaders(), { Prefer: "return=minimal" }), body: JSON.stringify(body) }).catch(() => {});
+  }
   /* ---------- Mots non reconnus : envoyés en ligne pour améliorer les listes ----------
      Seulement la catégorie et le texte écrit par la reconnaissance vocale (pas de pseudo). */
   const MISS_API = CFG.supabaseUrl && CFG.supabaseKey ? CFG.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/missed_words" : "";
@@ -1015,6 +1025,8 @@
       else { const pl = P(id); if (pl) pl.score += v; }
     }
     const delta = deltas[ch] || 0;
+    { const who = S.speakers.length ? S.speakers : [ch];
+      saveGameRecord(count, who.map(nameOf).join(", "), who.length, isTeamId(ch) ? teamLabel(ch) : null); }
     S.result = {
       challenger: ch, name: nameOf(ch), target: S.target, count, success, delta, lines,
       others: Object.entries(deltas).filter(([id, v]) => id !== ch && v).map(([id, v]) => ({ name: nameOf(id), delta: v })),
@@ -1037,11 +1049,14 @@
         coopRecords[S.category.id] = { count, names, at: Date.now() }; localStorage.setItem(LS_COOP, JSON.stringify(coopRecords));
         saveCoopRecordOnline(S.category.id, count, names, S.speakers.length).then(ok => { if (S.result && S.result.mode === "coop") { S.result.saved = ok; update(); } });
       }
+      saveGameRecord(count, names, S.speakers.length);
       S.coopTotal += count;
       S.players.forEach(p => { if (isSpeaker(p.id)) p.score += count; });
       res = { mode: "coop", count, record: prev, recordBy: prevBy, names, newRecord, success: newRecord || !prev, online: !!REC_API && isBuiltinCat(S.category.id) };
     } else {
       const counts = { A: validCount("A"), B: validCount("B") };
+      ["A", "B"].forEach(t => { const ids = S.players.filter(p => p.team === t && isActive(p)).map(p => p.id);
+        saveGameRecord(counts[t], ids.map(nameOf).join(", "), ids.length, teamLabel(t)); });
       ["A", "B"].forEach(t => { S.teamScores[t] += counts[t]; S.players.filter(p => p.team === t).forEach(p => p.score += counts[t]); });
       const winner = counts.A === counts.B ? null : counts.A > counts.B ? "A" : "B";
       res = { mode: "race", counts, winner, success: true };

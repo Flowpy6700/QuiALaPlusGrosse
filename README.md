@@ -166,7 +166,7 @@ La page **playtest.html** (lien à partager aux testeurs, elle n'est pas affich�
 toutes les catégories en lignes, les 5 phases en colonnes. Chaque testeur choisit son pseudo et une catégorie encore grise, joue une partie,
 puis remplit le formulaire : notes de 1 à 5 (détection des mots, fluidité, liste de réponses), fun, difficulté, mots pas détectés,
 mots validés à tort, bugs, commentaire, et un verdict 🟢 Parfait / 🟠 Moyen / 🔴 Critique. La case prend la couleur du pire verdict.
-Si un testeur renvoie un retour pour la même case, seul son dernier compte. Le bouton **📊 Synthèse** liste les catégories 🟠/🔴 d'une phase
+Si un testeur renvoie un retour pour la même case, seul son dernier compte. En haut de la page, chacun choisit son pseudo (« 👤 Je suis ») ; un clic sur une case grise la lui réserve (📌), un nouveau clic permet de donner son retour ou de **libérer** la case. Le bouton **📊 Synthèse** liste les catégories 🟠/🔴 d'une phase
 et copie tous les détails d'un clic.
 
 Réglages (pseudos des testeurs, dates des phases) : `js/playtest-config.js`. Table Supabase à créer une fois (SQL Editor) :
@@ -199,6 +199,53 @@ alter table playtest_feedback enable row level security;
 create policy "lire les retours" on playtest_feedback for select using (true);
 create policy "ajouter un retour" on playtest_feedback for insert with check (true);
 grant select, insert on playtest_feedback to anon;
+
+create table playtest_claims (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  phase smallint not null check (phase between 1 and 5),
+  category_id text not null check (char_length(category_id) <= 80),
+  pseudo text not null check (char_length(pseudo) between 1 and 40),
+  unique (phase, category_id)
+);
+alter table playtest_claims enable row level security;
+create policy "lire les réservations" on playtest_claims for select using (true);
+create policy "réserver une case" on playtest_claims for insert with check (true);
+create policy "libérer une case" on playtest_claims for delete using (true);
+grant select, insert, delete on playtest_claims to anon;
+
+-- Captures d'écran du playtest (bucket public, images de 3 Mo max, dépôt seulement)
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('playtest', 'playtest', true, 3145728, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do nothing;
+create policy "playtest : deposer une capture" on storage.objects
+  for insert to anon with check (bucket_id = 'playtest');
+```
+
+### 8. Records 🏆
+
+La page **records.html** (bouton « 🏆 Records » sur l'accueil) montre les meilleurs scores de chaque catégorie dans **tous les modes** :
+🍆 Classique, ⚔️ Duo — enchères, 🏁 Duo — en même temps, 🤝 Coop et 📅 Défi du jour, avec le nombre de mots, la durée en secondes,
+les pseudos et la date. Filtres : mode, pack, durée, recherche (catégorie ou pseudo), « meilleurs scores » ou « tous les scores ».
+Chaque manche terminée envoie son score (catégories intégrées seulement) dans la table `game_records` :
+
+```sql
+create table game_records (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  mode text not null check (mode in ('classique', 'duo', 'race', 'coop')),
+  category text not null check (char_length(category) <= 80),
+  count smallint not null check (count between 1 and 500),
+  duration smallint not null check (duration between 5 and 600),
+  names text not null check (char_length(names) between 1 and 120),
+  players smallint check (players between 1 and 20),
+  team text check (char_length(team) <= 40),
+  device text check (char_length(device) <= 60)
+);
+alter table game_records enable row level security;
+create policy "lire les scores des manches" on game_records for select using (true);
+create policy "ajouter le score d'une manche" on game_records for insert with check (true);
+grant select, insert on game_records to anon;
 ```
 
 ## 🌐 Héberger le jeu sur GitHub Pages (gratuit)
@@ -718,6 +765,7 @@ qui-a-la-plus-grosse/
 | 59 | Jeux vidéo Star Wars : nouvelle catégorie (59 jeux) dans le pack Jeux vidéo ; Star Wars : films & séries ne contient plus les jeux |
 | 60 | 9 nouvelles catégories : Jeux mobiles (277), Personnages Pixar (240), Séries françaises (216), Mots qui commencent par Q / K / X / Y, Mots de 3 lettres (251, petits mots comme « les », « que », « pas » acceptés), Mots qui finissent par -ette ; nouveau pack Lettres & mots ; nouvelle option « allow » par catégorie (Bref compte dans Séries françaises) |
 | 61 | Page Playtest (playtest.html) : 5 phases d'une semaine (28 déc. → 31 janv.), tableau catégories × phases coloré 🟢🟠🔴, formulaire de retour guidé, détails par case et synthèse copiable ; table Supabase playtest_feedback |
+| 62 | Page Records pour tous les modes (Classique, Duo, Duo en même temps, Coop, Défi du jour) avec durée en secondes, filtres mode / pack / durée / recherche ; chaque manche enregistre son score (table game_records) ; Playtest : pseudos des 8 testeurs (ordre alphabétique), « Je suis » + réservation d'une case en un clic (📌) et possibilité de la libérer (table playtest_claims) ; captures d'écran et « ce que le micro a écrit » dans le formulaire (bucket Storage playtest) ; consignes « Comment tester » réécrites (s'enregistrer, réessayer un mot, capturer l'écran de fin) |
 
 ---
 

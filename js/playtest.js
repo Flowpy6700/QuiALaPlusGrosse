@@ -6,6 +6,8 @@
  * - fiche détaillée d'une case et synthèse des problèmes d'une phase.
  * Les retours sont stockés dans la table Supabase playtest_feedback (voir README › Playtest).
  * Un testeur peut renvoyer un retour pour la même case : seul son dernier retour compte.
+ * Réservation : le testeur choisit son pseudo en haut de la page, puis clique sur une case grise
+ * pour se la réserver (table playtest_claims) ; il peut la libérer s'il ne veut plus la faire.
  */
 (function () {
   "use strict";
@@ -15,7 +17,16 @@
   const PT = window.QALPG_PLAYTEST || { testers: [], phases: [] };
   const API = CFG.supabaseUrl && CFG.supabaseKey ? CFG.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/playtest_feedback" : "";
   const HEADERS = () => ({ apikey: CFG.supabaseKey, Authorization: "Bearer " + CFG.supabaseKey, "Content-Type": "application/json" });
+  const CLAIM_API = API ? API.replace(/playtest_feedback$/, "playtest_claims") : "";
+  const SHOT_API = CFG.supabaseUrl ? CFG.supabaseUrl.replace(/\/+$/, "") + "/storage/v1/object/playtest/" : "";
+  const SHOT_PUBLIC = CFG.supabaseUrl ? CFG.supabaseUrl.replace(/\/+$/, "") + "/storage/v1/object/public/playtest/" : "";
+  const MAX_SHOTS = 4;
+  let claimsOk = true;   // false si la table des réservations est absente : on ouvre directement le formulaire
   const LS_PSEUDO = "qalpg-playtest-pseudo";
+  const TESTERS = (PT.testers || []).slice().sort((a, b) => a.localeCompare(b, "fr", { sensitivity: "base" }));
+  let me = localStorage.getItem(LS_PSEUDO) || "";
+  if (TESTERS.length && !TESTERS.includes(me)) me = "";
+  const setMe = (v) => { me = v; if (v) localStorage.setItem(LS_PSEUDO, v); else localStorage.removeItem(LS_PSEUDO); };
   const VERSION = (window.QALPG && window.QALPG.APP_VERSION) || "";
 
   /* ---------- Catégories rangées par pack ---------- */
@@ -66,6 +77,7 @@
   /* ---------- Données ---------- */
   let rows = [];          // tous les retours
   let latest = new Map(); // "phase|cat" -> [dernier retour de chaque testeur]
+  let claims = new Map(); // "phase|cat" -> { pseudo, created_at }
   let view = { q: "", pack: "", only: "" };
 
   function index() {
@@ -80,6 +92,17 @@
     }
   }
   const cellOf = (phase, catId) => latest.get(`${phase}|${catId}`) || [];
+  const claimOf = (phase, catId) => claims.get(`${phase}|${catId}`) || null;
+  const sameName = (a, b) => String(a || "").toLowerCase() === String(b || "").toLowerCase();
+  async function loadClaims() {
+    if (!CLAIM_API) return;
+    try {
+      const res = await fetch(`${CLAIM_API}?select=phase,category_id,pseudo,created_at&limit=10000`, { headers: HEADERS() });
+      if (!res.ok) { claimsOk = false; return; }
+      claimsOk = true;
+      claims = new Map((await res.json()).map(c => [`${c.phase}|${c.category_id}`, c]));
+    } catch (_) {}
+  }
   const worst = (list) => list.reduce((w, r) => (w === null || RANK[r.verdict] < RANK[w] ? r.verdict : w), null);
 
   async function load() {
@@ -90,6 +113,7 @@
       if (!res.ok) throw new Error(res.status);
       rows = await res.json();
       index();
+      await loadClaims();
       render();
     } catch (e) {
       app.innerHTML = page(`<div class="card center"><p class="warn">Impossible de charger les retours pour le moment.</p>
@@ -100,9 +124,12 @@
 
   /* ---------- Rendu principal ---------- */
   function phaseStats(n) {
-    let tested = 0; const c = { vert: 0, orange: 0, rouge: 0 };
-    for (const g of GROUPS) for (const cat of g.list) { const w = worst(cellOf(n, cat.id)); if (w) { tested++; c[w]++; } }
-    return { tested, ...c };
+    let tested = 0, reserved = 0; const c = { vert: 0, orange: 0, rouge: 0 };
+    for (const g of GROUPS) for (const cat of g.list) {
+      const w = worst(cellOf(n, cat.id));
+      if (w) { tested++; c[w]++; } else if (claimOf(n, cat.id)) reserved++;
+    }
+    return { tested, reserved, ...c };
   }
 
   function render() {
@@ -116,40 +143,52 @@
     const body = GROUPS.filter(g => !view.pack || g.id === view.pack).map(g => {
       const list = g.list.filter(c => {
         if (q && !c.name.toLowerCase().includes(q)) return false;
-        if (view.only === "todo") return !cellOf(currentPhase, c.id).length;
+        if (view.only === "todo") return !cellOf(currentPhase, c.id).length && !claimOf(currentPhase, c.id);
+        if (view.only === "mine") return PHASES.some(p => { const cl = claimOf(p.n, c.id); return (cl && sameName(cl.pseudo, me)) || cellOf(p.n, c.id).some(r => sameName(r.pseudo, me)); });
         if (view.only === "pb") return PHASES.some(p => { const w = worst(cellOf(p.n, c.id)); return w === "rouge" || w === "orange"; });
         return true;
       });
       if (!list.length) return "";
       return `<tr class="pt-group"><th colspan="${PHASES.length + 1}">${esc(g.emoji)} ${esc(g.name)} <span class="muted">· ${list.length}</span></th></tr>` +
         list.map(c => `<tr><th class="pt-cat" scope="row">${esc(c.emoji || "🎯")} ${esc(c.name)}</th>${PHASES.map(p => {
-          const l = cellOf(p.n, c.id), w = worst(l);
+          const l = cellOf(p.n, c.id), w = worst(l), cl = claimOf(p.n, c.id);
           const who = l.map(r => esc(r.pseudo)).join(", ");
-          return `<td><button class="pt-cell ${w || "vide"} ${p.n === currentPhase ? "now" : ""}" data-cat="${esc(c.id)}" data-phase="${p.n}"
-            title="${w ? `${VERDICTS[w].label} — ${who}` : "Pas encore testée"}">${w ? `${VERDICTS[w].emoji}<span>${who}</span>` : p.n === currentPhase ? "＋" : ""}</button></td>`;
+          const mine = cl && sameName(cl.pseudo, me);
+          const cls = w || (cl ? "resa" + (mine ? " mine" : "") : "vide");
+          const title = w ? `${VERDICTS[w].label} — ${who}` : cl ? `Réservée par ${cl.pseudo}` : "Libre : clique pour la réserver";
+          const inner = w ? `${VERDICTS[w].emoji}<span>${who}</span>` : cl ? `📌<span>${esc(cl.pseudo)}</span>` : p.n === currentPhase ? "＋" : "";
+          return `<td><button class="pt-cell ${cls} ${p.n === currentPhase ? "now" : ""}" data-cat="${esc(c.id)}" data-phase="${p.n}" title="${esc(title)}">${inner}</button></td>`;
         }).join("")}</tr>`).join("");
     }).join("");
     const s = phaseStats(currentPhase);
     const p = PHASES.find(x => x.n === currentPhase);
     app.innerHTML = page(`
       <p class="tagline">Chaque semaine, on teste <b>toutes</b> les catégories une fois. Choisis une catégorie encore grise, joue une vraie partie avec, puis dis-nous comment ça s'est passé.</p>
+      <div class="card pt-me ${me ? "" : "empty"}">
+        <label>👤 Je suis
+          ${TESTERS.length ? `<select id="ptMe"><option value="">— Choisis ton pseudo —</option>${TESTERS.map(t => `<option ${t === me ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`
+            : `<input id="ptMe" maxlength="40" placeholder="Ton pseudo" value="${esc(me)}">`}
+        </label>
+        <p class="muted small">${me ? `Clique sur une case grise <b>＋</b> pour te la réserver (📌). Re-clique sur ta case pour donner ton retour ou la libérer.` : `Choisis ton pseudo, puis clique sur les cases grises pour te les réserver.`}</p>
+      </div>
       <div class="card pt-now">
         <div><b>Phase ${currentPhase}</b> · ${p ? phaseLabel(p) : ""} <span class="muted">(${p ? phaseState(p) : ""})</span></div>
         <div class="pt-bar"><i class="vert" style="width:${(s.vert / TOTAL) * 100}%"></i><i class="orange" style="width:${(s.orange / TOTAL) * 100}%"></i><i class="rouge" style="width:${(s.rouge / TOTAL) * 100}%"></i></div>
-        <div class="muted small">${s.tested} catégorie(s) testée(s) sur ${TOTAL} · 🟢 ${s.vert} · 🟠 ${s.orange} · 🔴 ${s.rouge} · encore ${TOTAL - s.tested} à tester</div>
+        <div class="muted small">${s.tested} catégorie(s) testée(s) sur ${TOTAL} · 🟢 ${s.vert} · 🟠 ${s.orange} · 🔴 ${s.rouge} · 📌 ${s.reserved} réservée(s) · ${TOTAL - s.tested - s.reserved} libre(s)</div>
         <div class="pt-actions">
           <button class="btn primary big" id="ptNew">✍️ Donner un retour</button>
           <button class="btn" id="ptHow">📖 Comment tester ?</button>
           <button class="btn" id="ptSum">📊 Synthèse de la phase</button>
         </div>
       </div>
-      <div class="pt-legend">${Object.values(VERDICTS).map(v => `<span>${v.emoji} <b>${v.label}</b> <small class="muted">${v.desc}</small></span>`).join("")}<span>⬜ <b>Pas encore testée</b></span></div>
+      <div class="pt-legend">${Object.values(VERDICTS).map(v => `<span>${v.emoji} <b>${v.label}</b> <small class="muted">${v.desc}</small></span>`).join("")}<span>📌 <b>Réservée</b> <small class="muted">quelqu'un s'en occupe</small></span><span>⬜ <b>Libre</b></span></div>
       <div class="pt-filters">
         <input id="ptQ" type="search" placeholder="🔎 Chercher une catégorie" value="${esc(view.q)}">
         <select id="ptPack"><option value="">Tous les packs</option>${GROUPS.map(g => `<option value="${esc(g.id)}" ${view.pack === g.id ? "selected" : ""}>${esc(g.emoji)} ${esc(g.name)}</option>`).join("")}</select>
         <select id="ptOnly">
           <option value="">Toutes les catégories</option>
-          <option value="todo" ${view.only === "todo" ? "selected" : ""}>Pas encore testées cette semaine</option>
+          <option value="todo" ${view.only === "todo" ? "selected" : ""}>Libres cette semaine</option>
+          <option value="mine" ${view.only === "mine" ? "selected" : ""}>📌 Mes cases</option>
           <option value="pb" ${view.only === "pb" ? "selected" : ""}>Avec un problème (🟠 ou 🔴)</option>
         </select>
       </div>
@@ -166,11 +205,63 @@
     $("ptQ").oninput = (e) => { view.q = e.target.value; const pos = e.target.selectionStart; render(); const el = $("ptQ"); el.focus(); el.setSelectionRange(pos, pos); };
     $("ptPack").onchange = (e) => { view.pack = e.target.value; render(); };
     $("ptOnly").onchange = (e) => { view.only = e.target.value; render(); };
-    app.querySelectorAll(".pt-cell").forEach(b => b.onclick = () => {
-      const cat = b.dataset.cat, phase = +b.dataset.phase;
-      if (cellOf(phase, cat).length) openDetails(phase, cat);
-      else openForm({ cat, phase });
-    });
+    const meEl = $("ptMe");
+    meEl.onchange = () => { setMe(meEl.value.trim()); render(); };
+    app.querySelectorAll(".pt-cell").forEach(b => b.onclick = () => onCell(+b.dataset.phase, b.dataset.cat));
+  }
+
+  /* ---------- Réservations ---------- */
+  function askPseudo() {
+    const card = app.querySelector(".pt-me");
+    card.classList.add("flash-me"); card.scrollIntoView({ block: "center", behavior: "smooth" });
+    setTimeout(() => card.classList.remove("flash-me"), 1600);
+    const el = document.getElementById("ptMe"); if (el) el.focus();
+  }
+  async function claim(phase, catId) {
+    const k = `${phase}|${catId}`;
+    claims.set(k, { phase, category_id: catId, pseudo: me, created_at: new Date().toISOString() }); render();
+    try {
+      const res = await fetch(CLAIM_API, { method: "POST", headers: Object.assign(HEADERS(), { Prefer: "return=minimal" }),
+        body: JSON.stringify({ phase, category_id: catId, pseudo: me }) });
+      if (!res.ok) throw new Error(res.status);
+    } catch (e) {
+      claims.delete(k);
+      await loadClaims(); render();
+      const cl = claimOf(phase, catId);
+      if (cl && !sameName(cl.pseudo, me)) { modal(`<h2>Oups</h2><p>Cette case vient d'être réservée par <b>${esc(cl.pseudo)}</b>.</p>`); return; }
+      if (cl) return;   // déjà à moi
+      if (!claimsOk) { openForm({ cat: catId, phase }); return; }   // réservations indisponibles : on passe au retour
+      modal(`<h2>Oups</h2><p>La réservation a échoué. Vérifie ta connexion et réessaie.</p>`);
+    }
+  }
+  async function unclaim(phase, catId) {
+    const k = `${phase}|${catId}`, old = claims.get(k);
+    claims.delete(k); render();
+    try {
+      const res = await fetch(`${CLAIM_API}?phase=eq.${phase}&category_id=eq.${encodeURIComponent(catId)}&pseudo=eq.${encodeURIComponent(old.pseudo)}`,
+        { method: "DELETE", headers: HEADERS() });
+      if (!res.ok) throw new Error(res.status);
+    } catch (_) { claims.set(k, old); render(); modal(`<h2>Oups</h2><p>Impossible de libérer la case. Réessaie.</p>`); }
+  }
+  function onCell(phase, catId) {
+    const c = CATS.get(catId), cl = claimOf(phase, catId);
+    if (cellOf(phase, catId).length) { openDetails(phase, catId); return; }
+    if (!cl) {
+      if (!me) { askPseudo(); return; }
+      if (CLAIM_API && claimsOk) claim(phase, catId); else openForm({ cat: catId, phase });
+      return;
+    }
+    const mine = sameName(cl.pseudo, me);
+    const { root, close } = modal(`<h2>${esc(c.emoji || "🎯")} ${esc(c.name)}</h2>
+      <p class="muted">Phase ${phase} · ${phaseLabel(PHASES.find(p => p.n === phase))}</p>
+      <p>${mine ? "📌 Cette case est <b>à toi</b>. Joue une partie avec cette catégorie, puis donne ton retour." : `📌 Réservée par <b>${esc(cl.pseudo)}</b>.`}</p>
+      <div class="pt-actions">
+        ${mine ? `<button class="btn primary" id="ptGo">✍️ Donner mon retour</button><button class="btn" id="ptFree">❌ Libérer la case</button>`
+          : `<button class="btn" id="ptGo">✍️ Donner un retour quand même</button>`}
+      </div>`);
+    root.querySelector("#ptGo").onclick = () => { close(); openForm({ cat: catId, phase }); };
+    const free = root.querySelector("#ptFree");
+    if (free) free.onclick = () => { close(); unclaim(phase, catId); };
   }
 
   /* ---------- Fenêtres ---------- */
@@ -188,15 +279,40 @@
   function openHow() {
     modal(`<h2>📖 Comment tester une catégorie</h2>
       <ol class="pt-how">
-        <li><b>Choisis une catégorie grise</b> dans la colonne de la semaine en cours (bouton <b>＋</b>). Si tout est déjà pris, reteste une catégorie 🟠 ou 🔴.</li>
+        <li><b>Choisis ton pseudo</b> en haut de la page (« 👤 Je suis »), puis <b>clique sur une case grise</b> de la semaine en cours : elle est réservée à ton nom 📌. Tu changes d'avis ? Reclique dessus et choisis <b>❌ Libérer la case</b>.</li>
         <li><b>Joue une vraie partie</b> sur <a href="index.html">le jeu</a> avec cette catégorie : dans le salon, décoche tout et ne garde qu'elle. Parle normalement, comme en soirée.</li>
-        <li><b>Note au fur et à mesure</b> les mots que tu as dits et qui ne sont <b>pas apparus</b>, et ceux qui ont été <b>validés alors qu'ils n'auraient pas dû</b>.</li>
-        <li><b>Clique sur ✍️ Donner un retour</b>, choisis ton pseudo et remplis le formulaire. C'est 2 minutes.</li>
+        <li><b>Enregistre-toi</b> (dictaphone du téléphone, ou enregistrement de l'écran avec le son). En réécoutant, tu sauras exactement ce que tu as dit et ce que le jeu a affiché.</li>
+        <li><b>Un mot n'apparaît pas ? Redis-le</b> une ou deux fois, bien articulé. S'il passe au 2ᵉ essai, ce n'est pas grave. Ce qu'on cherche, ce sont les mots qui <b>ne passent jamais</b>.</li>
+        <li><b>À la fin de la partie, fais une capture d'écran</b> de l'écran de résultats : on y voit les mots qui ont compté. Ouvre aussi <b>« 👂 Ce que le micro a entendu »</b> et fais une 2ᵉ capture : c'est ce que le micro a vraiment écrit. S'il y a beaucoup de ratés, ces captures valent de l'or.</li>
+        <li><b>Clique sur ta case 📌 → ✍️ Donner mon retour</b> et remplis le formulaire (2 minutes) : les mots <b>jamais détectés</b>, les mots <b>validés à tort</b>, tes captures d'écran, et ce que le micro a écrit si tu veux le copier-coller.</li>
         <li>Choisis la <b>couleur</b> : 🟢 si c'était parfait, 🟠 si c'était moyen, 🔴 si c'était critique.</li>
       </ol>
+      <p class="muted">Pour chaque mot raté, précise si possible <b>comment tu l'as prononcé</b> et ce que le micro a écrit à la place (ex. « Hannibal » → le micro a écrit « a nid bal »). C'est ce qui nous aide le plus.</p>
       <p class="muted">Tu t'es trompé ? Renvoie simplement un retour pour la même catégorie et la même phase : seul ton <b>dernier</b> retour compte.</p>
       <p class="muted">Entre deux phases, les catégories sont corrigées. Le but : finir la phase 5 avec <b>que des cases vertes</b> 🟢.</p>`);
   }
+
+  /* ---------- Captures d'écran : réduites en JPEG puis envoyées dans Supabase Storage ---------- */
+  function shrink(file) {
+    return new Promise((ok, ko) => {
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = () => {
+        const max = 1600, r = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement("canvas"); c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        c.toBlob(b => b ? ok(b) : ko(new Error("image")), "image/jpeg", 0.82);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); ko(new Error("image")); };
+      img.src = url;
+    });
+  }
+  async function uploadShot(blob, prefix) {
+    const name = `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+    const res = await fetch(SHOT_API + name, { method: "POST", headers: { apikey: CFG.supabaseKey, Authorization: "Bearer " + CFG.supabaseKey, "Content-Type": "image/jpeg" }, body: blob });
+    if (!res.ok) throw new Error(await res.text());
+    return SHOT_PUBLIC + name;
+  }
+  const shotList = (txt) => String(txt || "").split(/\s+/).filter(u => SHOT_PUBLIC && u.startsWith(SHOT_PUBLIC));
 
   function stars(key, val) {
     return `<div class="pt-stars" data-key="${key}">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-v="${n}" class="${val >= n ? "on" : ""}">${n}</button>`).join("")}</div>`;
@@ -205,8 +321,8 @@
     `<button type="button" data-v="${k}" class="${val === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
 
   function openForm(pre = {}) {
-    const f = { pseudo: localStorage.getItem(LS_PSEUDO) || "", phase: pre.phase || currentPhase, cat: pre.cat || "", verdict: "", fun: "", difficulty: "", mode: "classique", device: "", detection: 0, fluidite: 0, liste: 0 };
-    const testers = PT.testers || [];
+    const f = { pseudo: me || localStorage.getItem(LS_PSEUDO) || "", phase: pre.phase || currentPhase, cat: pre.cat || "", verdict: "", fun: "", difficulty: "", mode: "classique", device: "", detection: 0, fluidite: 0, liste: 0 };
+    const testers = TESTERS;
     const catOptions = () => GROUPS.map(g => `<optgroup label="${esc(g.emoji)} ${esc(g.name)}">${g.list.map(c => {
       const done = cellOf(f.phase, c.id).length;
       return `<option value="${esc(c.id)}" ${f.cat === c.id ? "selected" : ""}>${done ? "✔ " : ""}${esc(c.name)}</option>`;
@@ -252,6 +368,11 @@
             <textarea name="missed" rows="2" maxlength="2000" placeholder="ex. Hannibal, sauce samouraï, ketchup"></textarea></label>
           <label>🤨 Mots <b>validés à tort</b> <small class="muted">(le jeu a compté un mot qu'il n'aurait pas dû)</small>
             <textarea name="wrong" rows="2" maxlength="2000" placeholder="ex. j'ai dit « je sais pas » et il a validé « Saï »"></textarea></label>
+          <label>👂 Ce que le micro a écrit <small class="muted">(facultatif : copie-colle le bloc « Ce que le micro a entendu » de l'écran de fin)</small>
+            <textarea name="heard" rows="2" maxlength="4000" placeholder="ex. j'ai dit Hannibal · le micro a écrit « a nid bal »"></textarea></label>
+          <label>📸 Captures d'écran <small class="muted">(facultatif, ${MAX_SHOTS} max : écran de fin + « Ce que le micro a entendu »)</small>
+            <input type="file" name="shots" accept="image/*" multiple></label>
+          <div class="pt-shots" id="ptShots"></div>
           <label>🐞 Bugs ou lenteurs
             <textarea name="bugs" rows="2" maxlength="2000" placeholder="ex. les mots mettaient 3 secondes à s'afficher"></textarea></label>
           <label>💡 Commentaire libre, idées
@@ -287,6 +408,19 @@
       g.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
     }));
     root.querySelectorAll(".pt-v").forEach(b => b.onclick = () => setVerdict(b.dataset.v));
+    let shots = [];
+    const shotsEl = root.querySelector("#ptShots");
+    const drawShots = () => {
+      shotsEl.innerHTML = shots.map((s, i) => `<div class="pt-shot"><img src="${s.url}" alt=""><button type="button" data-i="${i}" aria-label="Retirer">✕</button></div>`).join("");
+      shotsEl.querySelectorAll("button").forEach(b => b.onclick = () => { URL.revokeObjectURL(shots[+b.dataset.i].url); shots.splice(+b.dataset.i, 1); drawShots(); });
+    };
+    form.shots.onchange = async () => {
+      for (const file of [...form.shots.files]) {
+        if (shots.length >= MAX_SHOTS) break;
+        try { const blob = await shrink(file); shots.push({ blob, url: URL.createObjectURL(blob) }); } catch (_) {}
+      }
+      form.shots.value = ""; drawShots();
+    };
     form.phase.onchange = () => { f.phase = +form.phase.value; f.cat = form.cat.value; form.cat.innerHTML = `<option value="">— Choisis la catégorie —</option>${catOptions()}`; };
     form.onsubmit = async (e) => {
       e.preventDefault();
@@ -310,11 +444,20 @@
       };
       const btn = root.querySelector("#ptSend"); btn.disabled = true; btn.textContent = "Envoi…";
       try {
+        const urls = [];
+        for (let i = 0; i < shots.length; i++) {
+          btn.textContent = `Envoi des captures ${i + 1}/${shots.length}…`;
+          try { urls.push(await uploadShot(shots[i].blob, `p${body.phase}-${cat}`.replace(/[^a-z0-9-]/gi, ""))); }
+          catch (_) { throw new Error("shots"); }
+        }
+        const heard = form.heard.value.trim();
+        if (heard || urls.length) body.comment = [body.comment, heard ? "👂 Micro : " + heard : "", urls.join(" ")].filter(Boolean).join("\n").slice(0, 3000);
+        btn.textContent = "Envoi…";
         const res = await fetch(API, { method: "POST", headers: Object.assign(HEADERS(), { Prefer: "return=representation" }), body: JSON.stringify(body) });
         if (!res.ok) throw new Error(await res.text());
         const saved = await res.json();
         rows.push(...saved); index();
-        localStorage.setItem(LS_PSEUDO, pseudo);
+        if (!me) setMe(pseudo);
         close(); render();
         const c = CATS.get(cat);
         modal(`<div class="center"><h2>Merci ${esc(pseudo)} ! 🙏</h2><p>Ton retour sur <b>${esc(c ? c.name : cat)}</b> est enregistré : ${VERDICTS[f.verdict].emoji} ${VERDICTS[f.verdict].label}.</p>
@@ -322,7 +465,7 @@
           <button class="btn primary" id="ptAgain">✍️ Tester une autre catégorie</button></div>`).root.querySelector("#ptAgain").onclick = () => openForm({ phase: body.phase });
       } catch (e2) {
         btn.disabled = false; btn.textContent = "📨 Envoyer mon retour";
-        err.hidden = false; err.textContent = "L'envoi a échoué. Vérifie ta connexion et réessaie.";
+        err.hidden = false; err.textContent = e2 && e2.message === "shots" ? "L'envoi des captures a échoué. Réessaie, ou retire-les pour envoyer sans." : "L'envoi a échoué. Vérifie ta connexion et réessaie.";
       }
     };
   }
@@ -336,7 +479,8 @@
       <div class="pt-fb-notes">${CRITERIA.map(c => `<span>${c.label} <b>${r[c.key] || "–"}/5</b></span>`).join("")}
         <span>${esc(FUN[r.fun] || "")}</span><span>${esc(DIFF[r.difficulty] || "")}</span></div>
       <div class="muted small">${esc(MODES[r.mode] || "")}${r.players ? ` · ${r.players} joueur(s)` : ""}${r.score != null ? ` · ${r.score} mots trouvés` : ""}${r.device ? ` · ${esc(DEVICES[r.device] || r.device)}` : ""}</div>
-      ${line("🙉 Pas détectés :", r.missed_words)}${line("🤨 Validés à tort :", r.wrong_words)}${line("🐞 Bugs :", r.bugs)}${line("💡", r.comment)}
+      ${line("🙉 Pas détectés :", r.missed_words)}${line("🤨 Validés à tort :", r.wrong_words)}${line("🐞 Bugs :", r.bugs)}${line("💡", String(r.comment || "").split(/\s+/).some(u => shotList(u).length) ? String(r.comment).replace(/\S+/g, w => shotList(w).length ? "" : w).trim() : r.comment)}
+      ${shotList(r.comment).length ? `<div class="pt-shots">${shotList(r.comment).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener" class="pt-shot"><img src="${esc(u)}" alt="capture" loading="lazy"></a>`).join("")}</div>` : ""}
     </div>`;
   }
 
