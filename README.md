@@ -670,6 +670,7 @@ qui-a-la-plus-grosse/
 | 52 | Recherches suite : Phobies 98 → 230 (liste Wikipédia), Sports de combat 114 → 280 (champions UFC + combattants français), Films Disney 124 → 166, Fruits 143 → 172 (fruits exotiques et oubliés), Insectes 129 → 292 (papillons, coléoptères, libellules, fourmis…) |
 | 53 | Catégories agrandies : Légumes 147 → 328 (variétés, champignons, légumes oubliés), Oiseaux 206 → 444 (espèces européennes et exotiques), Instruments de musique 152 → 383 (instruments du monde, électroniques, percussions), Animaux marins & poissons 177 → 437 (requins, cétacés, coquillages, poissons de mer et d'eau douce) |
 | 54 | Passage de toutes les catégories (1re partie, dans l'ordre du fichier) : 32 catégories agrandies, dont Couleurs 307, Sodas 149, Viennoiseries 138, Ubisoft 232, Alcools 347, Insultes 296, Personnages historiques 429, Animaux 462, Méchants 356, Vêtements 268, Maladies 258, et les 6 catégories de synonymes adultes ; mots trop vagues écartés, variante « ça » de Pennywise retirée (Monstres) |
+| 55 | Passage de toutes les catégories (2e partie) : 37 catégories agrandies, dont Consoles 207, Planètes & astres 164, Régions 130, Langues 237, Mythologie 411, Marques (sport 242, vêtements 320, jouets 217, high-tech 267), Séries TV 456, Star Wars 316, Contes 299, Philosophes 283, Peintres 286, Théories du complot 233, Objets qu'on perd 263, Super-pouvoirs 251, Choses qui collent 207 |
 
 ---
 
