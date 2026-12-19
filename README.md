@@ -257,7 +257,7 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🍔 Fast-foods | 191 | burgers, poulet, pizza, tacos, sandwichs, sushis, cafés à emporter ; chaînes françaises et du monde entier |
 | 🍷 Alcools | 258 | types, grandes marques et grandes appellations de vin ; **pas** les cocktails |
 | 🎧 Genres musicaux | 384 | genres et sous-genres du monde entier |
-| 🎥 Streamers & youtubeurs | 343 | **hommes uniquement** ; pseudo ou vrai nom ; francophones (tous les participants du ZEvent connus) et internationaux ; les membres d'un duo comptent, pas le nom du duo |
+| 🎥 Streamers & youtubeurs | 351 | **hommes uniquement** ; pseudo ou vrai nom ; francophones (tous les participants du ZEvent connus) et internationaux ; les membres d'un duo comptent, pas le nom du duo |
 | 🎙️ Streameuses & youtubeuses | 183 | **femmes uniquement** (Horty, Maghla, Ultia…) ; Twitch et YouTube, participantes du ZEvent, francophones et internationales, VTubeuses incluses ; pseudo ou vrai nom |
 | 💋 Actrices X | 225 | pack 🔞 ; noms de scène connus, France et international |
 | 🤬 Insultes | 167 | pack 🔞 ; insultes courantes + insultes « à l'ancienne » (Haddock : bachi-bouzouk, moule à gaufres…). Masculin/féminin = 1 réponse. « espèce de », « sale », « gros »… ignorés. **Pas** d'insultes visant une origine, une religion, une orientation ou un handicap |
@@ -422,6 +422,7 @@ qui-a-la-plus-grosse/
 ├── host.html           Écran principal : salon, enchères, défi, votes, scores
 ├── play.html           Manette joueur sur téléphone
 ├── daily.html          Défi du jour (solo, classement)
+├── records.html        Records Coop (record de chaque catégorie avec les pseudos)
 ├── css/style.css       Style (thème sombre néon, pensé pour le stream)
 ├── img/                Logos : aubergine.png (logo officiel du jeu, aussi icône d'onglet), afk-logo.png / afk-logo-rouge.png (AFK Games)
 ├── js/
@@ -434,6 +435,7 @@ qui-a-la-plus-grosse/
 │   ├── host.js         Logique de jeu (l'hôte fait autorité)
 │   ├── player.js       Logique de la manette joueur
 │   ├── daily.js        Défi du jour : catégorie du jour, partie solo, classement
+│   ├── records.js      Page des records Coop (lecture de la table coop_records)
 │   └── daily-config.js Adresse et clé publique Supabase du classement (vides = classement local)
 └── vendor/
     ├── peerjs.min.js   PeerJS 1.5.5 (MIT) — connexion pair-à-pair WebRTC
@@ -563,6 +565,7 @@ qui-a-la-plus-grosse/
 | 40 | **Records Coop en ligne avec les pseudos** (table Supabase `coop_records` : record mondial par catégorie, affiché « Record à battre : 42 (🌍 Léa, Max) » ; catégories perso et hors-ligne : record gardé sur le PC, avec les pseudos) |
 | 41 | Catégories **Mangas** (254) et **Jeux vidéo** (590, chaque épisode compte) |
 | 42 | **Dessins animés** : séries uniquement, ~270 films retirés, ~230 séries des chaînes jeunesse ajoutées (783) ; **Séries d'animation** 209 → 488 ; **Streamers** 193 → 343 et **Streameuses** 156 → 183 (participants du ZEvent, Horty chez les streameuses, Djilsi chez les streamers) ; **Jeux vidéo** 590 → 1 452, **Mangas** 254 → 435, **Animés** 244 → 374 (listes Wikipédia) ; lettres collées aux chiffres reconnues (« Ben10 », « Foot2Rue ») |
+| 43 | **Streamers** : Horty et autres créateurs ajoutés ; **Page « 🏆 Records Coop »** (`records.html`) : record de chaque catégorie avec tous les pseudos de l'équipe, anciens records, « Le plus de records », recherche par catégorie ou pseudo ; liens depuis l'accueil et la fin de manche Coop |
 
 ---
 

@@ -1538,6 +1538,7 @@
         <div class="result-emoji">${r.newRecord ? "🔥" : "🤝"}</div>
         <div class="result-text">L'équipe a cité <b>${r.count}</b> mot(s)</div>
         <div class="result-delta">${r.newRecord ? (r.record ? `Nouveau record ! (ancien : ${r.record}${r.recordBy ? ` par ${esc(r.recordBy)}` : ""})` : "Premier record !") : `Record à battre : ${r.record}${r.recordBy ? ` par ${esc(r.recordBy)}` : ""}`}</div>
+        ${r.online ? `<a class="btn small ghost" href="records.html" target="_blank">🏆 Voir tous les records Coop</a>` : ""}
         ${r.newRecord && r.online ? `<div class="muted small">${r.saved === true ? `🌍 Record enregistré en ligne au nom de <b>${esc(r.names)}</b>` : r.saved === false ? "⚠️ Pas de connexion : record gardé sur ce PC seulement" : "🌍 Enregistrement du record en ligne…"}</div>` : ""}
       </div>
       ${nextBtn}
@@ -1586,6 +1587,7 @@
         <h1 class="final-title">🤝 Bravo l'équipe !</h1>
         <div class="big-label"><b>${S.coopTotal}</b> mots en ${S.totalRounds} manche(s)</div>
         <div class="muted">${S.players.map(p => esc(p.name)).join(", ")}</div>
+        <a class="btn ghost" href="records.html" target="_blank">🏆 Voir tous les records Coop</a>
         ${again}
       </div>`;
     const sorted = S.players.slice().sort((a, b) => b.score - a.score);
