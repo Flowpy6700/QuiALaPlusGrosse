@@ -190,7 +190,7 @@ C'est tout : le QR code et le lien générés par l'écran hôte pointeront auto
 
 ## 📚 Catégories
 
-107 catégories sont fournies, rangées en **packs** (nombre de réponses acceptées, variantes non comptées).
+109 catégories sont fournies, rangées en **packs** (nombre de réponses acceptées, variantes non comptées).
 
 ### 📦 Packs
 Dans le salon, les catégories sont regroupées par thème. Chaque pack a une case pour **tout cocher / tout décocher**,
@@ -199,9 +199,9 @@ d'une partie à l'autre. Une partie ne tire que parmi les catégories cochées.
 
 | Pack | Catégories |
 |---|---|
-| 🎮 Jeux vidéo | Ubisoft, Rockstar, Call of Duty, Jeux Nintendo, Pokémon, Protagonistes de jeux vidéo, Champions de LoL, Agents de Valorant, Consoles |
+| 🎮 Jeux vidéo | Jeux vidéo (tous), Ubisoft, Rockstar, Call of Duty, Jeux Nintendo, Pokémon, Protagonistes de jeux vidéo, Champions de LoL, Agents de Valorant, Consoles |
 | 🎬 Films & séries | Marvel, DC, Pixar, Disney, Films d'animation, Séries d'animation, Dessins animés de notre enfance, Netflix, Séries TV, Star Wars, Films d'horreur, Comédies françaises, Chaînes de télé |
-| 🎌 Animés | Animés, Personnages de One Piece, de Naruto, de Dragon Ball |
+| 🎌 Animés | Animés, Mangas, Personnages de One Piece, de Naruto, de Dragon Ball |
 | 🦸 Personnages | Super-héros, Méchants, Harry Potter, Simpson, Personnages Disney, Contes & légendes, Personnages de BD franco-belge, Super-pouvoirs |
 | 🎵 Musique | 4 catégories de chanteurs/chanteuses, Genres musicaux, Rappeurs français, Rappeurs US, Groupes et duos de musique, Danses |
 | 📱 Internet & créateurs | Streamers, Streameuses, Réseaux sociaux & applis, Mèmes cultes d’Internet |
@@ -283,6 +283,8 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🏛️ Capitales du monde | 196 | noms français (Pékin = Beijing) ; Bolivie : Sucre **et** La Paz comptent |
 | 📜 Personnages historiques | 254 | de l'Antiquité au XXᵉ siècle, plus quelques icônes (Elvis, Coco Chanel) ; Louis XIV = Louis 14 = Louis quatorze |
 | 🎌 Animés | 244 | séries et films japonais (Ghibli inclus) ; titre français, japonais ou anglais |
+| 📚 Mangas | 254 | mangas (y compris ceux sans animé : Vagabond, Berserk, 20th Century Boys…) et grands manhwas (Solo Leveling, Tower of God) ; titre français, japonais ou anglais |
+| 🕹️ Jeux vidéo | 590 | tous éditeurs et toutes époques ; **chaque épisode compte** (GTA 3, Vice City, San Andreas, GTA 4, 5, 6…), comme pour les films |
 | 🏴‍☠️ Personnages de One Piece | 235 | noms courts acceptés (Luffy = Monkey D. Luffy) ; Baggy = Buggy |
 | 🍥 Personnages de Naruto | 175 | Naruto, Shippuden et Boruto ; bijū inclus |
 | 🐉 Personnages de Dragon Ball | 139 | toute la saga (DB, Z, GT, Super, films) ; Sangoku = Goku = Kakarot |
@@ -555,6 +557,7 @@ qui-a-la-plus-grosse/
 | 38 | **Classement en ligne du Défi du jour activé** (Supabase : un score par appareil et par jour, 0 à 500, jour en cours uniquement) |
 | 39 | **Enchères : plus de clic à la place d'un autre** (chaque tour a un numéro, double-clic ignoré ; l'écran principal ne répond pour un joueur sur téléphone qu'après « Répondre à sa place ») |
 | 40 | **Records Coop en ligne avec les pseudos** (table Supabase `coop_records` : record mondial par catégorie, affiché « Record à battre : 42 (🌍 Léa, Max) » ; catégories perso et hors-ligne : record gardé sur le PC, avec les pseudos) |
+| 41 | Catégories **Mangas** (254) et **Jeux vidéo** (590, chaque épisode compte) |
 
 ---
 

@@ -4,9 +4,9 @@
  * Le pack "adulte" est décoché par défaut (voir host.js).
  */
 window.QALPG_PACKS = [
-  { id: "jeux-video", name: "Jeux vidéo", emoji: "🎮", cats: ["ubisoft", "rockstar", "call-of-duty", "jeux-nintendo", "pokemon", "heros-jeux-video", "lol", "valorant", "consoles"] },
+  { id: "jeux-video", name: "Jeux vidéo", emoji: "🎮", cats: ["jeux-video-tous", "ubisoft", "rockstar", "call-of-duty", "jeux-nintendo", "pokemon", "heros-jeux-video", "lol", "valorant", "consoles"] },
   { id: "films-series", name: "Films & séries", emoji: "🎬", cats: ["films-marvel", "films-dc", "films-pixar", "films-disney", "films-animation", "series-animation", "dessins-animes-enfance", "netflix", "series-tv", "star-wars", "films-horreur", "comedies-fr", "chaines-tv"] },
-  { id: "animes", name: "Animés", emoji: "🎌", cats: ["animes", "one-piece", "naruto", "dragon-ball"] },
+  { id: "animes", name: "Animés", emoji: "🎌", cats: ["animes", "mangas", "one-piece", "naruto", "dragon-ball"] },
   { id: "personnages", name: "Personnages", emoji: "🦸", cats: ["super-heros", "mechants", "harry-potter", "simpson", "personnages-disney", "contes", "personnages-bd-franco-belge", "super-pouvoirs"] },
   { id: "musique", name: "Musique", emoji: "🎵", cats: ["chanteuses-inter", "chanteurs-inter", "chanteuses-franco", "chanteurs-franco", "genres-musicaux", "rappeurs-fr", "rappeurs-us", "groupes-duos-musique", "danses"] },
   { id: "internet", name: "Internet & créateurs", emoji: "📱", cats: ["streamers", "streameuses", "reseaux-sociaux", "memes-internet"] },
