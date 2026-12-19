@@ -665,6 +665,7 @@ qui-a-la-plus-grosse/
 | 47 | **17 nouvelles catégories** : Parfums de glace, Monstres, Marvel, DC, Villes du monde, Unités de mesure, Choses longues/molles/qui piquent, Vacances, École, Supermarché, Au lit, Jeux de récré, + 3 adultes |
 | 48 | **Noms japonais** mieux reconnus quand le micro les coupe (« kaka chi », « tsou na dé », « chan ks ») dans Animés, Mangas, One Piece, Naruto, Dragon Ball, Pokémon ; variantes ajoutées (One Piece, Bleach, Death Note, Mewtwo…) ; « je sais pas » ne valide plus Saï ; **mots non reconnus** envoyés en ligne (catégorie + texte, sans pseudo) et page `missed.html` pour compléter les listes |
 | 49 | **23 nouvelles catégories** : Villes des JO, Types de voitures, Guerres & batailles, Piercings, Red Bull & boissons énergisantes, Panneaux, Shōjo, Coupes de cheveux, Monnaies, États des USA, Genres de films, Cafés, Parfums, Céréales, Marques de luxe, Musculation, Métro parisien, Armes à feu, Démons, Appareils électroniques, Humoristes, Attractions Disney, Téléphones |
+| 50 | Catégories agrandies grâce à des recherches (Wikipédia) : Métro parisien 275 → 323 (toutes les stations), Simpson 151 → 192, Kaamelott 51 → 126, Dragon Ball 141 → 189, Dinosaures 107 → 282, Marques de voiture 141 → 289, Seigneur des Anneaux 122 → 237 |
 
 ---
 
