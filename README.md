@@ -345,6 +345,23 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🌿 Variétés de cannabis | 108 | pack 🔞 Adulte |
 | 💊 Drogues | 92 | substances et noms d'argot ; pack 🔞 Adulte |
 | 👨‍👩‍👧 Membres de la famille | 130 | père, mère, cousin, belle-sœur, parrain… et l'argot (daron, frérot) ; pack 🧠 Culture générale |
+| 🍦 Parfums de glace | 178 | pack 🍔 Manger & boire |
+| 🧛 Monstres & créatures | 224 | pack 🦸 Personnages |
+| 🦸‍♂️ Personnages Marvel | 232 | pack 🦸 Personnages |
+| 🦇 Personnages DC Comics | 185 | pack 🦸 Personnages |
+| 🏙️ Villes du monde | 466 | pack 🌍 Géographie |
+| 📏 Unités de mesure | 183 | pack 🧠 Culture générale |
+| 🐍 Choses longues | 232 | pack 🎲 Divers |
+| 🫠 Choses molles | 192 | pack 🎲 Divers |
+| 🌵 Choses qui piquent | 198 | pack 🎲 Divers |
+| 🧳 Choses qu'on emmène en vacances | 222 | pack 🎲 Divers |
+| 🏫 Choses qu'on trouve à l'école | 202 | pack 🎲 Divers |
+| 🛒 Rayons & produits de supermarché | 185 | pack 🍔 Manger & boire |
+| 😴 Choses qu'on fait au lit | 136 | pack 🎲 Divers |
+| 🎉 Jeux d'enfance & de cour de récré | 154 | pack 🎲 Divers |
+| 🍑 Synonymes de fesses | 67 | pack 🔞 Adulte |
+| 🥜 Synonymes de testicules | 56 | pack 🔞 Adulte |
+| 🔥 Endroits insolites pour faire l'amour | 149 | pack 🔞 Adulte |
 | 🧀 Fromages | 182 | pack 🍔 Manger & boire |
 | 🍬 Bonbons & confiseries | 152 | pack 🍔 Manger & boire |
 | 🍫 Marques de chocolat & de biscuits | 142 | pack 🍔 Manger & boire |
@@ -622,6 +639,7 @@ qui-a-la-plus-grosse/
 | 44 | **12 nouvelles catégories** : Dinosaures, Fleurs & plantes, Maquillage, Personnages de Game of Thrones, Marques de chaussures, Inventions du 20e siècle, Pâtisseries, Spécialités françaises, Oiseaux ; pack Adulte : Marques de cigarettes, Variétés de cannabis, Drogues |
 | 45 | **40 nouvelles catégories** : Fromages, Bonbons, Chocolats & biscuits, Pâtes & plats italiens, Plats du monde, Vins, Acteurs français, Acteurs d'Hollywood, Émissions et candidats de télé réalité, Seigneur des Anneaux, James Bond, Kaamelott, Tubes 2000-2010, Groupes de rock, Sites & applis, Monuments, Îles, Animaux marins, Insectes, Arbres, Éléments chimiques, Parties du corps, Rois de France, NBA, Tennis, MMA & boxe, Sportifs français, Phobies, Façons de mourir, Salle de bain, Cuisine, Frigo, Choses rondes / rouges / chères, Mots en Z ou W ; Adulte : Fétiches, Surnoms des seins, Synonymes de faire l'amour |
 | 46 | Catégorie **Membres de la famille** (130) |
+| 47 | **17 nouvelles catégories** : Parfums de glace, Monstres, Marvel, DC, Villes du monde, Unités de mesure, Choses longues/molles/qui piquent, Vacances, École, Supermarché, Au lit, Jeux de récré, + 3 adultes |
 
 ---
 
