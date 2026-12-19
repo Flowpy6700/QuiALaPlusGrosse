@@ -191,6 +191,34 @@
       return res.ok;
     } catch (_) { return false; }
   }
+  /* ---------- Mots non reconnus : envoyés en ligne pour améliorer les listes ----------
+     Seulement la catégorie et le texte écrit par la reconnaissance vocale (pas de pseudo). */
+  const MISS_API = CFG.supabaseUrl && CFG.supabaseKey ? CFG.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/missed_words" : "";
+  function noteMissRuns(res, from) {
+    const at = res.unknownAt || [], toks = res.tokens || [];
+    if (!S.missRuns) S.missRuns = [];
+    let run = [];
+    const flush = () => { if (run.length >= 2 && S.missRuns.length < 30) S.missRuns.push(run.join(" ")); run = []; };
+    for (let j = 0; j < at.length; j++) {
+      if (at[j] < from) continue;
+      if (run.length && at[j] !== at[j - 1] + 1) flush();
+      run.push(toks[at[j]]);
+    }
+    flush();
+  }
+  function logMisses() {
+    if (!MISS_API || !S.category || !isBuiltinCat(S.category.id)) return;
+    const rows = [], seen = new Set();
+    const push = (said, valid) => {
+      said = String(said || "").trim().slice(0, 80);
+      if (!said || seen.has(said) || rows.length >= 40) return;
+      seen.add(said); rows.push({ cat: S.category.id, said, valid, device: deviceId() });
+    };
+    for (const r of S.rejected) push(r.w, isAccepted(r));
+    for (const w of S.missRuns || []) push(w, false);
+    if (!rows.length) return;
+    fetch(MISS_API, { method: "POST", headers: Object.assign(recHeaders(), { Prefer: "return=minimal" }), body: JSON.stringify(rows) }).catch(() => {});
+  }
   /** Record à battre : le meilleur entre celui de ce PC et le record en ligne. */
   function setCoopTarget() {
     const id = S.category.id, loc = coopRecords[id], on = onlineRec[id];
@@ -459,7 +487,7 @@
     S.speakers = []; S.flushed = [];
     S.passed = []; S.highestBid = 0; S.highestBidder = null; S.currentBidder = null;
     S.challenger = null; S.target = 0; S.found = []; S.rejected = []; S.dupes = 0; early.clear();
-    S.interim = ""; S.heard = []; S.result = null; S.lastEvent = null; S.micState = ""; S.goalPlayed = false; S.recordPlayed = false; S.recordAt = 0;
+    S.interim = ""; S.heard = []; S.missRuns = []; S.result = null; S.lastEvent = null; S.micState = ""; S.goalPlayed = false; S.recordPlayed = false; S.recordAt = 0;
     S.announce = []; S.notes = []; S.banned = []; S.letter = null; S.letterHits = [];
     S.jkDeciders = []; S.jkDecided = []; S.pickBy = null; S.pickOptions = [];
     S.curDuration = S.duration;
@@ -843,6 +871,7 @@
     while (k > 0 && toks.length - k < 2 && res.unknownAt && res.unknownAt.includes(k - 1)) k--;
     speechTail = k < toks.length ? { toks: toks.slice(k), at: Date.now(), by } : null;
     res.unknown = (res.unknown || []).filter((u, j) => !res.unknownAt || res.unknownAt[j] >= tail.length);
+    noteMissRuns(res, tail.length);
     // alternatives proposées par la reconnaissance vocale : on récupère des mots
     // seulement si la transcription principale contient des mots inconnus
     let budget = res.unknown.length;
@@ -935,6 +964,7 @@
 
   function finalizeRound() {
     if (S.phase !== "review") return;
+    logMisses();
     if (S.mode === "coop" || S.mode === "race") { finalizeTogether(); return; }
     const count = validCount();
     const success = count >= S.target;

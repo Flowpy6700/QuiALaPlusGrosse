@@ -39,7 +39,7 @@
     "le la les l un une des du de d et ou mais car ca donc ni que qui quoi comment " +
     "je tu il elle on nous vous ils elles a au aux en y oui non ok okay bref chose truc machin " +
     "euh heu hum hmm bah ben bon alors aussi puis voila encore apres ensuite enfin attends attend hein ah oh eh " +
-    "genre style mot mots plus moins tres avec pour par sur sous dans s t m n qu"
+    "genre style mot mots plus moins tres avec pour par sur sous dans s t m n qu sais sait"
   ).split(/\s+/));
   // même découpage que baseNormalize, mais en GARDANT les accents (« maïs » ≠ « mais », « dé » ≠ « de »)
   function accentTokens(text) {
@@ -127,7 +127,7 @@
   /** Empreinte sonore d'une expression : mots collés, pluriels retirés (« Mister V » ≈ « mistervé »). */
   function phonPhrase(toks) {
     const parts = toks.map((t) => phonetic(tokenKey(t), true));
-    return parts.some((p) => !p) ? "" : parts.join("");   // un nombre (« 69 ») ne s'écrit pas en sons : pas d'empreinte
+    return parts.some((p) => !p) ? "" : parts.join("").replace(/([a-zA-Z])\1+/g, "$1");   // « louf fi » = Luffy   // un nombre (« 69 ») ne s'écrit pas en sons : pas d'empreinte
   }
 
   /** Construit l'index d'une catégorie à partir de sa chaîne "words". */
@@ -193,7 +193,14 @@
       for (const list of byKey.values()) if (list.length > 1) for (const w of list) groups.set(w, list);
     }
     const ignore = new Set(baseNormalize(category.ignore || "").split(" ").filter(Boolean));
-    return { ignore, stopForms, index, exact, keys, phon, phonKeys, compact, compactKeys, groups, maxLen: Math.min(maxLen, 12), size: entries.length };
+    // noms japonais (category.lang === "ja") : empreinte sans le e final, que le japonais prononce
+    // (« tsou na dé » = Tsunade, « saso ké » = Sasuke) ; sert au recollage des morceaux
+    let jaPhon = null;
+    if (category.lang === "ja") {
+      jaPhon = new Map();
+      for (const [k, w] of phon) { const j = k.replace(/e$/, ""); if (j.length < 3) continue; if (!jaPhon.has(j)) jaPhon.set(j, w); else if (jaPhon.get(j) !== w) jaPhon.set(j, null); }
+    }
+    return { ignore, stopForms, index, exact, keys, phon, phonKeys, compact, compactKeys, groups, jaPhon, maxLen: Math.min(maxLen, 12), size: entries.length };
   }
 
   function lookupExact(idx, toks) {
@@ -275,9 +282,31 @@
       }
       if (best && !tie) return best;
     }
-    const pk = phonPhrase(toks);
-    if (pk.length >= 4 && idx.phon.get(pk)) return idx.phon.get(pk);
+    let pk = phonPhrase(toks);
+    if (pk.length >= (idx.jaPhon ? 3 : 4) && idx.phon.get(pk)) return idx.phon.get(pk);
+    if (idx.jaPhon && pk.length >= 4 && /s$/.test(pk)) { pk = pk.slice(0, -1); if (idx.phon.get(pk)) return idx.phon.get(pk); }   // « chan ks » = Shanks
+    if (idx.jaPhon && pk.length >= 3) { const j = idx.jaPhon.get(pk.replace(/e$/, "")); if (j) return j; }
+    // noms japonais : un son de différence, si une seule réponse colle (« tran ks » = Trunks, « cri line » = Krilin) ;
+    // pas avec un mot de liaison (« du coup » ≠ Roucoups)
+    if (idx.jaPhon && pk.length >= 4 && !toks.some((t) => FUNCTION_WORDS.has(t) || STOPWORDS.has(t))) {
+      let best = null, n = 0;
+      for (const k of idx.phonKeys) {
+        if (k.key.length < 4 || Math.abs(k.key.length - pk.length) > 1) continue;
+        if (levenshtein(pk, k.key, 1) <= 1) {
+          const w = idx.phon.get(k.key);
+          if (!w) continue;
+          if (best && best !== w) { n = 2; break; }
+          best = w; n = 1;
+        }
+      }
+      if (n === 1) return best;
+    }
     return null;
+  }
+  /** Recollage strict (dernier morceau = « dé », « ké »… pour les noms japonais) : son exact uniquement. */
+  function lookupCompactJa(idx, toks) {
+    const pk = phonPhrase(toks).replace(/e$/, "");
+    return pk.length >= 4 ? idx.jaPhon.get(pk) || null : null;
   }
 
   /**
@@ -317,8 +346,11 @@
           // on ne recolle pas par-dessus un mot déjà reconnu tout seul
           if (toks.slice(1).some((t) => !STOPWORDS.has(t) && lookupExact(idx, [t]))) continue;
           if (toks.every((t) => STOPWORDS.has(t) || (idx.ignore && idx.ignore.has(t)))) continue;
-          if (isStopTok(idx, toks[k - 1])) continue;
-          const w = lookupCompact(idx, toks);
+          let w;
+          if (isStopTok(idx, toks[k - 1])) {
+            if (!(idx.jaPhon && /^[a-z]{1,2}e$/.test(toks[k - 1]))) continue;
+            w = lookupCompactJa(idx, toks);
+          } else w = lookupCompact(idx, toks);
           if (w) { found = w; n = k; break; }
         }
       }

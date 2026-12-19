@@ -322,3 +322,13 @@ select option { background: #1a0a2a; color: var(--text); }
 .rec-honor h2 { margin: 0 0 6px; font-size: 1.2em; }
 .rec-honor ol { margin: 0; padding-left: 22px; columns: 2; }
 @media (max-width: 560px) { .rec-honor ol { columns: 1; } }
+
+/* ---------- Page Mots non reconnus ---------- */
+.miss-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
+.miss-tools input[type=search] { flex: 1 1 260px; padding: 10px 16px; border-radius: 99px; border: 1px solid var(--border); background: rgba(0, 0, 0, 0.3); color: inherit; }
+.miss-tools select { padding: 8px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.3); color: inherit; border: 1px solid var(--border); }
+.miss-card { padding: 14px 18px; }
+.miss-card summary { cursor: pointer; font-size: 1.05em; }
+.miss-list { margin: 10px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.miss-tools label { display: inline-flex; align-items: center; gap: 6px; }
+.miss-tools label input { width: auto; margin: 0; }
