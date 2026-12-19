@@ -671,6 +671,7 @@ qui-a-la-plus-grosse/
 | 53 | Catégories agrandies : Légumes 147 → 328 (variétés, champignons, légumes oubliés), Oiseaux 206 → 444 (espèces européennes et exotiques), Instruments de musique 152 → 383 (instruments du monde, électroniques, percussions), Animaux marins & poissons 177 → 437 (requins, cétacés, coquillages, poissons de mer et d'eau douce) |
 | 54 | Passage de toutes les catégories (1re partie, dans l'ordre du fichier) : 32 catégories agrandies, dont Couleurs 307, Sodas 149, Viennoiseries 138, Ubisoft 232, Alcools 347, Insultes 296, Personnages historiques 429, Animaux 462, Méchants 356, Vêtements 268, Maladies 258, et les 6 catégories de synonymes adultes ; mots trop vagues écartés, variante « ça » de Pennywise retirée (Monstres) |
 | 55 | Passage de toutes les catégories (2e partie) : 37 catégories agrandies, dont Consoles 207, Planètes & astres 164, Régions 130, Langues 237, Mythologie 411, Marques (sport 242, vêtements 320, jouets 217, high-tech 267), Séries TV 456, Star Wars 316, Contes 299, Philosophes 283, Peintres 286, Théories du complot 233, Objets qu'on perd 263, Super-pouvoirs 251, Choses qui collent 207 |
+| 56 | Passage de toutes les catégories (3e partie) : 22 catégories agrandies, dont Inventions 271, Pâtisseries 226, Spécialités françaises 335, Bonbons 217, Chocolat & biscuits 217, Plats du monde 299, Acteurs d'Hollywood 305, Émissions de télé réalité 190, James Bond 152, Tubes 2000-2010 285, Groupes de rock 326, Sites internet 295, Monuments 237, Îles 276, Rois & reines 150, Sportifs français 263 |
 
 ---
 
