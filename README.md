@@ -257,8 +257,8 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🍔 Fast-foods | 191 | burgers, poulet, pizza, tacos, sandwichs, sushis, cafés à emporter ; chaînes françaises et du monde entier |
 | 🍷 Alcools | 258 | types, grandes marques et grandes appellations de vin ; **pas** les cocktails |
 | 🎧 Genres musicaux | 384 | genres et sous-genres du monde entier |
-| 🎥 Streamers & youtubeurs | 193 | pseudo ou vrai nom ; francophones et internationaux ; les membres d'un duo comptent, pas le nom du duo |
-| 🎙️ Streameuses & youtubeuses | 156 | Twitch et YouTube, francophones et internationales, VTubeuses incluses ; pseudo ou vrai nom |
+| 🎥 Streamers & youtubeurs | 343 | **hommes uniquement** ; pseudo ou vrai nom ; francophones (tous les participants du ZEvent connus) et internationaux ; les membres d'un duo comptent, pas le nom du duo |
+| 🎙️ Streameuses & youtubeuses | 183 | **femmes uniquement** (Horty, Maghla, Ultia…) ; Twitch et YouTube, participantes du ZEvent, francophones et internationales, VTubeuses incluses ; pseudo ou vrai nom |
 | 💋 Actrices X | 225 | pack 🔞 ; noms de scène connus, France et international |
 | 🤬 Insultes | 167 | pack 🔞 ; insultes courantes + insultes « à l'ancienne » (Haddock : bachi-bouzouk, moule à gaufres…). Masculin/féminin = 1 réponse. « espèce de », « sale », « gros »… ignorés. **Pas** d'insultes visant une origine, une religion, une orientation ou un handicap |
 | 🔞 Sites pornographiques | 127 | pack 🔞 ; sites gratuits, payants, studios, plateformes de créateurs et de cams |
@@ -282,9 +282,9 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🗺️ Pays du monde | 197 | 193 pays de l'ONU + Vatican, Palestine, Kosovo, Taïwan ; Angleterre/Écosse/Pays de Galles = Royaume-Uni (1 réponse) |
 | 🏛️ Capitales du monde | 196 | noms français (Pékin = Beijing) ; Bolivie : Sucre **et** La Paz comptent |
 | 📜 Personnages historiques | 254 | de l'Antiquité au XXᵉ siècle, plus quelques icônes (Elvis, Coco Chanel) ; Louis XIV = Louis 14 = Louis quatorze |
-| 🎌 Animés | 244 | séries et films japonais (Ghibli inclus) ; titre français, japonais ou anglais |
-| 📚 Mangas | 254 | mangas (y compris ceux sans animé : Vagabond, Berserk, 20th Century Boys…) et grands manhwas (Solo Leveling, Tower of God) ; titre français, japonais ou anglais |
-| 🕹️ Jeux vidéo | 590 | tous éditeurs et toutes époques ; **chaque épisode compte** (GTA 3, Vice City, San Andreas, GTA 4, 5, 6…), comme pour les films |
+| 🎌 Animés | 374 | séries et films japonais (Ghibli inclus) ; titre français, japonais ou anglais |
+| 📚 Mangas | 435 | mangas (y compris ceux sans animé : Vagabond, Berserk, 20th Century Boys…) et grands manhwas (Solo Leveling, Tower of God) ; titre français, japonais ou anglais |
+| 🕹️ Jeux vidéo | 1 452 | tous éditeurs et toutes époques ; **chaque épisode compte** (GTA 3, Vice City, San Andreas, GTA 4, 5, 6…), comme pour les films |
 | 🏴‍☠️ Personnages de One Piece | 235 | noms courts acceptés (Luffy = Monkey D. Luffy) ; Baggy = Buggy |
 | 🍥 Personnages de Naruto | 175 | Naruto, Shippuden et Boruto ; bijū inclus |
 | 🐉 Personnages de Dragon Ball | 139 | toute la saga (DB, Z, GT, Super, films) ; Sangoku = Goku = Kakarot |
@@ -294,15 +294,15 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🎉 Fêtes | 113 | fêtes de calendrier, religieuses (toutes religions), familiales (anniversaire, mariage…) et soirées |
 | 👕 Vêtements | 190 | chaussures et couvre-chefs inclus ; pas les bijoux ni les sacs |
 | 🦠 Maladies | 172 | infections, maladies chroniques, maladies mentales reconnues ; pas les blessures (entorse) |
-| 🎞️ Films d'animation | 264 | toutes origines (Disney, Pixar, DreamWorks, Ghibli, français…) ; chaque suite compte |
+| 🎞️ Films d'animation | 275 | toutes origines (Disney, Pixar, DreamWorks, Ghibli, français…) ; chaque suite compte |
 | 🕹️ Protagonistes de jeux vidéo | 227 | personnages jouables principaux (Mario, Kratos, Lara Croft…) |
 | ⚡ Pokémon | 1 025 | liste officielle (PokéAPI) : nom français **ou** anglais (Dracaufeu = Charizard), toutes générations |
 | 🍄 Jeux Nintendo | 239 | jeux édités par Nintendo (Mario, Zelda, Pokémon, Kirby…) ; « Zelda Breath of the Wild » = 1 jeu ; chaque épisode compte |
 | ⚔️ Champions de League of Legends | 171 | |
 | 🎯 Agents de Valorant | 27 | petite catégorie : les enchères montent vite au maximum |
 | 🕹️ Consoles de jeux | 112 | PS5 = PlayStation 5 ; les modèles (Slim, Pro, Lite, XL) comptent à part |
-| 📺 Séries d'animation | 209 | séries TV de dessins animés, enfants **et** adultes (Simpson, South Park, Arcane…) |
-| 🧸 Dessins animés de notre enfance | 822 | années 80 à 2010 diffusés en France (Club Dorothée, Canal J, Fox Kids…), plus toutes les séries et films d'animation |
+| 📺 Séries d'animation | 488 | séries TV de dessins animés, enfants **et** adultes (Simpson, South Park, Arcane…) ; **pas les films** |
+| 🧸 Dessins animés de notre enfance | 783 | **séries TV uniquement (format épisodes), pas les films** : Kung Fu Panda ou Shrek vont dans Films d'animation. Séries diffusées en France (Club Dorothée, TF1/TFou, France 3/France 5/Okoo, Gulli, Canal J, Nickelodeon, Disney Channel, Cartoon Network, Fox Kids, M6 Kid…) |
 | 🍩 Personnages des Simpson | 151 | noms français (Tahiti Bob, Edna Krapabelle) et anglais |
 | 👷 Métiers | 401 | masculin/féminin = 1 réponse ; spécialités médicales comptent à part |
 | 🪐 Planètes & astres | 96 | « Planètes » seules ne font que 8 réponses : planètes naines, lunes, astéroïdes, comètes, étoiles connues et constellations ajoutées |
@@ -497,6 +497,10 @@ qui-a-la-plus-grosse/
   - **Règle anti-boucle** : le téléphone ignore les événements d'une ancienne connexion qu'il vient de remplacer (sinon sa fermeture relance une reconnexion, qui ferme la nouvelle… → profil qui « clignote », bug de la v12). Une connexion ouverte mais sans « welcome » de l'hôte après 5 s est relancée.
   - **Même joueur dans 2 onglets / 2 appareils** : la dernière page connectée garde le profil, l'autre reçoit `replaced` et affiche « Ton profil est maintenant utilisé ailleurs » au lieu de se battre pour la place.
 - **Fin du temps (décision de l'auteur)** : la phrase en cours est terminée d'analyser et comptée après le chrono. Technique : phase `finishing` ; `Listener.finish()` (`js/common.js`) appelle `stop()` de la reconnaissance (qui coupe l'écoute mais renvoie le résultat final de l'audio déjà capté) ; si aucun résultat final n'arrive en 4 s, la dernière transcription provisoire est validée. Le téléphone prévient l'hôte avec le message `flushed` (sinon l'hôte passe à la suite après 6 s).
+- **Dessins animés vs films (décision de l'auteur, v42)** : « Dessins animés de notre enfance » et « Séries d'animation » = **séries TV au format épisodes uniquement**. Les films (Kung Fu Panda, Shrek, Toy Story…) sont dans « Films d'animation ». Exceptions gardées car elles existent aussi en série : Les Schtroumpfs, Lucky Luke, Le Petit Prince, Winnie l'ourson, Pokémon.
+- **Streamers / Streameuses (décision de l'auteur, v42)** : deux catégories séparées par genre. Horty (Hortyunderscore) = streameuse ; Djilsi = streamer. Participants du ZEvent ajoutés selon leur genre ; les pseudos dont le genre n'est pas certain ne sont pas ajoutés (à confirmer par l'auteur).
+- **Sources des listes (v42)** : Wikipédia (meilleures ventes de jeux et de mangas, jeux considérés comme les meilleurs, animés par nombre d'épisodes, participants du ZEvent) et connaissances. Crunchyroll et ADN bloquent les robots (403), Anime-Sama ne répond pas : pour ces catalogues, l'auteur peut copier-coller une liste.
+- **Lettres collées aux chiffres** : « Ben10 », « Foot2Rue » sont séparés avant la recherche (`baseNormalize` dans `js/matcher.js`).
 - **Barème (décision de l'auteur, v29)** : objectif atteint = points de l'annonce + **2 par mot en plus** ; raté = **−1 par mot manquant** (annonce 50, 25 dits → −25). Fonction `roundPoints()` dans `js/host.js`.
 - **Modes (v29, décisions de l'auteur)** : Duo en 2 variantes (enchères entre équipes / les deux équipes en même temps, même catégorie, l'équipe qui a le plus de points gagne) ; Coop 3 joueurs max, but = battre son record ; Compétition = **défi du jour** façon Cémantix (une partie par jour, classement du jour). Technique : `S.mode`, `S.speakers` (joueurs qui parlent), chaque mot trouvé a un groupe `g` (`"main"`, ou l'équipe `"A"`/`"B"` en « race ») ; en duo, `S.currentBidder` / `S.challenger` valent l'équipe (`"A"`/`"B"`) ; les jokers sont coupés hors Classique.
 - **Logos (décision de l'auteur, v32)** : le jeu fait partie des **AFK Games** : le logo AFK est affiché sur l'accueil (« AFK Games présente », pied de page) et dans la barre du haut de chaque page. L'**aubergine dessinée** (`img/aubergine.png`) est le logo officiel du jeu : elle remplace l'emoji 🍆 (icône d'onglet, accueil, barre du haut, mode Classique).
@@ -558,6 +562,7 @@ qui-a-la-plus-grosse/
 | 39 | **Enchères : plus de clic à la place d'un autre** (chaque tour a un numéro, double-clic ignoré ; l'écran principal ne répond pour un joueur sur téléphone qu'après « Répondre à sa place ») |
 | 40 | **Records Coop en ligne avec les pseudos** (table Supabase `coop_records` : record mondial par catégorie, affiché « Record à battre : 42 (🌍 Léa, Max) » ; catégories perso et hors-ligne : record gardé sur le PC, avec les pseudos) |
 | 41 | Catégories **Mangas** (254) et **Jeux vidéo** (590, chaque épisode compte) |
+| 42 | **Dessins animés** : séries uniquement, ~270 films retirés, ~230 séries des chaînes jeunesse ajoutées (783) ; **Séries d'animation** 209 → 488 ; **Streamers** 193 → 343 et **Streameuses** 156 → 183 (participants du ZEvent, Horty chez les streameuses, Djilsi chez les streamers) ; **Jeux vidéo** 590 → 1 452, **Mangas** 254 → 435, **Animés** 244 → 374 (listes Wikipédia) ; lettres collées aux chiffres reconnues (« Ben10 », « Foot2Rue ») |
 
 ---
 

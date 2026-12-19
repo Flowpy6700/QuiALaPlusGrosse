@@ -26,6 +26,8 @@
       .normalize("NFD").replace(/[̀-ͯ]/g, "")
       .replace(/[’'`´‘_\-–—.,;:!?«»"()\[\]{}\/\\]+/g, " ")
       .replace(/[^a-z0-9& ]+/g, " ")
+      // lettres collées aux chiffres (« Ben10 », « Foot2Rue ») = séparées
+      .replace(/([a-z])(\d)/g, "$1 $2").replace(/(\d)([a-z])/g, "$1 $2")
       .replace(/\s+/g, " ")
       .trim()
       // nombres dits en lettres = en chiffres (« Saw sept » = « Saw 7 », « Toy Story deux » = « Toy Story 2 »)
