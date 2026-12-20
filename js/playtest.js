@@ -169,7 +169,7 @@
           ${TESTERS.length ? `<select id="ptMe"><option value="">— Choisis ton pseudo —</option>${TESTERS.map(t => `<option ${t === me ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`
             : `<input id="ptMe" maxlength="40" placeholder="Ton pseudo" value="${esc(me)}">`}
         </label>
-        <p class="muted small">${me ? `Clique sur une case grise <b>＋</b> pour te la réserver (📌, ${PT.maxClaims || 5} max. par phase en attente de retour). Re-clique sur ta case pour donner ton retour ou la libérer.` : `Choisis ton pseudo, puis clique sur les cases grises pour te les réserver.`}</p>
+        <p class="muted small">${me ? `Clique sur une case grise <b>＋</b> pour te la réserver (📌, ${PT.maxClaims || 5} max. en attente de retour). Re-clique sur ta case pour donner ton retour ou la libérer.` : `Choisis ton pseudo, puis clique sur les cases grises pour te les réserver.`}</p>
       </div>
       <div class="card pt-now">
         <div><b>Phase ${currentPhase}</b> · ${p ? phaseLabel(p) : ""} <span class="muted">(${p ? phaseState(p) : ""})</span></div>
@@ -251,10 +251,10 @@
       if (CLAIM_API && claimsOk) {
         const max = PT.maxClaims || 0;
         if (max) {
-          const open = [...claims.values()].filter(x => x.phase === phase && sameName(x.pseudo, me) && !cellOf(phase, x.category_id).length);
+          const open = [...claims.values()].filter(x => sameName(x.pseudo, me) && !cellOf(x.phase, x.category_id).length);
           if (open.length >= max) {
-            modal(`<h2>Maximum atteint</h2><p>Tu as déjà réservé <b>${max} cases</b> en phase ${phase} sans avoir donné ton retour.</p>
-              <p class="muted">Donne ton retour sur une de tes cases, ou libère-en une, pour pouvoir en réserver une autre.</p>`);
+            modal(`<h2>Maximum atteint</h2><p>Tu as déjà <b>${max} cases réservées</b> sans avoir donné ton retour.</p>
+              <p class="muted">Donne ton retour sur une de tes cases, ou libère-en une, pour en débloquer une nouvelle.</p>`);
             return;
           }
         }

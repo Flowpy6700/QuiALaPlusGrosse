@@ -781,6 +781,7 @@ qui-a-la-plus-grosse/
 | 67 | Salon : bouton « 🎤 Tester le micro » déplacé dans la barre du bas, à côté du résumé de la partie |
 | 68 | Playtest : BaSaruu et Nuage ajoutés à la liste des pseudos |
 | 69 | Playtest : 5 cases réservées au maximum par personne et par phase (une case compte tant que le retour n'est pas donné) |
+| 70 | Playtest : la limite de 5 cases compte toutes les phases ; il faut donner un retour pour en débloquer une nouvelle |
 
 ---
 

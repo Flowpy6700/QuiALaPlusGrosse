@@ -3,7 +3,7 @@
  *
  * testers : la liste des pseudos des testeurs (toujours affichée par ordre alphabétique).
  *           Tant qu'elle est vide, chacun tape son pseudo à la main.
- * maxClaims : nombre de cases qu'une personne peut réserver en même temps dans une phase
+ * maxClaims : nombre de cases qu'une personne peut réserver en même temps, toutes phases confondues
  *             (une case compte tant que son retour n'est pas donné).
  * phases  : les 5 semaines de test (du lundi au dimanche, dates au format AAAA-MM-JJ).
  */
