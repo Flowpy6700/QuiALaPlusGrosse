@@ -1212,12 +1212,15 @@
     $("#modeDesc").textContent = MODES[S.mode].desc + (S.mode === "race" ? " · Les joueurs de cet écran doivent être dans la même équipe." : "")
       + (isTeamMode() ? " · Clique sur 🔴 / 🔵 à côté d'un joueur pour changer son équipe." : "");
     // trop de joueurs pour un mode : son bouton est grisé
-    renderInto($("#modePick"), Object.entries(MODES).map(([id, m]) => {
+    // ordre d'affichage : Classique, Solo, Défi du jour / Duo enchères, Duo en même temps, Coop
+    const btn = (id) => {
+      if (id === "daily") return `<a class="mode-btn" href="daily.html">📅 Défi du jour <span class="muted small">(solo)</span></a>`;
+      const m = MODES[id];
       const tooMany = S.players.length > maxOf(id);
       return `<button class="mode-btn ${id === S.mode ? "sel" : ""}" data-act="setMode" data-mode="${id}" ${tooMany ? "disabled" : ""}
         title="${tooMany ? `${maxOf(id)} joueurs maximum : retire des joueurs pour choisir ce mode` : esc(m.desc)}">${m.name.replace("🍆", `<img class="emoji-img" src="img/aubergine.png" alt="">`)}${isFinite(maxOf(id)) ? `<span class="mode-max">${maxOf(id)} max</span>` : ""}</button>`;
-    }).join("")
-      + `<a class="mode-btn" href="daily.html">📅 Défi du jour <span class="muted small">(solo)</span></a>`);
+    };
+    renderInto($("#modePick"), ["classic", "solo", "daily", "duo", "race", "coop"].map(btn).join(""));
     $("#jokerRow").classList.toggle("hidden", S.mode !== "classic");
     $("#bidRow").classList.toggle("hidden", isCoop() || S.mode === "race");
     renderInto($("#playerList"), S.players.length ? S.players.map(p => `
@@ -1232,46 +1235,73 @@
     const btnR = $("#btnResume");
     btnR.classList.toggle("hidden", !canResume);
     btnR.textContent = `▶️ Reprendre (manche ${S.round + 1}/${S.totalRounds})`;
+    renderRecap();
   }
 
-  const openPacks = new Set();
+  let openPack = null;   // pack ouvert sous les tuiles (un seul à la fois)
   function renderCats() {
     const packs = packsWithCats();
     const total = allCats().length, on = enabledCats().length;
+    if (openPack && !packs.some(p => p.id === openPack)) openPack = null;
+    const op = packs.find(p => p.id === openPack);
+    const tile = (p) => {
+      const n = p.list.filter(c => isEnabled(c.id)).length;
+      const state = n === 0 ? "none" : n === p.list.length ? "all" : "some";
+      const open = p.id === openPack;
+      return `<div class="pack-tile ${state} ${open ? "open" : ""}">
+        <input type="checkbox" class="pack-check" data-pack="${esc(p.id)}" ${state === "all" ? "checked" : ""} data-some="${state === "some" ? 1 : 0}" title="Cocher / décocher tout le pack" aria-label="Tout le pack ${esc(p.name)}">
+        <button type="button" class="pack-name" data-act="packToggle" data-id="${esc(p.id)}" aria-expanded="${open}" title="Voir et choisir les catégories du pack">
+          <span>${esc(p.emoji)} ${esc(p.name)}</span>
+          <span class="pack-count">${n}/${p.list.length}</span>
+          <span class="pack-arrow">${open ? "▾" : "›"}</span>
+        </button>
+      </div>`;
+    };
+    const detail = op ? (() => {
+      const n = op.list.filter(c => isEnabled(c.id)).length;
+      return `<div class="pack-detail" id="packDetail">
+        <div class="pack-detail-hd">
+          <span><b>${esc(op.emoji)} ${esc(op.name)}</b> <span class="muted small">— ${n} / ${op.list.length} cochées</span></span>
+          <span class="cat-tools"><button type="button" class="link-btn" data-act="packAll" data-id="${esc(op.id)}">Tout</button> · <button type="button" class="link-btn" data-act="packNone" data-id="${esc(op.id)}">Rien</button> · <button type="button" class="link-btn" data-act="packToggle" data-id="${esc(op.id)}">Fermer ✕</button></span>
+        </div>
+        <div class="pack-detail-body">${op.list.map(c => `
+          <label class="cat-chip ${isEnabled(c.id) ? "on" : ""}">
+            <input type="checkbox" data-cat="${esc(c.id)}" ${isEnabled(c.id) ? "checked" : ""}>
+            <span>${esc(c.emoji || "🎯")} ${esc(c.name)}</span>
+            <span class="muted small">${catSize(c)} rép.</span>
+            ${c.custom ? `<button type="button" class="icon-btn" data-act="editcat" data-id="${esc(c.id)}" title="Modifier">✏️</button>
+                          <button type="button" class="icon-btn" data-act="delcat" data-id="${esc(c.id)}" title="Supprimer">🗑️</button>` : ""}
+          </label>`).join("")}
+        </div>
+      </div>`;
+    })() : "";
     renderInto($("#catList"), `
-      <div class="packs-head">
-        <span><b>${on}</b> / ${total} catégories cochées</span>
-        <span class="row">
-          <button type="button" class="btn small ghost" data-act="catsAll" title="Sauf le pack 🔞 Adulte, à cocher à part">✅ Tout cocher</button>
-          <button type="button" class="btn small ghost" data-act="catsNone">⬜ Tout décocher</button>
-        </span>
-      </div>
-      ${packs.map(p => {
-        const n = p.list.filter(c => isEnabled(c.id)).length;
-        const state = n === 0 ? "none" : n === p.list.length ? "all" : "some";
-        const open = openPacks.has(p.id);
-        return `<div class="pack ${open ? "open" : ""} ${state}">
-          <div class="pack-head">
-            <input type="checkbox" class="pack-check" data-pack="${esc(p.id)}" ${state === "all" ? "checked" : ""} data-some="${state === "some" ? 1 : 0}" title="Cocher / décocher tout le pack" aria-label="Tout le pack ${esc(p.name)}">
-            <button type="button" class="pack-name" data-act="packToggle" data-id="${esc(p.id)}" aria-expanded="${open}" title="Voir les catégories du pack">
-              <span>${esc(p.emoji)} ${esc(p.name)}</span>
-              <span class="pack-count">${n}/${p.list.length}</span>
-              <span class="pack-arrow">${open ? "▾" : "▸"}</span>
-            </button>
-          </div>
-          <div class="pack-body">${p.list.map(c => `
-            <label class="cat-chip ${isEnabled(c.id) ? "on" : ""}">
-              <input type="checkbox" data-cat="${esc(c.id)}" ${isEnabled(c.id) ? "checked" : ""}>
-              <span>${esc(c.emoji || "🎯")} ${esc(c.name)}</span>
-              <span class="muted small">${catSize(c)} mots</span>
-              ${c.custom ? `<button type="button" class="icon-btn" data-act="editcat" data-id="${esc(c.id)}" title="Modifier">✏️</button>
-                            <button type="button" class="icon-btn" data-act="delcat" data-id="${esc(c.id)}" title="Supprimer">🗑️</button>` : ""}
-            </label>`).join("")}
-          </div>
-        </div>`;
-      }).join("")}`);
+      <h2 class="blk-hd"><span class="hd-l"><span class="blk-n">4</span>Catégories</span>
+        <span class="cat-tools"><span><b>${on}</b> / ${total} cochées</span>
+          <button type="button" class="link-btn" data-act="catsAll" title="Sauf le pack 🔞 Adulte, à cocher à part">Tout cocher</button>
+          <button type="button" class="link-btn" data-act="catsNone">Tout décocher</button></span>
+      </h2>
+      <div class="pack-grid">${packs.map(tile).join("")}</div>
+      ${detail}
+      <p class="hint">Case = tout le pack · <b>›</b> = ouvrir le pack pour cocher ou décocher ses catégories une par une.</p>`);
     // case à cocher « à moitié » quand le pack est partiellement coché
     $("#catList").querySelectorAll("input[data-some='1']").forEach(i => { i.indeterminate = true; });
+    renderRecap();
+  }
+  /** Boutons de réglage (3 / 5 / 8…) : allume celui qui correspond à la valeur, sinon la case « autre ». */
+  function syncSeg() {
+    document.querySelectorAll(".seg").forEach(g => {
+      const inp = g.querySelector("input"); if (!inp) return;
+      let hit = false;
+      g.querySelectorAll("button[data-v]").forEach(b => { const on = String(parseInt(inp.value, 10)) === b.dataset.v; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); hit = hit || on; });
+      inp.classList.toggle("on", !hit);
+    });
+  }
+  function renderRecap() {
+    const el = $("#lobbyRecap"); if (!el) return;
+    const n = S.players.length, cats = enabledCats().length;
+    const parts = [MODES[settings.mode] ? MODES[settings.mode].name : "", `${n} joueur${n > 1 ? "s" : ""}`, `${settings.rounds} manche${settings.rounds > 1 ? "s" : ""}`, `${settings.duration} s`, `${cats} catégorie${cats > 1 ? "s" : ""}`];
+    el.textContent = parts.filter(Boolean).join(" · ");
   }
 
   function readSettings() {
@@ -1283,6 +1313,7 @@
     settings.voiceBids = $("#setVoiceBids").checked;
     Sound.setAmbiance($("#setAmbiance").checked);
     saveSettings();
+    syncSeg(); renderRecap();
   }
 
   /* ===================== Rendu : jeu ===================== */
@@ -1707,8 +1738,18 @@
       case "catsNone": setEnabled(allCats().map(c => c.id), false); renderCats(); break;
       case "packToggle": {
         const id = b.dataset.id;
-        openPacks.has(id) ? openPacks.delete(id) : openPacks.add(id);
-        renderCats(); break;
+        openPack = openPack === id ? null : id;
+        renderCats();
+        const d = $("#packDetail"); if (d) d.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        break;
+      }
+      case "packAll": case "packNone": {
+        const p = packsWithCats().find(x => x.id === b.dataset.id); if (!p) break;
+        setEnabled(p.list.map(c => c.id), act === "packAll"); renderCats(); break;
+      }
+      case "seg": {
+        const inp = $("#" + b.dataset.target); if (!inp) break;
+        inp.value = b.dataset.v; readSettings(); break;
       }
       case "editcat": {
         e.preventDefault();
@@ -1772,7 +1813,7 @@
     const i = customCats.findIndex(c => c.id === id);
     if (i >= 0) customCats[i] = cat; else customCats.push(cat);
     setEnabled([id], true);
-    openPacks.add("mes-categories");
+    openPack = "mes-categories";
     localStorage.setItem(LS_CUSTOM, JSON.stringify(customCats));
     e.target.reset(); $("#ccId").value = "";
     $(".custom-cat").open = false;
@@ -1837,6 +1878,7 @@
   $("#setRounds").value = settings.rounds;
   $("#setDuration").value = settings.duration;
   $("#setBidTime").value = settings.bidTime;
+  syncSeg();
   renderCats();
   openRoom();
   renderJoin();

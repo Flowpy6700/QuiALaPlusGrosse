@@ -775,6 +775,8 @@ qui-a-la-plus-grosse/
 | 61 | Page Playtest (playtest.html) : 5 phases d'une semaine (28 déc. → 31 janv.), tableau catégories × phases coloré 🟢🟠🔴, formulaire de retour guidé, détails par case et synthèse copiable ; table Supabase playtest_feedback |
 | 62 | Page Records pour tous les modes (Classique, Duo, Duo en même temps, Coop, Défi du jour) avec durée en secondes, filtres mode / pack / durée / recherche ; chaque manche enregistre son score (table game_records) ; Playtest : pseudos des 8 testeurs (ordre alphabétique), « Je suis » + réservation d'une case en un clic (📌) et possibilité de la libérer (table playtest_claims) ; captures d'écran et « ce que le micro a écrit » dans le formulaire (bucket Storage playtest) ; consignes « Comment tester » réécrites (s'enregistrer, réessayer un mot, capturer l'écran de fin) |
 | 63 | Nouveau mode 🎯 Solo : un seul joueur, sans enchères, un maximum de mots dans la catégorie, record solo par catégorie (sur ce PC et en ligne, table game_records) ; filtre Solo sur la page Records ; Playtest : ajout du testeur Fawell |
+| 64 | Ordre des modes dans le salon : Classique, Solo, Défi du jour / Duo — enchères, Duo — en même temps, Coop (grille de 3 colonnes) ; même ordre des filtres sur la page Records |
+| 65 | Salon réorganisé en 4 blocs numérotés : 1 Mode de jeu, 2 Joueurs (QR code + code), 3 Réglages (boutons 3/5/8/10, 30/60/90 s… + case « autre », options en cartes), 4 Catégories (packs en tuiles avec case à 3 états ; « › » ouvre le pack sous les tuiles pour cocher ses catégories une par une) ; barre fixe en bas avec le résumé de la partie et « Lancer la partie » |
 
 ---
 

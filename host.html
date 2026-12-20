@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Qui a la plus grosse ? — Écran hôte</title>
-  <link rel="icon" type="image/png" href="img/aubergine.png?v=63">
-  <link rel="apple-touch-icon" href="img/aubergine.png?v=63">
-  <link rel="stylesheet" href="css/style.css?v=63">
+  <link rel="icon" type="image/png" href="img/aubergine.png?v=65">
+  <link rel="apple-touch-icon" href="img/aubergine.png?v=65">
+  <link rel="stylesheet" href="css/style.css?v=65">
 </head>
 <body class="host">
   <header class="topbar">
-    <a class="logo" href="index.html"><img class="afk-mini" src="img/afk-logo.png?v=63" alt="AFK Games"><img class="logo-img" src="img/aubergine.png?v=63" alt="">Qui a la plus <span>grosse</span> ?</a>
+    <a class="logo" href="index.html"><img class="afk-mini" src="img/afk-logo.png?v=65" alt="AFK Games"><img class="logo-img" src="img/aubergine.png?v=65" alt="">Qui a la plus <span>grosse</span> ?</a>
     <div class="topbar-right">
       <span id="roomBadge" class="badge hidden"></span>
       <span id="roundBadge" class="badge hidden"></span>
@@ -21,68 +21,87 @@
 
   <!-- ============ SALON ============ -->
   <main id="lobby" class="lobby">
-    <section class="card join-card">
-      <h2>🎮 Mode de jeu</h2>
-      <div id="modePick" class="mode-pick"></div>
-      <p id="modeDesc" class="hint"></p>
-      <h2>📲 Rejoindre la partie</h2>
-      <div id="joinBox"></div>
-      <h3>👥 Joueurs <span id="playerCount" class="muted"></span></h3>
-      <ul id="playerList" class="player-list"></ul>
-      <form id="addLocalForm" class="row">
-        <input id="localName" maxlength="20" placeholder="Pseudo d'un joueur local (même écran)" autocomplete="off">
-        <button class="btn" type="submit">➕ Ajouter</button>
-      </form>
-      <p class="hint">Les joueurs <b>locaux</b> jouent sur cet écran et parlent dans le micro de cet ordinateur.
-        Les joueurs <b>connectés</b> jouent depuis leur téléphone (QR code, lien ou code).</p>
-    </section>
+    <div class="lobby-col lobby-left">
+      <section class="card blk">
+        <h2 class="blk-hd"><span class="blk-n">1</span>Mode de jeu</h2>
+        <div id="modePick" class="mode-pick"></div>
+        <p id="modeDesc" class="hint"></p>
+      </section>
 
-    <section class="card settings-card">
-      <h2>⚙️ Réglages</h2>
-      <div class="settings-grid">
-        <label>Nombre de manches
-          <input id="setRounds" type="number" min="1" max="50" value="5">
-        </label>
-        <label>Durée du défi (secondes)
-          <input id="setDuration" type="number" min="10" max="300" value="60">
-        </label>
-        <label id="bidRow">Temps pour surenchérir (secondes, 0 = illimité)
-          <input id="setBidTime" type="number" min="0" max="120" value="20">
-        </label>
-        <label class="check-label"><input id="setVoiceBids" type="checkbox" checked> 🗣️ Annonces à la voix <span class="muted small">(dire « 7 ! » ou « stop ! » pendant les enchères ; les boutons restent utilisables)</span></label>
-        <label class="check-label"><input id="setAmbiance" type="checkbox" checked> 🥁 Ambiance sonore <span class="muted small">(roulement de tambour, son « record », tension des 10 dernières secondes)</span></label>
-        <label class="check-label" id="jokerRow"><input id="setJokers" type="checkbox" checked> 🃏 Jokers <span class="muted small">(un par joueur, tiré au hasard en début de partie)</span></label>
-      </div>
-
-      <h3>📚 Catégories <span class="muted small">— coche des packs entiers, ou ouvre-les pour choisir</span></h3>
-      <div id="catList" class="cat-list"></div>
-      <details class="custom-cat">
-        <summary>➕ Créer une catégorie perso</summary>
-        <form id="customCatForm">
-          <div class="row">
-            <input id="ccEmoji" maxlength="4" placeholder="🎯" class="emoji-input">
-            <input id="ccName" maxlength="40" placeholder="Nom de la catégorie (ex : Pokémon)" required>
-          </div>
-          <textarea id="ccWords" rows="5" required
-            placeholder="Mots acceptés, séparés par des virgules ou des retours à la ligne.&#10;Variantes avec / : marron/brun, or/doré"></textarea>
-          <input type="hidden" id="ccId">
-          <div class="row">
-            <button class="btn" type="submit">💾 Enregistrer</button>
-            <button class="btn ghost" type="button" id="ccCancel">Annuler</button>
-          </div>
+      <section class="card blk join-card">
+        <h2 class="blk-hd"><span class="blk-n">2</span>Joueurs <span id="playerCount" class="muted small"></span></h2>
+        <div id="joinBox"></div>
+        <ul id="playerList" class="player-list"></ul>
+        <form id="addLocalForm" class="row">
+          <input id="localName" maxlength="20" placeholder="Ajouter un joueur sur cet écran" autocomplete="off" aria-label="Pseudo d'un joueur local">
+          <button class="btn" type="submit">➕ Ajouter</button>
         </form>
-      </details>
+        <p class="hint">Sur <b>cet écran</b>, les joueurs parlent dans le micro de l'ordinateur. Avec un <b>téléphone</b>, ils scannent le QR code ou tapent le code.</p>
+      </section>
+    </div>
 
-      <div class="mic-test">
-        <button id="btnMicTest" class="btn ghost">🎤 Tester le micro de cet écran</button>
-        <span id="micTestOut" class="muted"></span>
-      </div>
+    <div class="lobby-col lobby-right">
+      <section class="card blk settings-card">
+        <h2 class="blk-hd"><span class="blk-n">3</span>Réglages</h2>
+        <div class="set-grid">
+          <div class="set">
+            <div class="set-lbl" id="lblRounds">Manches</div>
+            <div class="seg" role="group" aria-labelledby="lblRounds">
+              <button type="button" data-act="seg" data-target="setRounds" data-v="3">3</button><button type="button" data-act="seg" data-target="setRounds" data-v="5">5</button><button type="button" data-act="seg" data-target="setRounds" data-v="8">8</button><button type="button" data-act="seg" data-target="setRounds" data-v="10">10</button><input id="setRounds" type="number" min="1" max="50" value="5" aria-label="Autre nombre de manches" title="Autre nombre">
+            </div>
+          </div>
+          <div class="set">
+            <div class="set-lbl" id="lblDuration">Durée du défi</div>
+            <div class="seg" role="group" aria-labelledby="lblDuration">
+              <button type="button" data-act="seg" data-target="setDuration" data-v="30">30 s</button><button type="button" data-act="seg" data-target="setDuration" data-v="60">60 s</button><button type="button" data-act="seg" data-target="setDuration" data-v="90">90 s</button><input id="setDuration" type="number" min="10" max="300" value="60" aria-label="Autre durée en secondes" title="Autre durée (secondes)">
+            </div>
+          </div>
+          <div class="set" id="bidRow">
+            <div class="set-lbl" id="lblBid">Temps pour surenchérir</div>
+            <div class="seg" role="group" aria-labelledby="lblBid">
+              <button type="button" data-act="seg" data-target="setBidTime" data-v="10">10 s</button><button type="button" data-act="seg" data-target="setBidTime" data-v="20">20 s</button><button type="button" data-act="seg" data-target="setBidTime" data-v="0" title="Illimité">∞</button><input id="setBidTime" type="number" min="0" max="120" value="20" aria-label="Autre temps en secondes (0 = illimité)" title="Autre temps (secondes, 0 = illimité)">
+            </div>
+          </div>
+        </div>
+        <div class="opt-grid">
+          <label class="opt"><input id="setVoiceBids" type="checkbox" checked><span><b>🗣️ Annonces à la voix</b><small>Dire « 7 ! » ou « stop ! » pendant les enchères</small></span></label>
+          <label class="opt"><input id="setAmbiance" type="checkbox" checked><span><b>🥁 Ambiance sonore</b><small>Tambour, son « record », tension de fin</small></span></label>
+          <label class="opt" id="jokerRow"><input id="setJokers" type="checkbox" checked><span><b>🃏 Jokers</b><small>Un par joueur, tiré au hasard</small></span></label>
+        </div>
+        <div class="mic-test">
+          <button id="btnMicTest" class="btn small ghost" type="button">🎤 Tester le micro de cet écran</button>
+          <span id="micTestOut" class="muted"></span>
+        </div>
+      </section>
 
-      <div class="start-zone">
-        <button id="btnStart" class="btn big primary">🚀 Lancer la partie</button>
+      <section class="card blk">
+        <div id="catList" class="cat-list"></div>
+        <details class="custom-cat">
+          <summary>➕ Créer une catégorie perso</summary>
+          <form id="customCatForm">
+            <div class="row">
+              <input id="ccEmoji" maxlength="4" placeholder="🎯" class="emoji-input" aria-label="Emoji">
+              <input id="ccName" maxlength="40" placeholder="Nom de la catégorie (ex : Pokémon)" required aria-label="Nom de la catégorie">
+            </div>
+            <textarea id="ccWords" rows="5" required aria-label="Mots acceptés"
+              placeholder="Mots acceptés, séparés par des virgules ou des retours à la ligne.&#10;Variantes avec / : marron/brun, or/doré"></textarea>
+            <input type="hidden" id="ccId">
+            <div class="row">
+              <button class="btn" type="submit">💾 Enregistrer</button>
+              <button class="btn ghost" type="button" id="ccCancel">Annuler</button>
+            </div>
+          </form>
+        </details>
+      </section>
+    </div>
+
+    <div class="start-bar">
+      <span id="lobbyRecap" class="muted"></span>
+      <span class="start-zone">
         <button id="btnResume" class="btn big hidden">▶️ Reprendre</button>
-      </div>
-    </section>
+        <button id="btnStart" class="btn big primary">🚀 Lancer la partie</button>
+      </span>
+    </div>
   </main>
 
   <!-- ============ JEU ============ -->
@@ -91,15 +110,15 @@
     <aside id="scoreboard" class="scoreboard"></aside>
   </main>
 
-  <script src="vendor/peerjs.min.js?v=63"></script>
-  <script src="vendor/qrcode.js?v=63"></script>
-  <script src="js/categories.js?v=63"></script>
-  <script src="js/categories-prenoms.js?v=63"></script>
-  <script src="js/packs.js?v=63"></script>
-  <script src="js/jokers.js?v=63"></script>
-  <script src="js/matcher.js?v=63"></script>
-  <script src="js/daily-config.js?v=63"></script>
-  <script src="js/common.js?v=63"></script>
-  <script src="js/host.js?v=63"></script>
+  <script src="vendor/peerjs.min.js?v=65"></script>
+  <script src="vendor/qrcode.js?v=65"></script>
+  <script src="js/categories.js?v=65"></script>
+  <script src="js/categories-prenoms.js?v=65"></script>
+  <script src="js/packs.js?v=65"></script>
+  <script src="js/jokers.js?v=65"></script>
+  <script src="js/matcher.js?v=65"></script>
+  <script src="js/daily-config.js?v=65"></script>
+  <script src="js/common.js?v=65"></script>
+  <script src="js/host.js?v=65"></script>
 </body>
 </html>

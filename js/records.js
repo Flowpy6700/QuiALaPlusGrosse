@@ -18,11 +18,11 @@
   const PACKS = (window.QALPG_PACKS || []).filter(p => !p.custom && p.cats.length);
   const MODES = {
     classique: { emoji: "🍆", name: "Classique" },
+    solo: { emoji: "🎯", name: "Solo" },
+    daily: { emoji: "📅", name: "Défi du jour" },
     duo: { emoji: "⚔️", name: "Duo — enchères" },
     race: { emoji: "🏁", name: "Duo — en même temps" },
     coop: { emoji: "🤝", name: "Coop" },
-    solo: { emoji: "🎯", name: "Solo" },
-    daily: { emoji: "📅", name: "Défi du jour" },
   };
   const DAILY_DURATION = 60;
   const fmtDate = (s) => { try { return new Date(s).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }); } catch (_) { return ""; } };
