@@ -291,21 +291,39 @@
       "expand": "fill",
       "page": "v8"
     },
-    "V10Bocaux.dc.html": {
+    "V11Etal.dc.html": {
       "x": 0,
       "y": 0,
       "w": 1280,
       "h": 900,
-      "title": "1 · L'étal de bocaux",
+      "title": "1 · L'étal, en plus calme",
       "expand": "fill",
       "page": "v9"
     },
-    "V10BocalOuvert.dc.html": {
+    "V11Etagere.dc.html": {
       "x": 1360,
       "y": 0,
       "w": 1280,
       "h": 900,
-      "title": "2 · Quand on touche un bocal",
+      "title": "1 bis · Une étagère à la fois",
+      "expand": "fill",
+      "page": "v9"
+    },
+    "V11BocalOuvert.dc.html": {
+      "x": 0,
+      "y": 1250,
+      "w": 1280,
+      "h": 900,
+      "title": "2 · Quand on touche un bocal (validé)",
+      "expand": "fill",
+      "page": "v9"
+    },
+    "V11Micro.dc.html": {
+      "x": 1360,
+      "y": 1250,
+      "w": 1280,
+      "h": 900,
+      "title": "3 · Tester le micro : l'aubergine parle",
       "expand": "fill",
       "page": "v9"
     }
@@ -338,8 +356,10 @@
     "V9Cagettes.dc.html",
     "V9Bocaux.dc.html",
     "V9Rayon.dc.html",
-    "V10Bocaux.dc.html",
-    "V10BocalOuvert.dc.html"
+    "V11Etal.dc.html",
+    "V11Etagere.dc.html",
+    "V11BocalOuvert.dc.html",
+    "V11Micro.dc.html"
   ],
   "notes": {
     "t1": {
@@ -637,19 +657,35 @@
       "page": "v9",
       "w": 240
     },
-    "n10a": {
+    "n11a": {
       "x": 0,
       "y": 960,
       "w": 560,
-      "text": "Retours appliqués : aubergine retirée derrière les modes ; planches plus claires avec ombre portée et texte plus contrasté ; ombre sur la phrase du mode ; flèches du ticket alignées. Les catégories deviennent un étal : les 18 vrais packs sur 2 étagères, chaque bocal se remplit de sa couleur selon ce qui est coché (Musique, Personnages et Manger sont à moitié, Adulte est vide). Le titre est une petite ardoise avec le compte.",
+      "text": "1 · L'étal en plus calme : tous les bocaux ont la même couleur et il n'y a plus de chiffres sur le verre. On lit juste le niveau : plein, à moitié, vide. La phrase est rangée dans l'ardoise.",
       "fill": "green",
       "page": "v9"
     },
-    "n10b": {
+    "n11b": {
       "x": 1360,
       "y": 960,
       "w": 560,
-      "text": "Quand on touche un bocal, il s'ouvre au milieu de l'écran : le grand bocal à gauche, la liste de ses catégories à droite. Décocher une catégorie fait descendre le niveau (animation à l'ouverture de la planche) et un produit tombe du bocal. « Tout remettre », « Tout vider », puis « Refermer le bocal » pour revenir au salon.",
+      "text": "1 bis · Une étagère à la fois : 9 bocaux plus grands, avec leur couleur et leur compte. Les flèches passent à l'étagère suivante (2 étagères pour les 18 packs).",
+      "fill": "green",
+      "page": "v9"
+    },
+    "n11c": {
+      "x": 0,
+      "y": 2210,
+      "w": 560,
+      "text": "2 · Validé : le bocal s'ouvre au milieu, on coche ses catégories, le niveau descend quand on en retire.",
+      "fill": "green",
+      "page": "v9"
+    },
+    "n11d": {
+      "x": 1360,
+      "y": 2210,
+      "w": 560,
+      "text": "3 · « Tester le micro » ouvre la même fenêtre : l'aubergine parle et les mots entendus sortent de sa bouche. En vert, ceux que le jeu reconnaît. « Ça marche, on joue » referme.",
       "fill": "green",
       "page": "v9"
     }
@@ -692,8 +728,10 @@
     "n9b",
     "n9c",
     "t9",
-    "n10a",
-    "n10b"
+    "n11a",
+    "n11b",
+    "n11c",
+    "n11d"
   ],
   "attachments": {}
 }
