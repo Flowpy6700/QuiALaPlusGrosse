@@ -481,3 +481,4 @@ body.player.records-page #app { max-width: 900px; }
 .link-btn { background: none; border: 0; padding: 0; color: var(--accent2); font: inherit; cursor: pointer; text-decoration: underline; }
 .start-bar { grid-column: 1 / -1; position: sticky; bottom: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
   margin: 0 -18px; padding: 12px 18px; background: rgba(20, 6, 31, 0.94); border-top: 1px solid var(--border); backdrop-filter: blur(6px); }
+.join-card .hint, .join-card .join-grid { overflow-wrap: anywhere; }
