@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Piste v4 — Cartoon : le potager</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800&display=swap">
+<style>
+body{margin:0}
+button{cursor:pointer;font:inherit}
+
+.pg{position:relative;width:1280px;height:900px;overflow:hidden;background:#8fdcf5;font-family:Nunito,sans-serif;color:#2d1846}
+.pg h1{position:absolute;left:150px;top:30px;margin:0;font:400 56px 'Lilita One',sans-serif;color:#fff;letter-spacing:.01em;
+ text-shadow:3px 0 0 #2d1846,-3px 0 0 #2d1846,0 3px 0 #2d1846,0 -3px 0 #2d1846,3px 3px 0 #2d1846,-3px -3px 0 #2d1846,3px -3px 0 #2d1846,-3px 3px 0 #2d1846,0 8px 0 #2d1846}
+.pg h2{margin:0 0 12px;font:400 24px 'Lilita One',sans-serif;display:flex;align-items:center;gap:10px}
+.pg h2 i{font-style:normal;width:32px;height:32px;border-radius:50%;background:#ffd84a;border:3px solid #2d1846;display:inline-flex;align-items:center;justify-content:center;font-size:17px}
+.wob{position:absolute;background:#fff;border:4px solid #2d1846;border-radius:22px 30px 20px 34px/30px 20px 34px 22px;box-shadow:0 7px 0 #2d1846;padding:16px 18px;box-sizing:border-box}
+.md{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.md button{border:3px solid #2d1846;border-radius:16px 22px 14px 20px;background:#fff;padding:9px 8px;font:400 18px 'Lilita One',sans-serif;color:#2d1846;box-shadow:0 4px 0 #2d1846;line-height:1.1}
+.md button small{display:block;font:700 12px Nunito;opacity:.75}
+.md button.on{background:#7a35b8;color:#fff}
+.md button:nth-child(odd){transform:rotate(-1.5deg)} .md button:nth-child(even){transform:rotate(1.2deg)}
+.sign{position:absolute;left:440px;top:118px;width:400px}
+.board{position:relative;background:repeating-linear-gradient(180deg,#c98447 0 58px,#b4723a 58px 62px);border:4px solid #2d1846;border-radius:14px;box-shadow:0 7px 0 #2d1846;padding:18px 20px;display:flex;gap:16px;align-items:center;transform:rotate(-2deg)}
+.board .qr{width:112px;height:112px;background:#fff;border:3px solid #2d1846;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;font:700 11px Nunito}
+.board .lbl{font:800 15px Nunito;color:#fff3dc}
+.board .code{font:400 80px 'Lilita One',sans-serif;color:#fff;line-height:1;text-shadow:0 5px 0 #2d1846;letter-spacing:.04em}
+.board .hint{font:700 13px Nunito;color:#fff3dc}
+.post{position:absolute;top:100%;width:18px;height:160px;background:#a0612f;border:4px solid #2d1846;border-top:0}
+.vu{display:flex;gap:22px;margin-bottom:14px;margin-top:6px}
+.vu .lb{font:800 13px Nunito;margin-bottom:6px}
+.vu .st{display:flex;align-items:flex-end;gap:8px;height:96px}
+.vu button{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;font:800 13px Nunito;color:#2d1846}
+.vu .stem{width:9px;border-radius:5px;background:#5cbf3f;border:2px solid #2d1846;position:relative}
+.vu .stem:after{content:"";position:absolute;left:-11px;top:-10px;width:14px;height:9px;border-radius:9px 0;background:#79d45a;border:2px solid #2d1846}
+.vu .off .stem{background:#d9efc9}.vu .off .stem:after{background:#d9efc9}
+.vu .sel .fl{width:22px;height:22px;border-radius:50%;background:#ffd84a;border:3px solid #2d1846;box-shadow:0 0 0 5px #ff7eb6;margin-bottom:-4px;position:relative;z-index:1}
+.tg{display:flex;gap:16px;flex-wrap:wrap}
+.tg label{display:flex;align-items:center;gap:8px;font:800 14px Nunito}
+.tg .sw{width:46px;height:26px;border-radius:14px;border:3px solid #2d1846;background:#e6e1ee;position:relative;box-sizing:border-box}
+.tg .sw.on{background:#79d45a}
+.tg .sw b{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid #2d1846}
+.tg .sw.on b{left:auto;right:2px}
+.veg{position:absolute;display:flex;flex-direction:column;align-items:center}
+.veg .nm{margin-top:-4px;background:#fff;border:3px solid #2d1846;border-radius:10px;padding:2px 12px;font:400 18px 'Lilita One',sans-serif;box-shadow:0 4px 0 #2d1846}
+.pk{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pk .p{border:3px solid #2d1846;border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 4px 0 #2d1846}
+.pk .p .top{display:flex;align-items:center;gap:8px;padding:8px 10px;font:400 17px 'Lilita One',sans-serif}
+.pk .p .top span.e{font-size:20px}
+.pk .p .top button{margin-left:auto;width:28px;height:28px;border-radius:50%;border:3px solid #2d1846;background:#ffd84a;font:800 15px Nunito;line-height:1;padding:0}
+.pk .gauge{display:flex;align-items:center;gap:8px;padding:0 10px 10px}
+.pk .bar{flex:1;height:14px;border:3px solid #2d1846;border-radius:9px;background:#eef6e8;overflow:hidden}
+.pk .bar i{display:block;height:100%;background:#79d45a}
+.pk .gauge small{font:800 12px Nunito}
+.pk .p.none{opacity:.55}
+.go{position:absolute;right:36px;bottom:30px;border:4px solid #2d1846;border-radius:22px 28px 20px 30px;background:#ffd84a;padding:16px 38px;font:400 30px 'Lilita One',sans-serif;color:#2d1846;box-shadow:0 8px 0 #2d1846;transform:rotate(-1.5deg)}
+.mic{position:absolute;left:36px;bottom:40px;display:flex;align-items:center;gap:14px;font:800 15px Nunito;color:#fff;text-shadow:0 2px 0 #2d1846}
+.mic button{display:flex;align-items:center;gap:10px;border:3px solid #2d1846;border-radius:999px;background:#fff;padding:9px 16px;font:400 17px 'Lilita One',sans-serif;color:#2d1846;box-shadow:0 4px 0 #2d1846}
+
+</style>
+</helmet>
+<div class="pg">
+<svg style="position:absolute;inset:0" width="1280" height="900" aria-hidden="true">
+ <circle cx="1170" cy="40" r="110" fill="#ffd84a" stroke="#2d1846" stroke-width="4"/>
+ <g fill="#fff" stroke="#2d1846" stroke-width="4"><path d="M560 95 a26 26 0 0 1 48 -14 a30 30 0 0 1 56 8 a22 22 0 0 1 4 42 h-104 a20 20 0 0 1 -4 -36z"/></g>
+ <path d="M0 520 C200 460 360 500 520 540 C700 585 900 470 1280 500 V900 H0Z" fill="#79d45a" stroke="#2d1846" stroke-width="4"/>
+ <path d="M0 640 C260 600 520 690 800 650 C1000 620 1150 660 1280 640 V900 H0Z" fill="#5cbf3f"/>
+ <g fill="#2d1846" opacity=".18"><circle cx="120" cy="780" r="5"/><circle cx="300" cy="840" r="4"/><circle cx="420" cy="760" r="5"/><circle cx="200" cy="700" r="3"/></g>
+</svg>
+<img src="/_blob/95c98e5be0ab210ac22f4da746adb4ab" alt="" style="position:absolute;left:34px;top:8px;width:110px;height:110px;object-fit:contain;transform:rotate(-14deg)">
+<h1>Qui a la plus grosse ?</h1>
+<img src="/_blob/17b206b21270ebba809834d552e8aacb" alt="AFK Games" style="position:absolute;right:40px;top:150px;height:30px;filter:invert(1) brightness(.3)">
+<div class="wob" style="left:36px;top:130px;width:380px"><h2><i>1</i>Mode de jeu</h2><div class="md"><button class="on">Classique<small>sans limite</small></button><button class="">Solo<small>1 joueur</small></button><button class="">Défi du jour<small>solo</small></button><button class="">Duo enchères<small>4 max</small></button><button class="">Duo simultané<small>4 max</small></button><button class="">Coop<small>3 max</small></button></div></div>
+<div class="sign"><div class="board"><div class="qr">QR code</div><div><div class="lbl">Code de la partie</div><div class="code">3ZNDU</div><div class="hint">Scanne ou tape le code sur ton téléphone</div></div><span class="post" style="left:70px"></span><span class="post" style="right:70px"></span></div></div>
+<div class="wob" style="left:864px;top:190px;width:380px"><h2><i>3</i>Réglages</h2><div class="vu"><div><div class="lb">Manches</div><div class="st"><button class=""><span class="stem" style="height:18px"></span>3</button><button class="sel"><span class=fl></span><span class="stem" style="height:34px"></span>5</button><button class="off"><span class="stem" style="height:50px"></span>8</button><button class="off"><span class="stem" style="height:66px"></span>10</button></div></div><div><div class="lb">Durée</div><div class="st"><button class=""><span class="stem" style="height:18px"></span>30 s</button><button class="sel"><span class=fl></span><span class="stem" style="height:34px"></span>60 s</button><button class="off"><span class="stem" style="height:50px"></span>90 s</button></div></div><div><div class="lb">Surenchère</div><div class="st"><button class=""><span class="stem" style="height:18px"></span>10 s</button><button class="sel"><span class=fl></span><span class="stem" style="height:34px"></span>20 s</button><button class="off"><span class="stem" style="height:50px"></span>∞</button></div></div></div><div class="tg"><label><span class="sw on"><b></b></span>Annonces à la voix</label><label><span class="sw on"><b></b></span>Ambiance sonore</label><label><span class="sw "><b></b></span>Jokers</label></div></div>
+<div style="position:absolute;left:40px;top:500px;font:400 24px 'Lilita One',sans-serif;color:#fff;text-shadow:0 3px 0 #2d1846;display:flex;align-items:center;gap:10px"><i style="font-style:normal;width:32px;height:32px;border-radius:50%;background:#ffd84a;border:3px solid #2d1846;display:inline-flex;align-items:center;justify-content:center;font-size:17px;color:#2d1846;text-shadow:none">2</i>Les joueurs poussent ici</div>
+<div class="veg" style="left:40px;top:556px"><svg width="96" height="110" viewBox="0 0 88 100" aria-hidden="true"><path d="M44 18 C30 0 18 8 26 18 M44 18 C58 0 70 8 62 18" fill="#5cbf3f" stroke="#2d1846" stroke-width="4"/><ellipse cx="44" cy="56" rx="38" ry="40" fill="#b05de0" stroke="#2d1846" stroke-width="4"/><circle cx="31" cy="46" r="6" fill="#2d1846"/><circle cx="57" cy="46" r="6" fill="#2d1846"/><circle cx="33" cy="44" r="2" fill="#fff"/><circle cx="59" cy="44" r="2" fill="#fff"/><path d="M30 58 q14 14 28 0" stroke="#2d1846" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="22" cy="58" rx="6" ry="4" fill="#ff7eb6" opacity=".6"/><ellipse cx="66" cy="58" rx="6" ry="4" fill="#ff7eb6" opacity=".6"/></svg><span class="nm">1. Rafy</span></div><div class="veg" style="left:158px;top:574px"><svg width="96" height="110" viewBox="0 0 88 100" aria-hidden="true"><path d="M44 18 C30 0 18 8 26 18 M44 18 C58 0 70 8 62 18" fill="#5cbf3f" stroke="#2d1846" stroke-width="4"/><ellipse cx="44" cy="56" rx="38" ry="40" fill="#ff8a3d" stroke="#2d1846" stroke-width="4"/><circle cx="31" cy="46" r="6" fill="#2d1846"/><circle cx="57" cy="46" r="6" fill="#2d1846"/><circle cx="33" cy="44" r="2" fill="#fff"/><circle cx="59" cy="44" r="2" fill="#fff"/><path d="M30 58 q14 14 28 0" stroke="#2d1846" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="22" cy="58" rx="6" ry="4" fill="#ff7eb6" opacity=".6"/><ellipse cx="66" cy="58" rx="6" ry="4" fill="#ff7eb6" opacity=".6"/></svg><span class="nm">2. Flowpy</span></div><div class="veg" style="left:276px;top:556px"><svg width="96" height="110" viewBox="0 0 88 100" aria-hidden="true"><path d="M44 18 C30 0 18 8 26 18 M44 18 C58 0 70 8 62 18" fill="#5cbf3f" stroke="#2d1846" stroke-width="4"/><ellipse cx="44" cy="56" rx="38" ry="40" fill="#ff5d6c" stroke="#2d1846" stroke-width="4"/><circle cx="31" cy="46" r="6" fill="#2d1846"/><circle cx="57" cy="46" r="6" fill="#2d1846"/><circle cx="33" cy="44" r="2" fill="#fff"/><circle cx="59" cy="44" r="2" fill="#fff"/><ellipse cx="44" cy="60" rx="8" ry="9" fill="#2d1846"/><ellipse cx="22" cy="58" rx="6" ry="4" fill="#ff7eb6" opacity=".6"/><ellipse cx="66" cy="58" rx="6" ry="4" fill="#ff7eb6" opacity=".6"/></svg><span class="nm">3. Marzo</span></div>
+<div class="veg" style="left:394px;top:600px;opacity:.85"><div style="width:76px;height:76px;border-radius:50%;border:4px dashed #2d1846;background:rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;font:400 34px 'Lilita One';color:#2d1846">+</div><span class="nm" style="margin-top:8px;font-size:15px">place libre</span></div>
+<div class="wob" style="left:500px;top:470px;width:744px"><h2><i>4</i>Catégories</h2><div class="pk"><div class="p "><div class="top"><span class="e">🎮</span>Jeux vidéo<button aria-label="Ouvrir Jeux vidéo">›</button></div><div class="gauge"><span class="bar"><i style="width:100%;"></i></span><small>12/12</small></div></div><div class="p "><div class="top"><span class="e">🎬</span>Films<button aria-label="Ouvrir Films">›</button></div><div class="gauge"><span class="bar"><i style="width:100%;"></i></span><small>12/12</small></div></div><div class="p "><div class="top"><span class="e">📺</span>Séries & télé<button aria-label="Ouvrir Séries & télé">›</button></div><div class="gauge"><span class="bar"><i style="width:100%;"></i></span><small>9/9</small></div></div><div class="p "><div class="top"><span class="e">🎵</span>Musique<button aria-label="Ouvrir Musique">›</button></div><div class="gauge"><span class="bar"><i style="width:100%;"></i></span><small>12/12</small></div></div><div class="p "><div class="top"><span class="e">🍔</span>Manger & boire<button aria-label="Ouvrir Manger & boire">›</button></div><div class="gauge"><span class="bar"><i style="width:85%;background:#ffb23f"></i></span><small>18/21</small></div></div><div class="p "><div class="top"><span class="e">🌍</span>Géographie<button aria-label="Ouvrir Géographie">›</button></div><div class="gauge"><span class="bar"><i style="width:100%;"></i></span><small>13/13</small></div></div><div class="p "><div class="top"><span class="e">⚽</span>Sport<button aria-label="Ouvrir Sport">›</button></div><div class="gauge"><span class="bar"><i style="width:100%;"></i></span><small>10/10</small></div></div><div class="p "><div class="top"><span class="e">🧠</span>Culture G<button aria-label="Ouvrir Culture G">›</button></div><div class="gauge"><span class="bar"><i style="width:100%;"></i></span><small>18/18</small></div></div><div class="p none"><div class="top"><span class="e">🔞</span>Adulte<button aria-label="Ouvrir Adulte">›</button></div><div class="gauge"><span class="bar"><i style="width:0%;"></i></span><small>0/24</small></div></div></div></div>
+<div class="mic"><button>🎤 Tester le micro</button>Classique, 3 joueurs, 5 manches de 60 s</div>
+<button class="go">Ouvrir les enchères !</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

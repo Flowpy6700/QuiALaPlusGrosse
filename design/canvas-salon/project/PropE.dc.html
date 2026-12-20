@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Proposition E — Onglets, liste et détail</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#14061f}
+a{color:#ffb627}a:hover{color:#ffd27a}
+.card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:16px;box-sizing:border-box}
+h2{margin:0 0 12px;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:#b5a6cc}
+.tab{padding:14px 18px;border:0;border-bottom:2px solid transparent;background:transparent;color:#b5a6cc;font-size:14px;font-weight:700}
+.tab.on{color:#f6f0ff;border-bottom-color:#ff3d8b}
+.box{width:20px;height:20px;border-radius:6px;background:#ff3d8b;color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.box.off{background:transparent;border:2px solid rgba(255,255,255,.3);box-sizing:border-box}
+.box.mid{background:#ffb627;color:#14061f}
+</style>
+</helmet>
+<div style="width:100%;min-height:1000px;box-sizing:border-box;padding:24px 32px;font-family:system-ui,'Segoe UI',Roboto,sans-serif;color:#f6f0ff;background:radial-gradient(circle at 20% 0%,#3a1160 0%,transparent 50%),#14061f;display:flex;flex-direction:column;gap:20px">
+  <div style="font-size:20px;font-weight:800">Qui a la plus <span style="color:#ff3d8b">grosse</span> ?</div>
+
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:20px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <section class="card" style="padding:20px">
+        <h2>Mode de jeu</h2>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+          <sc-for list="{{modes}}" as="m" hint-placeholder-count="6">
+            <button style="{{m.style}}"><span style="display:block;font-size:20px">{{m.emoji}}</span>{{m.name}}</button>
+          </sc-for>
+        </div>
+      </section>
+      <section class="card" style="padding:20px">
+        <h2>Joueurs</h2>
+        <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px">
+          <div style="width:84px;height:84px;border-radius:10px;background:#fff;flex:none;display:flex;align-items:center;justify-content:center;color:#14061f;font-size:11px">QR code</div>
+          <div><div style="font-size:12px;color:#b5a6cc">Code de la partie</div><div style="font-size:28px;font-weight:800;letter-spacing:.15em;color:#ffb627">H43WR</div></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div style="padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.06);font-size:14px">📱 Rafy</div>
+          <div style="padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.06);font-size:14px">🖥️ Flowpy</div>
+          <label><span style="position:absolute;left:-9999px">Pseudo</span><input placeholder="+ Ajouter un joueur sur cet écran" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1px dashed rgba(255,255,255,.2);background:transparent;color:#f6f0ff;font-size:13px"></label>
+        </div>
+      </section>
+      <div style="font-size:13px;color:#b5a6cc;text-align:center">Classique · 5 manches · 60 s · 192 catégories</div>
+      <button style="padding:16px;border-radius:14px;border:0;background:linear-gradient(90deg,#ff3d8b,#ff6a5c);color:#fff;font-size:18px;font-weight:800">Lancer la partie</button>
+    </div>
+
+    <section class="card">
+      <div style="display:flex;gap:4px;padding:0 12px;border-bottom:1px solid rgba(255,255,255,.1)">
+        <button class="tab">Réglages</button><button class="tab on">Catégories · 192</button><button class="tab">Catégorie perso</button><button class="tab">Micro</button>
+      </div>
+      <div style="padding:18px 18px 0;display:flex;gap:8px">
+        <label style="flex:1"><span style="position:absolute;left:-9999px">Chercher</span><input placeholder="Chercher une catégorie dans tous les packs (ex. sauces)" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.3);color:#f6f0ff;font-size:13px"></label>
+        <button style="padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#f6f0ff;font-size:13px">Tout cocher</button>
+        <button style="padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#f6f0ff;font-size:13px">Tout décocher</button>
+      </div>
+      <div style="display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:0;padding:14px 18px 18px">
+        <div style="display:flex;flex-direction:column;gap:2px;padding-right:14px;border-right:1px solid rgba(255,255,255,.08)">
+          <sc-for list="{{packs}}" as="p" hint-placeholder-count="18">
+            <div style="{{p.style}}"><span class="box {{p.box}}">{{p.mark}}</span><span style="flex:1;font-size:13px;font-weight:600">{{p.name}}</span><span style="font-size:12px;color:#b5a6cc">{{p.count}} ›</span></div>
+          </sc-for>
+        </div>
+        <div style="padding-left:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <div style="font-weight:800;font-size:15px">🍔 Manger &amp; boire <span style="color:#b5a6cc;font-weight:500;font-size:13px">18 / 21</span></div>
+            <div style="font-size:13px"><a href="#">Tout</a> · <a href="#">Rien</a></div>
+          </div>
+          <div style="display:flex;flex-direction:column">
+            <sc-for list="{{cats}}" as="c" hint-placeholder-count="21">
+              <label style="display:flex;align-items:center;gap:10px;font-size:13px;padding:6px 8px;border-radius:8px;{{c.dim}}"><span class="box {{c.box}}">{{c.mark}}</span><span style="flex:1">{{c.name}}</span><span style="color:#b5a6cc;font-size:12px">{{c.n}}</span></label>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const base = 'padding:12px 6px;border-radius:12px;font-size:13px;font-weight:700;color:#f6f0ff;text-align:center;';
+    const modes = [['🍆','Classique',1],['🎯','Solo'],['📅','Défi du jour'],['⚔️','Duo enchères'],['🏁','Duo simultané'],['🤝','Coop']]
+      .map(([emoji, name, sel]) => ({ emoji, name, style: base + (sel ? 'border:1px solid #ff3d8b;background:rgba(255,61,139,.18)' : 'border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04)') }));
+    const P = [['🎮 Jeux vidéo','12/12'],['🎬 Films','12/12'],['📺 Séries & télé','9/9'],['🎌 Animés','6/6'],['🦸 Personnages','18/18'],['🪐 Univers & sagas','3/3'],['🎵 Musique','12/12'],['📱 Internet','5/5'],['🍔 Manger & boire','18/21',1],['🌍 Géographie','13/13'],['🌿 Nature & animaux','8/8'],['🧠 Culture générale','18/18'],['⚽ Sport','10/10'],['🛍️ Marques','10/10'],['🧸 Objets','18/18'],['🎲 Divers','10/10'],['🔤 Lettres & mots','10/10'],['🔞 Adulte','0/24']];
+    const packs = P.map(([name, count, open]) => { const [a, b] = count.split('/'); const st = a === '0' ? 'off' : a === b ? '' : 'mid';
+      return { name, count, box: st, mark: st === 'off' ? '' : st === 'mid' ? '–' : '✓',
+        style: 'display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;color:#f6f0ff;' + (open ? 'background:rgba(255,182,39,.14);outline:1px solid #ffb627' : st === 'off' ? 'opacity:.6' : '') }; });
+    const C = [['🍓 Fruits',172],['🥕 Légumes',328],['🌿 Épices & herbes',182],['🥫 Sauces',238],['🧀 Fromages',182],['🥐 Viennoiseries',138],['🍰 Pâtisseries & gâteaux',226],['🍬 Bonbons & confiseries',217],['🍫 Chocolats & biscuits',217],['🍦 Parfums de glace',205],['🥣 Céréales du petit-déj',95,1],['🥖 Spécialités françaises',335],['🍝 Pâtes & plats italiens',198],['🌍 Plats du monde',299],['🍔 Fast-foods',191],['🥤 Sodas',149],['💧 Marques d\'eau',148,1],['☕ Cafés',142],['🐂 Boissons énergisantes',138,1],['🧊 Choses dans un frigo',221],['🛒 Rayons de supermarché',270]];
+    const cats = C.map(([name, n, off]) => ({ name, n: n + ' réponses', box: off ? 'off' : '', mark: off ? '' : '✓', dim: off ? 'opacity:.55' : '' }));
+    return { modes, packs, cats };
+  }
+}
+</script>
+</body>
+</html>

@@ -626,9 +626,11 @@ qui-a-la-plus-grosse/
 │   ├── daily.js        Défi du jour : catégorie du jour, partie solo, classement
 │   ├── records.js      Page des records Coop (lecture de la table coop_records)
 │   └── daily-config.js Adresse et clé publique Supabase du classement (vides = classement local)
-└── vendor/
-    ├── peerjs.min.js   PeerJS 1.5.5 (MIT) — connexion pair-à-pair WebRTC
-    └── qrcode.js       qrcode-generator 2.0.4 (MIT) — génération du QR code
+├── vendor/
+│   ├── peerjs.min.js   PeerJS 1.5.5 (MIT) — connexion pair-à-pair WebRTC
+│   └── qrcode.js       qrcode-generator 2.0.4 (MIT) — génération du QR code
+├── design/             Maquettes de la nouvelle DA du salon (canvas Claude) et leurs scripts, voir design/LISEZMOI.md
+└── video/              Vidéo de présentation du jeu : images, GIF, vidéos, texte de la voix off (voir video/LISEZMOI.md)
 ```
 
 - **Pas de serveur de jeu** : l'écran hôte est le « serveur ». Les téléphones s'y connectent en
@@ -703,6 +705,7 @@ qui-a-la-plus-grosse/
 - **Classements à valider** : Christine and the Queens rangé chez les chanteurs (l'artiste se présente comme un homme) ; Céline Dion dans les francophones.
 
 ### À faire (demandé, pas encore développé)
+- [ ] Nouvelle DA du salon : marché + comptoir validés (planches, phrase, ticket de la partie). Reste à choisir la présentation des catégories (cagettes, bocaux ou rayon), puis à l'appliquer au jeu, avec l'aubergine qui parle sur « Tester le micro ».
 - [ ] Micro iPhone : vérifier sur l'iPhone concerné si le correctif v28 suffit (relance après une pause, détection de l'icône écran d'accueil). Le secours « micro de l'écran principal » est en place.
 - [ ] Tester en conditions réelles (micro + téléphones) et ajouter les variantes mal reconnues (voir « 👂 Ce que le micro a entendu » en fin de manche).
 

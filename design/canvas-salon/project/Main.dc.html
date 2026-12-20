@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Proposition A — Trois colonnes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#14061f}
+a{color:#ffb627}a:hover{color:#ffd27a}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.lbl{font-size:14px;font-weight:600;color:#f6f0ff}
+.sub{font-size:12px;color:#b5a6cc;margin-top:2px}
+.step{display:flex;align-items:center;border:1px solid rgba(255,255,255,.14);border-radius:10px;overflow:hidden}
+.step button{width:36px;height:36px;border:0;background:rgba(255,255,255,.06);color:#f6f0ff;font-size:18px}
+.step span{min-width:56px;text-align:center;font-weight:700;font-size:15px;color:#f6f0ff}
+.sw{width:44px;height:26px;border-radius:13px;background:#ff3d8b;position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.sw.off{background:rgba(255,255,255,.18)}.sw.off::after{right:auto;left:3px}
+.card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:20px;box-sizing:border-box}
+h2{margin:0 0 12px;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:#b5a6cc}
+</style>
+</helmet>
+<div style="width:100%;min-height:900px;box-sizing:border-box;padding:24px 32px 0;font-family:system-ui,'Segoe UI',Roboto,sans-serif;color:#f6f0ff;display:flex;flex-direction:column;gap:20px;background:radial-gradient(circle at 20% 0%,#3a1160 0%,transparent 50%),#14061f">
+  <div style="display:flex;align-items:center;justify-content:space-between">
+    <div style="font-size:20px;font-weight:800">Qui a la plus <span style="color:#ff3d8b">grosse</span> ?</div>
+    <div style="font-size:13px;color:#b5a6cc">Code de la partie <b style="color:#ffb627;font-size:18px;letter-spacing:.15em;margin-left:8px">H43WR</b></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:start">
+    <section class="card" style="display:flex;flex-direction:column;gap:16px">
+      <div>
+        <h2>Mode de jeu</h2>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+          <sc-for list="{{modes}}" as="m" hint-placeholder-count="6">
+            <button style="{{m.style}}">{{m.name}}<span style="display:block;font-size:11px;color:#b5a6cc;font-weight:500;margin-top:2px">{{m.max}}</span></button>
+          </sc-for>
+        </div>
+        <p style="margin:10px 0 0;font-size:13px;color:#b5a6cc">Enchères : un joueur relève le défi.</p>
+      </div>
+      <div style="border-top:1px solid rgba(255,255,255,.08);padding-top:16px">
+        <h2>Joueurs (2)</h2>
+        <div style="display:flex;gap:14px;align-items:center">
+          <div style="width:96px;height:96px;border-radius:10px;background:#fff;flex:none;display:flex;align-items:center;justify-content:center;color:#14061f;font-size:11px">QR code</div>
+          <div style="font-size:13px;color:#b5a6cc;line-height:1.5">Scanne le QR code<br>ou tape le code <b style="color:#ffb627">H43WR</b><br><a href="#">Copier le lien</a></div>
+        </div>
+        <ul style="list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:6px">
+          <li style="display:flex;justify-content:space-between;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.06);font-size:14px">📱 Rafy <span style="color:#3ee08f;font-size:12px">connecté</span></li>
+          <li style="display:flex;justify-content:space-between;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.06);font-size:14px">🖥️ Flowpy <span style="color:#b5a6cc;font-size:12px">sur cet écran</span></li>
+        </ul>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <label style="flex:1"><span style="position:absolute;left:-9999px">Pseudo</span><input placeholder="Ajouter un joueur sur cet écran" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.3);color:#f6f0ff;font-size:13px"></label>
+          <button style="padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#f6f0ff">Ajouter</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Réglages</h2>
+      <div class="row"><div><div class="lbl">Manches</div></div><div class="step"><button aria-label="Moins">−</button><span>5</span><button aria-label="Plus">+</button></div></div>
+      <div class="row"><div><div class="lbl">Durée du défi</div></div><div class="step"><button aria-label="Moins">−</button><span>60 s</span><button aria-label="Plus">+</button></div></div>
+      <div class="row"><div><div class="lbl">Temps pour surenchérir</div><div class="sub">0 = illimité</div></div><div class="step"><button aria-label="Moins">−</button><span>20 s</span><button aria-label="Plus">+</button></div></div>
+      <div class="row"><div><div class="lbl">Annonces à la voix</div><div class="sub">Dire « 7 ! » ou « stop ! »</div></div><div class="sw"></div></div>
+      <div class="row"><div><div class="lbl">Ambiance sonore</div><div class="sub">Tambour, son record, tension</div></div><div class="sw"></div></div>
+      <div class="row" style="border-bottom:0"><div><div class="lbl">Jokers</div><div class="sub">Un par joueur, tiré au hasard</div></div><div class="sw off"></div></div>
+      <button style="margin-top:12px;width:100%;padding:10px;border-radius:10px;border:1px dashed rgba(255,255,255,.2);background:transparent;color:#b5a6cc;font-size:13px">Tester le micro de cet écran</button>
+    </section>
+
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Catégories</h2><span style="font-size:13px;color:#b5a6cc"><b style="color:#f6f0ff">195</b> / 219 cochées</span></div>
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <label style="flex:1"><span style="position:absolute;left:-9999px">Chercher</span><input placeholder="Chercher une catégorie" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.3);color:#f6f0ff;font-size:13px"></label>
+        <button style="padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#f6f0ff;font-size:13px">Tout</button>
+        <button style="padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#f6f0ff;font-size:13px">Rien</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+        <sc-for list="{{packs}}" as="p" hint-placeholder-count="18">
+          <button style="{{p.style}}"><span style="font-size:13px;font-weight:600;text-align:left">{{p.name}}</span><span style="font-size:12px;color:#b5a6cc">{{p.count}}</span></button>
+        </sc-for>
+      </div>
+      <p style="margin:12px 0 0;font-size:12px;color:#b5a6cc">Clic = tout le pack · clic long = choisir dedans · <a href="#">Créer une catégorie perso</a></p>
+    </section>
+  </div>
+
+  <div style="margin-top:auto;position:sticky;bottom:0;display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:16px 0 24px">
+    <span style="font-size:13px;color:#b5a6cc">Classique · 5 manches · 60 s · 195 catégories</span>
+    <button style="padding:14px 32px;border-radius:14px;border:0;background:linear-gradient(90deg,#ff3d8b,#ff6a5c);color:#fff;font-size:17px;font-weight:800">Lancer la partie</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const base = 'padding:10px 6px;border-radius:12px;font-size:13px;font-weight:700;color:#f6f0ff;text-align:center;';
+    const modes = [['🍆 Classique','',1],['🎯 Solo','1 max'],['📅 Défi du jour','solo'],['⚔️ Duo enchères','4 max'],['🏁 Duo simultané','4 max'],['🤝 Coop','3 max']]
+      .map(([name, max, sel]) => ({ name, max: max || 'illimité', style: base + (sel ? 'border:1px solid #ff3d8b;background:rgba(255,61,139,.18)' : 'border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04)') }));
+    const P = [['🎮 Jeux vidéo','12/12'],['🎬 Films','12/12'],['📺 Séries & télé','9/9'],['🎌 Animés','6/6'],['🦸 Personnages','18/18'],['🪐 Univers','3/3'],['🎵 Musique','12/12'],['📱 Internet','5/5'],['🍔 Manger & boire','21/21'],['🌍 Géographie','13/13'],['🌿 Nature','8/8'],['🧠 Culture G','18/18'],['⚽ Sport','10/10'],['🛍️ Marques','10/10'],['🧸 Objets','18/18'],['🎲 Divers','10/10'],['🔤 Lettres & mots','10/10'],['🔞 Adulte','0/24']];
+    const packs = P.map(([name, count]) => { const off = count.startsWith('0/');
+      return { name, count, style: 'display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px;border-radius:12px;min-height:58px;color:#f6f0ff;' + (off ? 'border:1px solid rgba(255,255,255,.1);background:transparent;opacity:.6' : 'border:1px solid rgba(255,61,139,.45);background:rgba(255,61,139,.1)') }; });
+    return { modes, packs };
+  }
+}
+</script>
+</body>
+</html>

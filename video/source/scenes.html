@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Qui a la plus grosse ? — visuels vidéo</title>
+<style>
+:root { --bg:#14061f; --text:#f6f0ff; --muted:#b5a6cc; --accent:#ff3d8b; --accent2:#ffb627; --ok:#3ee08f; --err:#ff5470; }
+* { box-sizing: border-box; }
+html, body { margin:0; width:1920px; height:1080px; overflow:hidden; font-family:"Segoe UI", system-ui, sans-serif; color:var(--text); }
+body { background: radial-gradient(circle at 20% 0%, #3a1160 0%, transparent 50%), radial-gradient(circle at 100% 100%, #5a0f3a 0%, transparent 45%), var(--bg); }
+body.green { background:#00b140; }
+#stage { position:absolute; inset:0; }
+.a { position:absolute; left:0; top:0; transform-origin:50% 50%; }
+.brand { position:absolute; left:44px; top:34px; display:flex; align-items:center; gap:16px; }
+.brand .afk { height:58px; } .brand .aub { height:66px; }
+.brand span { font-weight:900; font-size:30px; letter-spacing:.5px; }
+.cap { position:absolute; left:0; right:0; top:128px; white-space:nowrap; text-align:center; font-size:56px; font-weight:800; text-shadow:0 4px 18px rgba(0,0,0,.45); }
+.cap b { color:var(--accent2); }
+.badge { display:inline-flex; width:80px; height:80px; border-radius:50%; background:linear-gradient(135deg,var(--accent),#ff7a45); align-items:center; justify-content:center; margin-right:24px; vertical-align:middle; font-size:46px; position:relative; top:-6px; box-shadow:0 6px 24px rgba(255,61,139,.5); }
+.chip { padding:16px 40px; border-radius:99px; background:rgba(255,255,255,.08); border:2px solid rgba(255,255,255,.18); font-size:46px; font-weight:800; white-space:nowrap; }
+.chip .k { color:var(--muted); font-weight:600; }
+.pl { width:300px; height:330px; border-radius:30px; background:rgba(255,255,255,.07); border:4px solid rgba(255,255,255,.12); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; }
+.pl .av { width:180px; height:180px; border-radius:50%; border:6px solid; display:flex; align-items:center; justify-content:center; font-size:104px; }
+.pl .nm { font-size:50px; font-weight:800; }
+.pl .out { position:absolute; bottom:-62px; font-size:34px; font-weight:700; color:var(--err); opacity:0; white-space:nowrap; }
+.pl.turn { border-color:var(--accent2); box-shadow:0 0 0 6px rgba(255,182,39,.25), 0 0 60px rgba(255,182,39,.45); }
+.bub { min-width:190px; padding:8px 44px; border-radius:44px; background:linear-gradient(135deg,var(--accent),#ff7a45); font-size:100px; font-weight:900; text-align:center; white-space:nowrap; box-shadow:0 10px 30px rgba(0,0,0,.35); }
+.bub::after { content:""; position:absolute; left:50%; bottom:-26px; margin-left:-22px; border:22px solid transparent; border-top-color:#ff6a5c; border-bottom:0; }
+.bub.stop { background:var(--err); font-size:70px; padding:22px 40px; }
+.bub.stop::after { border-top-color:var(--err); }
+.chain { display:flex; align-items:center; gap:22px; font-size:64px; font-weight:900; white-space:nowrap; }
+.chain .ar { color:var(--accent2); }
+.note { font-size:40px; font-weight:700; color:var(--muted); white-space:nowrap; }
+.big { font-weight:900; text-align:center; white-space:nowrap; }
+.circle { border-radius:50%; background:linear-gradient(135deg,var(--accent),#ff7a45); box-shadow:0 0 120px rgba(255,61,139,.6); }
+.words { display:flex; flex-wrap:wrap; gap:18px; align-content:flex-start; }
+.w { padding:12px 30px; border-radius:99px; background:rgba(62,224,143,.18); border:3px solid rgba(62,224,143,.6); font-size:44px; font-weight:800; position:relative; }
+.w.bonus { background:rgba(255,182,39,.2); border-color:var(--accent2); }
+.w.bonus i { position:absolute; top:-22px; right:-14px; font-style:normal; font-size:28px; background:var(--accent2); color:#2a1200; border-radius:99px; padding:2px 12px; }
+.w.unk { background:rgba(255,182,39,.18); border-color:var(--accent2); border-style:dashed; }
+.bar { height:40px; border-radius:99px; background:rgba(255,255,255,.1); overflow:hidden; border:2px solid rgba(255,255,255,.15); }
+.bar > div { height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,var(--accent),#ff7a45); }
+.card { border-radius:30px; background:rgba(255,255,255,.07); border:3px solid rgba(255,255,255,.14); text-align:center; padding:26px 30px; }
+.card .l { font-size:38px; color:var(--muted); font-weight:700; }
+.card .v { font-size:130px; font-weight:900; line-height:1.1; }
+.eq { display:flex; align-items:flex-start; gap:34px; }
+.eq .t { display:flex; flex-direction:column; align-items:center; }
+.eq .n { font-size:150px; font-weight:900; line-height:1; }
+.eq .s { font-size:34px; color:var(--muted); font-weight:700; margin-top:14px; white-space:nowrap; }
+.eq .op { font-size:120px; font-weight:900; color:var(--muted); line-height:1.1; }
+.phone { width:200px; height:330px; border-radius:36px; background:#0c0414; border:6px solid rgba(255,255,255,.25); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; }
+.phone .who { font-size:34px; font-weight:800; }
+.phone .vote { font-size:110px; }
+.title { font-size:140px; font-weight:900; text-align:center; white-space:nowrap; background:linear-gradient(135deg,#fff 20%,var(--accent2) 60%,var(--accent)); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 8px 30px rgba(255,61,139,.45)); }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+// ---------- utilitaires ----------
+var clamp = function (x, a, b) { a = a == null ? 0 : a; b = b == null ? 1 : b; return Math.max(a, Math.min(b, x)); };
+var P = function (t, a, b) { return clamp((t - a) / (b - a)); };
+var eOut = function (x) { return 1 - Math.pow(1 - x, 3); };
+var eBack = function (x) { var c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+var lerp = function (a, b, x) { return a + (b - a) * x; };
+var pop = function (t, a, d) { var x = P(t, a, a + (d || 0.35)); return x <= 0 ? 0 : eBack(x); };
+var fade = function (t, a, d) { return eOut(P(t, a, a + (d || 0.3))); };
+var stage = document.getElementById("stage");
+var params = new URLSearchParams(location.search);
+if (params.get("green")) document.body.classList.add("green");
+var noCap = !!params.get("nocap");
+
+function el(tag, cls, html, parent) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html != null) e.innerHTML = html;
+  (parent || stage).appendChild(e);
+  return e;
+}
+// place un élément centré sur (x, y)
+function put(e, x, y, s, o, extra) {
+  e.style.left = x + "px"; e.style.top = y + "px";
+  e.style.transform = "translate(-50%,-50%) " + (extra || "") + " scale(" + (s == null ? 1 : s) + ")";
+  e.style.opacity = o == null ? 1 : clamp(o);
+}
+function brand() {
+  el("div", "brand", '<img class="afk" src="img/afk-logo.png"><img class="aub" src="img/aubergine.png"><span>Qui a la plus grosse ?</span>');
+}
+function caption(n, html) {
+  if (noCap) return { render: function () {} };
+  var c = el("div", "cap", (n ? '<span class="badge">' + n + "</span>" : "") + html);
+  return { render: function (t) { var x = fade(t, 0, 0.45); c.style.opacity = x; c.style.transform = "translateY(" + lerp(-30, 0, x) + "px)"; } };
+}
+
+var PL = [
+  { n: "Léa", c: "#ff3d8b", e: "🦊" },
+  { n: "Max", c: "#ffb627", e: "🐻" },
+  { n: "Sam", c: "#3ee08f", e: "🐸" },
+  { n: "Inès", c: "#5ab8ff", e: "🐱" }
+];
+var PX = [420, 780, 1140, 1500];
+
+// scène joueurs générique : events = [{p, txt, stop, t}], outs = {p: t}, turns = [{p, a, b}]
+function playersScene(events, outs, turns, startT) {
+  var cards = PL.map(function (p) {
+    var c = el("div", "a pl", '<div class="av" style="background:' + p.c + '33;border-color:' + p.c + '">' + p.e + '</div><div class="nm">' + p.n + '</div><div class="out">❌ se retire</div>');
+    return c;
+  });
+  var bubs = events.map(function (ev) { var b = el("div", "a bub" + (ev.stop ? " stop" : ""), ev.txt); return b; });
+  return {
+    cards: cards,
+    render: function (t, opt) {
+      opt = opt || {};
+      var lastBid = -1;
+      events.forEach(function (ev, k) { if (!ev.stop && ev.t <= t) lastBid = k; });
+      PL.forEach(function (p, i) {
+        var c = cards[i];
+        var inT = startT == null ? 0.4 + i * 0.12 : startT;
+        var s = startT === -1 ? 1 : pop(t, inT, 0.45);
+        var turn = turns.some(function (u) { return u.p === i && t >= u.a && t < u.b; });
+        c.classList.toggle("turn", turn);
+        var o = 1, dy = 0, gray = 0;
+        if (outs[i] != null) { var x = eOut(P(t, outs[i], outs[i] + 0.5)); o = lerp(1, 0.38, x); dy = lerp(0, 34, x); gray = x; c.querySelector(".out").style.opacity = x * (opt.winner ? 1 - P(t, opt.winner.t, opt.winner.t + 0.4) : 1); }
+        if (opt.winner != null) {
+          var w = eOut(P(t, opt.winner.t, opt.winner.t + 0.6));
+          if (i === opt.winner.p) { s *= lerp(1, 1.22, w); }
+          else { o *= lerp(1, 0.6, w); }
+        }
+        c.style.filter = "grayscale(" + gray + ")";
+        put(c, PX[i], 730 + dy, s * (turn ? 1.06 : 1), o);
+        // bulle visible = dernier évènement du joueur
+        var cur = -1;
+        events.forEach(function (ev, k) { if (ev.p === i && ev.t <= t) cur = k; });
+        events.forEach(function (ev, k) {
+          var b = bubs[k];
+          if (ev.p !== i) return;
+          if (k !== cur) { b.style.opacity = 0; return; }
+          var bs = ev.t < 0 ? 1 : pop(t, ev.t, 0.4);
+          var bo = ev.stop ? 1 : (k === lastBid ? 1 : 0.45);
+          if (outs[i] != null) bo *= lerp(1, 0.5, P(t, outs[i], outs[i] + 0.5));
+          if (opt.winner != null && i !== opt.winner.p) bo *= lerp(1, 0, P(t, opt.winner.t, opt.winner.t + 0.5));
+          put(b, PX[i], 470 + dy, bs * (k === lastBid ? 1 : 0.82), bo);
+        });
+      });
+    }
+  };
+}
+
+// ---------- scènes ----------
+var SCENES = {};
+
+SCENES["00-intro"] = { dur: 5, still: 3.5, build: function () {
+  var pre = el("div", "a note", "AFK Games présente");
+  var afk = el("img", "a"); afk.src = "img/afk-logo.png"; afk.style.height = "120px";
+  var aub = el("img", "a"); aub.src = "img/aubergine.png"; aub.style.height = "360px";
+  var ti = el("div", "a title", "Qui a la plus grosse ?");
+  var tag = el("div", "a note", "Annonce combien de mots tu peux citer en 1 minute… puis prouve-le !");
+  tag.style.color = "var(--text)"; tag.style.fontSize = "46px";
+  return function (t) {
+    put(afk, 960, 110, pop(t, 0.1, 0.5), fade(t, 0.1));
+    put(pre, 960, 205, 1, fade(t, 0.3));
+    var drop = eOut(P(t, 0.5, 1.1));
+    var squash = t > 1.1 ? 1 + 0.12 * Math.sin((t - 1.1) * 18) * Math.exp(-(t - 1.1) * 5) : 1;
+    put(aub, 960, lerp(-300, 450, drop), 1, P(t, 0.5, 0.6), "rotate(" + (Math.sin(t * 2.2) * 5) + "deg) scaleY(" + squash + ")");
+    put(ti, 960, 760, pop(t, 1.4, 0.5), fade(t, 1.4));
+    put(tag, 960, 900, 1, fade(t, 2.2, 0.5));
+  };
+}};
+
+SCENES["01-categorie"] = { dur: 6, still: 4.5, build: function () {
+  brand();
+  var cap = caption(1, "Une <b>catégorie</b> tombe au hasard");
+  var box = el("div", "a card", ""); box.style.width = "1100px"; box.style.height = "300px"; box.style.overflow = "hidden"; box.style.padding = "0";
+  var cats = ["🐾 Animaux", "🍎 Fruits", "🌍 Pays", "⚽ Sports", "🚗 Marques de voiture", "🎸 Instruments", "👔 Métiers", "🧀 Fromages", "🎬 Films Disney", "🐾 Animaux", "🍎 Fruits", "🌍 Pays", "⚽ Sports", "🎸 Instruments", "🧀 Fromages", "🎨 Couleurs"];
+  var reel = el("div", "", "", box); reel.style.position = "absolute"; reel.style.left = "0"; reel.style.right = "0"; reel.style.top = "0";
+  cats.forEach(function (c) { var d = el("div", "", c, reel); d.style.height = "300px"; d.style.lineHeight = "300px"; d.style.fontSize = "110px"; d.style.fontWeight = "900"; d.style.textAlign = "center"; d.style.whiteSpace = "nowrap"; });
+  var lab = el("div", "a note", "Catégorie de la manche");
+  var flash = el("div", "a"); flash.style.width = "1100px"; flash.style.height = "300px"; flash.style.borderRadius = "30px"; flash.style.border = "6px solid var(--accent2)"; flash.style.boxShadow = "0 0 80px rgba(255,182,39,.7)";
+  var hint = el("div", "a note", "Personne ne la connaît à l'avance !");
+  return function (t) {
+    cap.render(t);
+    put(lab, 960, 380, 1, fade(t, 0.3));
+    var pos = eOut(P(t, 0.4, 3.4)) * (cats.length - 1);
+    reel.style.transform = "translateY(" + (-pos * 300) + "px)";
+    reel.style.filter = "blur(" + (Math.max(0, 1 - P(t, 2.2, 3.4)) * 6 * P(t, 0.4, 0.8)) + "px)";
+    var land = pop(t, 3.4, 0.4);
+    put(box, 620 + 340, 600, 1 + 0.06 * (land > 0 ? Math.sin(P(t, 3.4, 3.8) * Math.PI) : 0), fade(t, 0.2));
+    put(flash, 960, 600, 1, P(t, 3.4, 3.5) * (1 - 0.5 * P(t, 3.8, 4.6)));
+    put(hint, 960, 840, 1, fade(t, 3.9, 0.5));
+  };
+}};
+
+SCENES["02-encheres"] = { dur: 9, still: 7.6, build: function () {
+  brand();
+  var cap = caption(2, "Chacun son tour : <b>combien de mots</b> en 1 minute ?");
+  var chip = el("div", "a chip", '<span class="k">Catégorie :</span> 🎨 Couleurs');
+  var bids = [{ p: 0, txt: "4", t: 1.8 }, { p: 1, txt: "5", t: 3.2 }, { p: 2, txt: "6", t: 4.6 }, { p: 3, txt: "8", t: 6.0 }];
+  var turns = bids.map(function (b) { return { p: b.p, a: b.t - 0.5, b: b.t + 0.9 }; });
+  var ps = playersScene(bids, {}, turns);
+  var chain = el("div", "a chain", "");
+  var parts = [];
+  bids.forEach(function (b, k) {
+    if (k) parts.push({ e: el("span", "ar", "▶", chain), t: b.t });
+    parts.push({ e: el("span", "", b.txt, chain), t: b.t });
+  });
+  var note = el("div", "a note", "⬆ Chaque annonce doit être <b style='color:var(--accent2)'>plus grosse</b> que la précédente");
+  return function (t) {
+    cap.render(t);
+    put(chip, 960, 290, pop(t, 0.3, 0.45), 1);
+    ps.render(t);
+    parts.forEach(function (p) { p.e.style.opacity = fade(t, p.t, 0.3); p.e.style.display = "inline-block"; p.e.style.transform = "scale(" + (p.t <= t ? pop(t, p.t, 0.4) : 0) + ")"; });
+    put(chain, 960, 965, 1, 1);
+    put(note, 960, 1040, 1, fade(t, 6.6, 0.5));
+  };
+}};
+
+SCENES["03-stop"] = { dur: 10, still: 8.6, build: function () {
+  brand();
+  var cap = caption(3, "Tu ne peux pas surenchérir ? Tu dis <b>STOP</b> et tu te retires");
+  var chip = el("div", "a chip", '<span class="k">Catégorie :</span> 🎨 Couleurs');
+  var ev = [
+    { p: 0, txt: "4", t: -1 }, { p: 1, txt: "5", t: -1 }, { p: 2, txt: "6", t: -1 }, { p: 3, txt: "8", t: -1 },
+    { p: 0, txt: "STOP ✋", stop: true, t: 1.0 },
+    { p: 1, txt: "10", t: 2.6 },
+    { p: 2, txt: "STOP ✋", stop: true, t: 4.0 },
+    { p: 3, txt: "STOP ✋", stop: true, t: 5.4 }
+  ];
+  var turns = [{ p: 0, a: 0.6, b: 1.6 }, { p: 1, a: 2.2, b: 3.4 }, { p: 2, a: 3.6, b: 4.6 }, { p: 3, a: 5.0, b: 6.0 }];
+  var outs = { 0: 1.6, 2: 4.6, 3: 6.0 };
+  var ps = playersScene(ev, outs, turns, -1);
+  var crown = el("div", "a", "👑"); crown.style.fontSize = "120px";
+  var ban = el("div", "a chip", "🐻 Max doit citer <b style='color:var(--accent2)'>10 couleurs</b> en 1 minute !");
+  ban.style.background = "linear-gradient(135deg,var(--accent),#ff7a45)"; ban.style.borderColor = "transparent"; ban.style.fontSize = "52px";
+  return function (t) {
+    cap.render(t);
+    put(chip, 960, 290, 1, 1);
+    ps.render(t, { winner: { p: 1, t: 6.6 } });
+    put(crown, PX[1] - 175, 545 - 12 * Math.sin(Math.max(0, t - 7) * 3), pop(t, 6.9, 0.5), t > 6.9 ? 1 : 0, "rotate(" + (-25 + Math.sin(t * 3) * 6) + "deg)");
+    put(ban, 960, 990, pop(t, 7.4, 0.5), t > 7.4 ? 1 : 0);
+  };
+}};
+
+SCENES["04-micro"] = { dur: 11, still: 9.6, build: function () {
+  brand();
+  var cap = caption(4, "3, 2, 1… le dernier joueur cite ses mots <b>au micro</b>");
+  var nums = ["3", "2", "1", "GO !"].map(function (n) { var c = el("div", "a circle big", n); c.style.width = c.style.height = "460px"; c.style.lineHeight = "460px"; c.style.fontSize = n.length > 1 ? "170px" : "280px"; return c; });
+  var who = el("div", "a chip", "🐻 Max · objectif <b style='color:var(--accent2)'>10</b>");
+  var ns = "http://www.w3.org/2000/svg";
+  var svg = document.createElementNS(ns, "svg"); svg.setAttribute("width", "420"); svg.setAttribute("height", "420"); svg.classList.add("a"); stage.appendChild(svg);
+  var bg = document.createElementNS(ns, "circle"); var ring = document.createElementNS(ns, "circle");
+  [bg, ring].forEach(function (c) { c.setAttribute("cx", 210); c.setAttribute("cy", 210); c.setAttribute("r", 190); c.setAttribute("fill", "none"); c.setAttribute("stroke-width", 18); svg.appendChild(c); });
+  bg.setAttribute("stroke", "rgba(255,255,255,.12)"); ring.setAttribute("stroke", "#ffb627"); ring.setAttribute("stroke-linecap", "round");
+  var C = 2 * Math.PI * 190; ring.setAttribute("stroke-dasharray", C); ring.setAttribute("transform", "rotate(-90 210 210)");
+  var waves = [0, 1].map(function () { var w = el("div", "a"); w.style.width = w.style.height = "280px"; w.style.borderRadius = "50%"; w.style.border = "6px solid var(--accent)"; return w; });
+  var mic = el("div", "a circle big", "🎤"); mic.style.width = mic.style.height = "280px"; mic.style.lineHeight = "280px"; mic.style.fontSize = "150px";
+  var timer = el("div", "a big", ""); timer.style.fontSize = "80px";
+  var acc = el("div", "a note", "⏩ accéléré"); acc.style.fontSize = "30px";
+  var heard = el("div", "a note", ""); heard.style.color = "var(--text)";
+  var counter = el("div", "a big", ""); counter.style.fontSize = "96px";
+  var barW = el("div", "a bar", "<div></div>"); barW.style.width = "900px";
+  var bar = barW.firstChild;
+  var words = ["rouge", "bleu", "vert", "jaune", "violet", "orange", "rose", "noir", "blanc", "gris", "turquoise", "marron"];
+  var box = el("div", "a words", ""); box.style.width = "960px"; box.style.height = "420px";
+  var T0 = 3.3, DT = 0.5;
+  var chips = words.map(function (w, k) { return el("div", "w" + (k >= 10 ? " bonus" : ""), w + (k >= 10 ? "<i>+2</i>" : ""), box); });
+  var goal = el("div", "a chip", "🎯 Objectif atteint ! Chaque mot en plus = <b style='color:var(--accent2)'>+2</b>");
+  goal.style.background = "rgba(62,224,143,.2)"; goal.style.borderColor = "var(--ok)"; goal.style.fontSize = "44px";
+  return function (t) {
+    cap.render(t);
+    nums.forEach(function (n, k) {
+      var a = 0.4 + k * 0.7, b = a + 0.7;
+      var x = P(t, a, a + 0.25);
+      var o = t < a ? 0 : (t < b - 0.1 ? 1 : 1 - P(t, b - 0.1, b + 0.15));
+      put(n, 960, 600, lerp(1.8, 1, eOut(x)), o);
+    });
+    var on = fade(t, 3.1, 0.35);
+    put(who, 560, 300, 1, on);
+    var rem = Math.max(0, Math.round(60 - Math.max(0, t - 3.1) * 6.5));
+    ring.setAttribute("stroke-dashoffset", C * (1 - rem / 60));
+    put(svg, 560, 590, 1, on);
+    waves.forEach(function (w, k) { var ph = ((t - 3.1) * 1.2 + k * 0.5) % 1; put(w, 560, 590, 1 + ph * 0.45, t > 3.1 ? (1 - ph) * 0.7 : 0); });
+    put(mic, 560, 590, 1 + 0.04 * Math.sin(t * 9), on);
+    timer.textContent = "⏱ " + rem + " s";
+    put(timer, 560, 860, 1, on);
+    put(acc, 560, 925, 1, on * 0.8);
+    var n = 0; words.forEach(function (w, k) { if (t >= T0 + k * DT) n = k + 1; });
+    heard.textContent = n ? "🗣️ « " + words[n - 1] + " »" : "🗣️ …";
+    put(heard, 560, 1010, 1, on);
+    counter.innerHTML = '<span style="color:' + (n >= 10 ? "var(--ok)" : "var(--text)") + '">' + n + '</span><span style="color:var(--muted);font-size:60px"> / 10 mots</span>';
+    put(counter, 1340, 300, n ? 1 + 0.08 * (1 - P(t, T0 + (n - 1) * DT, T0 + (n - 1) * DT + 0.25)) : 1, on);
+    bar.style.width = Math.min(100, n * 10) + "%";
+    bar.style.background = n >= 10 ? "var(--ok)" : "";
+    put(barW, 1340, 400, 1, on);
+    box.style.left = "860px"; box.style.top = "460px"; box.style.opacity = on;
+    chips.forEach(function (c, k) { var a = T0 + k * DT; c.style.opacity = t >= a ? 1 : 0; c.style.transform = "scale(" + (t >= a ? pop(t, a, 0.3) : 0) + ")"; });
+    put(goal, 1340, 990, pop(t, T0 + 9 * DT + 0.2, 0.45), t > T0 + 9 * DT + 0.2 ? 1 : 0);
+  };
+}};
+
+SCENES["05-points-gagne"] = { dur: 8, still: 6.5, build: function () {
+  brand();
+  var cap = caption(5, "Objectif atteint : les points de l'annonce, et <b>+2 par mot en plus</b>");
+  var c1 = el("div", "a card", '<div class="l">🐻 Max a annoncé</div><div class="v">10</div>'); c1.style.width = "460px";
+  var c2 = el("div", "a card", '<div class="l">Il a cité</div><div class="v" style="color:var(--ok)">12</div>'); c2.style.width = "460px";
+  var eq = el("div", "a eq",
+    '<div class="t"><div class="n">10</div><div class="s">points de l\'annonce</div></div>' +
+    '<div class="op">+</div>' +
+    '<div class="t"><div class="n" style="color:var(--accent2)">2 × 2</div><div class="s">2 mots en plus × 2 points</div></div>' +
+    '<div class="op">=</div>' +
+    '<div class="t"><div class="n tot" style="color:var(--ok)">+14</div><div class="s">points</div></div>');
+  var parts = eq.children;
+  var tot = eq.querySelector(".tot");
+  return function (t) {
+    cap.render(t);
+    put(c1, 700, 400, pop(t, 0.4, 0.45), t > 0.4 ? 1 : 0);
+    put(c2, 1220, 400, pop(t, 0.9, 0.45), t > 0.9 ? 1 : 0);
+    var times = [2.0, 2.7, 3.0, 3.8, 4.2];
+    for (var k = 0; k < parts.length; k++) { parts[k].style.opacity = fade(t, times[k], 0.3); parts[k].style.transform = "scale(" + (t > times[k] ? pop(t, times[k], 0.4) : 0) + ")"; }
+    var v = Math.round(14 * eOut(P(t, 4.2, 5.2)));
+    tot.textContent = "+" + v;
+    put(eq, 960, 800, 1, 1);
+  };
+}};
+
+SCENES["06-points-rate"] = { dur: 8, still: 6.5, build: function () {
+  brand();
+  var cap = caption(5, "Raté : tu perds <b>1 point par mot manquant</b>");
+  var who = el("div", "a chip", "🦊 Léa annonce <b style='color:var(--accent2)'>50</b> mots… et en cite <b style='color:var(--err)'>25</b>");
+  var barW = el("div", "a bar", "<div></div>"); barW.style.width = "1400px"; barW.style.height = "70px";
+  var bar = barW.firstChild; bar.style.background = "linear-gradient(90deg,var(--err),#ff7a45)";
+  var cnt = el("div", "a big", ""); cnt.style.fontSize = "56px";
+  var goal = el("div", "a note", "🎯 50");
+  var flag = el("div", "a"); flag.style.width = "6px"; flag.style.height = "110px"; flag.style.background = "var(--accent2)"; flag.style.borderRadius = "3px";
+  var miss = el("div", "a note", "Il manque <b style='color:var(--text)'>25</b> mots"); miss.style.fontSize = "48px";
+  var res = el("div", "a big", "−25 points"); res.style.fontSize = "190px"; res.style.color = "var(--err)"; res.style.textShadow = "0 10px 50px rgba(255,84,112,.5)";
+  return function (t) {
+    cap.render(t);
+    put(who, 960, 320, pop(t, 0.3, 0.45), t > 0.3 ? 1 : 0);
+    var x = eOut(P(t, 1.0, 3.0));
+    bar.style.width = (50 * x) + "%";
+    put(barW, 960, 520, 1, fade(t, 0.8));
+    cnt.textContent = Math.round(25 * x) + " / 50";
+    put(cnt, 960, 610, 1, fade(t, 0.8));
+    put(flag, 960 + 700 - 3, 520, 1, fade(t, 0.8));
+    put(goal, 960 + 700, 430, 1, fade(t, 0.8));
+    put(miss, 960, 700, 1, fade(t, 3.2, 0.4));
+    var shake = t > 4.0 ? Math.sin(t * 60) * 14 * Math.exp(-(t - 4.0) * 6) : 0;
+    put(res, 960 + shake, 880, pop(t, 3.9, 0.45), t > 3.9 ? 1 : 0);
+  };
+}};
+
+SCENES["07-vote"] = { dur: 9, still: 7.4, build: function () {
+  brand();
+  var cap = caption(6, "Mot non reconnu ? Les joueurs <b>votent</b>");
+  var box = el("div", "a words", ""); box.style.width = "1500px"; box.style.justifyContent = "center";
+  ["rouge", "bleu", "vert", "jaune", "violet", "orange", "rose", "noir"].forEach(function (w) { el("div", "w", w, box); });
+  var unk = el("div", "w unk", "cuisse de nymphe ❓", box);
+  var voters = [{ i: 0, v: "👍", t: 2.2 }, { i: 2, v: "👍", t: 2.9 }, { i: 3, v: "👎", t: 3.6 }];
+  var phones = voters.map(function (v) {
+    var p = PL[v.i];
+    var ph = el("div", "a phone", '<div class="who">' + p.e + " " + p.n + '</div><div class="vote">' + v.v + "</div>");
+    ph.style.borderColor = p.c;
+    return ph;
+  });
+  var tally = el("div", "a chip", "2 👍 contre 1 👎 → <b style='color:var(--ok)'>mot accepté !</b>");
+  tally.style.fontSize = "50px";
+  return function (t) {
+    cap.render(t);
+    box.style.opacity = fade(t, 0.3);
+    put(box, 960, 400, 1, fade(t, 0.3));
+    var hl = P(t, 0.9, 1.3);
+    var ok = P(t, 4.4, 4.7);
+    unk.style.transform = "scale(" + (1 + 0.15 * Math.sin(hl * Math.PI) + 0.12 * Math.sin(ok * Math.PI)) + ")";
+    if (t >= 4.5) { unk.className = "w"; unk.textContent = "cuisse de nymphe ✅"; } else { unk.className = "w unk"; unk.textContent = "cuisse de nymphe ❓"; }
+    phones.forEach(function (ph, k) {
+      var v = voters[k];
+      put(ph, 660 + k * 300, 720, pop(t, 1.4 + k * 0.15, 0.4), t > 1.4 + k * 0.15 ? 1 : 0);
+      var vo = ph.querySelector(".vote");
+      vo.style.opacity = t > v.t ? 1 : 0;
+      vo.style.transform = "scale(" + (t > v.t ? pop(t, v.t, 0.35) : 0) + ")";
+    });
+    put(tally, 960, 990, pop(t, 4.4, 0.45), t > 4.4 ? 1 : 0);
+  };
+}};
+
+SCENES["08-outro"] = { dur: 6, still: 4.5, build: function () {
+  var aub = el("img", "a"); aub.src = "img/aubergine.png"; aub.style.height = "300px";
+  var ti = el("div", "a title", "À vous de jouer !");
+  var url = el("div", "a chip", "🌐 flowpy6700.github.io/QuiALaPlusGrosse"); url.style.fontSize = "52px";
+  var sub = el("div", "a note", "Gratuit · dans le navigateur · les téléphones servent de manettes");
+  var afk = el("img", "a"); afk.src = "img/afk-logo.png"; afk.style.height = "110px";
+  var by = el("div", "a note", "Un jeu AFK Games");
+  return function (t) {
+    put(aub, 960, 240, pop(t, 0.2, 0.6), t > 0.2 ? 1 : 0, "rotate(" + (Math.sin(t * 2.4) * 6) + "deg)");
+    put(ti, 960, 500, pop(t, 0.7, 0.5), t > 0.7 ? 1 : 0);
+    put(url, 960, 670, pop(t, 1.4, 0.45), t > 1.4 ? 1 : 0);
+    put(sub, 960, 770, 1, fade(t, 1.9, 0.5));
+    put(afk, 790, 940, pop(t, 2.4, 0.45), t > 2.4 ? 1 : 0);
+    put(by, 1040, 940, 1, fade(t, 2.6, 0.4));
+  };
+}};
+
+// ---------- lecture ----------
+var id = params.get("scene") || "00-intro";
+var renderFn = SCENES[id].build();
+window.META = { scenes: Object.keys(SCENES).map(function (k) { return { id: k, dur: SCENES[k].dur, still: SCENES[k].still }; }) };
+window.render = function (t) { renderFn(t); };
+window.dbg = function () { return [].slice.call(document.querySelectorAll('.bub')).map(function (b) { return b.textContent + '|' + b.style.opacity + '|' + b.style.left + ',' + b.style.top + '|' + b.style.transform; }).join('\n'); };
+if (params.get("play")) {
+  var t0 = performance.now();
+  (function loop() { var t = ((performance.now() - t0) / 1000) % SCENES[id].dur; renderFn(t); requestAnimationFrame(loop); })();
+} else {
+  renderFn(params.get("t") != null ? +params.get("t") : SCENES[id].still);
+}
+</script>
+</body>
+</html>

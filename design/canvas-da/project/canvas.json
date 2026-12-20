@@ -1,0 +1,647 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-20T02:00:00Z"
+  },
+  "title": "Qui a la plus grosse — pistes de DA",
+  "launch": {
+    "view": "canvas",
+    "page": "v8"
+  },
+  "pages": [
+    {
+      "id": "v8",
+      "name": "Comptoir : catégories"
+    },
+    {
+      "id": "v7",
+      "name": "Variantes du marché"
+    },
+    {
+      "id": "v6",
+      "name": "Les 2 DA retenues"
+    },
+    {
+      "id": "v5",
+      "name": "Déclinaisons A et B"
+    },
+    {
+      "id": "v4",
+      "name": "Pistes v4"
+    },
+    {
+      "id": "v3",
+      "name": "Pistes v3"
+    },
+    {
+      "id": "v2",
+      "name": "Pistes v2"
+    },
+    {
+      "id": "v1",
+      "name": "Pistes v1"
+    }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "A — Néon arcade",
+      "expand": "fill",
+      "page": "v1"
+    },
+    "PlateauTV.dc.html": {
+      "x": 1360,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "B — Plateau télé",
+      "expand": "fill",
+      "page": "v1"
+    },
+    "PopSticker.dc.html": {
+      "x": 0,
+      "y": 1700,
+      "w": 1280,
+      "h": 900,
+      "title": "C — Pop sticker",
+      "expand": "fill",
+      "page": "v1"
+    },
+    "SoireeChic.dc.html": {
+      "x": 1360,
+      "y": 1700,
+      "w": 1280,
+      "h": 900,
+      "title": "D — Soirée chic",
+      "expand": "fill",
+      "page": "v1"
+    },
+    "SalleDesVentes.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 980,
+      "title": "Salle des ventes",
+      "expand": "fill",
+      "page": "v2"
+    },
+    "LeMetre.dc.html": {
+      "x": 1360,
+      "y": 0,
+      "w": 1280,
+      "h": 1000,
+      "title": "Le mètre",
+      "expand": "fill",
+      "page": "v2"
+    },
+    "Karaoke.dc.html": {
+      "x": 2720,
+      "y": 0,
+      "w": 1280,
+      "h": 980,
+      "title": "Karaoké néon",
+      "expand": "fill",
+      "page": "v2"
+    },
+    "V3Violet.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 1000,
+      "title": "Violet électrique",
+      "expand": "fill",
+      "page": "v3"
+    },
+    "V3Clair.dc.html": {
+      "x": 1360,
+      "y": 0,
+      "w": 1280,
+      "h": 1000,
+      "title": "Clair et vif",
+      "expand": "fill",
+      "page": "v3"
+    },
+    "V3Nuit.dc.html": {
+      "x": 2720,
+      "y": 0,
+      "w": 1280,
+      "h": 1000,
+      "title": "Bleu nuit et orange",
+      "expand": "fill",
+      "page": "v3"
+    },
+    "V4Potager.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "Cartoon : le potager",
+      "expand": "fill",
+      "page": "v4"
+    },
+    "V4Plateau.dc.html": {
+      "x": 1360,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "Jeu télé à paillettes",
+      "expand": "fill",
+      "page": "v4"
+    },
+    "V4Simple.dc.html": {
+      "x": 2720,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "Ultra simple et coloré",
+      "expand": "fill",
+      "page": "v4"
+    },
+    "V5Marche.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "A1 — Le marché aux enchères",
+      "expand": "fill",
+      "page": "v5"
+    },
+    "V5Comice.dc.html": {
+      "x": 1360,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "A2 — Le concours de la plus grosse",
+      "expand": "fill",
+      "page": "v5"
+    },
+    "V5PrimeTime.dc.html": {
+      "x": 0,
+      "y": 1250,
+      "w": 1280,
+      "h": 900,
+      "title": "B1 — Prime time bleu et or",
+      "expand": "fill",
+      "page": "v5"
+    },
+    "V5Cabaret.dc.html": {
+      "x": 1360,
+      "y": 1250,
+      "w": 1280,
+      "h": 900,
+      "title": "B2 — Cabaret violet et rose",
+      "expand": "fill",
+      "page": "v5"
+    },
+    "V6Marche.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "Le marché aux enchères, v2",
+      "expand": "fill",
+      "page": "v6"
+    },
+    "V6Plateau.dc.html": {
+      "x": 1360,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "Le plateau télé, v2",
+      "expand": "fill",
+      "page": "v6"
+    },
+    "V7MarcheMin.dc.html": {
+      "x": 0,
+      "y": 1250,
+      "w": 1280,
+      "h": 900,
+      "title": "Le marché, version minimaliste",
+      "expand": "fill",
+      "page": "v6"
+    },
+    "V7MicTest.dc.html": {
+      "x": 1360,
+      "y": 1250,
+      "w": 720,
+      "h": 460,
+      "title": "Test du micro animé",
+      "expand": "fill",
+      "page": "v6"
+    },
+    "V8Etiquettes.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "A · Les étiquettes",
+      "expand": "fill",
+      "page": "v7"
+    },
+    "V8Comptoir.dc.html": {
+      "x": 1360,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "B · Le comptoir",
+      "expand": "fill",
+      "page": "v7"
+    },
+    "V8Stickers.dc.html": {
+      "x": 0,
+      "y": 1250,
+      "w": 1280,
+      "h": 900,
+      "title": "C · Les stickers",
+      "expand": "fill",
+      "page": "v7"
+    },
+    "V9Cagettes.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "1 · Les cagettes",
+      "expand": "fill",
+      "page": "v8"
+    },
+    "V9Bocaux.dc.html": {
+      "x": 1360,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "2 · Les bocaux",
+      "expand": "fill",
+      "page": "v8"
+    },
+    "V9Rayon.dc.html": {
+      "x": 0,
+      "y": 1250,
+      "w": 1280,
+      "h": 900,
+      "title": "3 · Le rayon",
+      "expand": "fill",
+      "page": "v8"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "PlateauTV.dc.html",
+    "PopSticker.dc.html",
+    "SoireeChic.dc.html",
+    "SalleDesVentes.dc.html",
+    "LeMetre.dc.html",
+    "Karaoke.dc.html",
+    "V3Violet.dc.html",
+    "V3Clair.dc.html",
+    "V3Nuit.dc.html",
+    "V4Potager.dc.html",
+    "V4Plateau.dc.html",
+    "V4Simple.dc.html",
+    "V5Marche.dc.html",
+    "V5Comice.dc.html",
+    "V5PrimeTime.dc.html",
+    "V5Cabaret.dc.html",
+    "V6Marche.dc.html",
+    "V6Plateau.dc.html",
+    "V7MarcheMin.dc.html",
+    "V7MicTest.dc.html",
+    "V8Etiquettes.dc.html",
+    "V8Comptoir.dc.html",
+    "V8Stickers.dc.html",
+    "V9Cagettes.dc.html",
+    "V9Bocaux.dc.html",
+    "V9Rayon.dc.html"
+  ],
+  "notes": {
+    "t1": {
+      "x": 0,
+      "y": -300,
+      "text": "Pistes de direction artistique",
+      "kind": "title1",
+      "maxW": 2640,
+      "page": "v1",
+      "w": 240
+    },
+    "nMain": {
+      "x": 0,
+      "y": 960,
+      "w": 460,
+      "text": "A — Néon arcade. Le style actuel poussé plus loin : fond presque noir, rose fluo et vert acide qui brillent, titres en lettres d'arcade. Très « stream », très soirée.",
+      "fill": "pink",
+      "page": "v1"
+    },
+    "nPlateauTV": {
+      "x": 1360,
+      "y": 960,
+      "w": 460,
+      "text": "B — Plateau télé. Comme un jeu télé : bleu nuit, projecteurs dorés, gros titres en capitales serrées, bouton Lancer en or qui s'enfonce. Fait « émission » à l'écran.",
+      "fill": "blue",
+      "page": "v1"
+    },
+    "nPopSticker": {
+      "x": 0,
+      "y": 2660,
+      "w": 460,
+      "text": "C — Pop sticker. Fond crème, contours noirs épais, ombres décalées comme des autocollants, violet aubergine et jaune. Drôle, cartoon, colle à l'humour du jeu.",
+      "fill": "orange",
+      "page": "v1"
+    },
+    "nSoireeChic": {
+      "x": 1360,
+      "y": 2660,
+      "w": 460,
+      "text": "D — Soirée chic. Sobre et élégant : fond graphite, un seul violet doux et une touche dorée, typo moderne, beaucoup d'air. Le plus lisible, le moins « fun ».",
+      "fill": "purple",
+      "page": "v1"
+    },
+    "t2": {
+      "x": 0,
+      "y": -300,
+      "text": "Pistes v2 : tirées du jeu lui-même",
+      "kind": "title1",
+      "maxW": 3920,
+      "page": "v2",
+      "w": 240
+    },
+    "n20": {
+      "x": 0,
+      "y": 1080,
+      "w": 480,
+      "text": "Salle des ventes — Le jeu est une enchère, donc le salon devient une salle des ventes. Les joueurs sont des panneaux d'enchère numérotés, le code de la partie est un grand panneau levé, les modes forment un catalogue et le bouton dit « Ouvrir les enchères ». Aubergine profond, rouge vif, laiton. Typo haute et serrée, comme des numéros de lots.",
+      "fill": "red",
+      "page": "v2"
+    },
+    "n21": {
+      "x": 1360,
+      "y": 1080,
+      "w": 480,
+      "text": "Le mètre — « Qui a la plus grosse ? » : on mesure. Fond jaune mètre ruban, graduations en haut de l'écran, joueurs comme des barres de hauteur, réglages comme des règles, chaque pack avec une jauge qui montre combien de catégories sont cochées. Le bouton dit « Mesurer qui a la plus grosse ». Drôle, assumé, impossible à confondre.",
+      "fill": "orange",
+      "page": "v2"
+    },
+    "n22": {
+      "x": 2720,
+      "y": 1080,
+      "w": 480,
+      "text": "Karaoké néon — Le jeu se joue à la voix : ambiance bar karaoké. Titre et code en lettres de néon, réglages en vumètre (plus la barre monte, plus c'est long), joueurs « sur scène », onde sonore sur le bouton Tester le micro. Prune profonde, néon rose et cyan, blanc chaud.",
+      "fill": "purple",
+      "page": "v2"
+    },
+    "n30": {
+      "x": 0,
+      "y": 1080,
+      "w": 480,
+      "text": "Violet électrique — Reste dans l'univers actuel (violet et rose) mais en plus soigné : violet profond lumineux plutôt que presque noir, rose pour l'action, jaune et cyan pour les joueurs et les jauges.",
+      "fill": "purple",
+      "page": "v3"
+    },
+    "n31": {
+      "x": 1360,
+      "y": 1080,
+      "w": 480,
+      "text": "Clair et vif — Lumineux comme un jeu télé de début de soirée : fond lavande très clair, cartes blanches, violet aubergine pour l'action, orange et vert pour les joueurs. Le plus lisible sur un vidéoprojecteur.",
+      "fill": "blue",
+      "page": "v3"
+    },
+    "n32": {
+      "x": 2720,
+      "y": 1080,
+      "w": 480,
+      "text": "Bleu nuit et orange — Ambiance plateau de jeu le soir : bleu nuit profond, orange chaud pour l'action, turquoise et rose pour les joueurs. Contraste fort, look « émission ».",
+      "fill": "orange",
+      "page": "v3"
+    },
+    "t3": {
+      "x": 0,
+      "y": -300,
+      "text": "Pistes v3 : toutes les idées réunies, 3 palettes",
+      "kind": "title1",
+      "maxW": 3920,
+      "page": "v3",
+      "w": 240
+    },
+    "n40": {
+      "x": 0,
+      "y": 980,
+      "w": 480,
+      "text": "Cartoon : le potager — Le jeu devient un dessin animé. L'aubergine est la mascotte, les joueurs sont des légumes rigolos plantés dans la colline avec leur numéro, le code est écrit sur un panneau en bois. Les réglages poussent comme des tiges (plus c'est long, plus la tige est haute). Contours épais, ciel bleu, herbe verte, jaune soleil.",
+      "fill": "green",
+      "page": "v4"
+    },
+    "n41": {
+      "x": 1360,
+      "y": 980,
+      "w": 480,
+      "text": "Jeu télé à paillettes — Le salon devient un plateau d'émission. Rideau rouge, projecteurs, grande enseigne à ampoules avec le titre et le code qui brille. Les joueurs sont sur des podiums, les réglages sont une régie avec vumètres LED vert, jaune, rouge, et les catégories s'allument ampoule par ampoule.",
+      "fill": "red",
+      "page": "v4"
+    },
+    "n42": {
+      "x": 2720,
+      "y": 980,
+      "w": 480,
+      "text": "Ultra simple et coloré — Le moins de choses possible, le plus gros possible. À gauche, un grand aplat rouge avec juste le code géant, le QR code et les joueurs. À droite, les modes en gros blocs de couleur, les réglages en + et −, les catégories qui se remplissent de couleur. Lisible de très loin.",
+      "fill": "blue",
+      "page": "v4"
+    },
+    "t4": {
+      "x": 0,
+      "y": -300,
+      "text": "Pistes v4 : trois styles de jeu de soirée",
+      "kind": "title1",
+      "maxW": 3920,
+      "page": "v4"
+    },
+    "n5V5Marche": {
+      "x": 0,
+      "y": 960,
+      "w": 480,
+      "text": "A1 — Le marché aux enchères — Le jeu est une enchère et la mascotte un légume : le salon devient un étal de marché. Store rayé, ardoise à la craie pour le code, réglages en étiquettes de prix, catégories en cagettes qui se remplissent, joueurs en aubergines « vendeurs » avec leur numéro.",
+      "fill": "green",
+      "page": "v5"
+    },
+    "n5V5Comice": {
+      "x": 1360,
+      "y": 960,
+      "w": 480,
+      "text": "A2 — Le concours de la plus grosse — Un comice agricole où l'on mesure les légumes : la question du jeu prise au pied de la lettre. Banderole, grande rosette avec le code, joueurs en aubergines de tailles différentes à côté d'un mètre ruban, réglages sur un mètre jaune, rosettes 1, 2, 3.",
+      "fill": "orange",
+      "page": "v5"
+    },
+    "n5V5PrimeTime": {
+      "x": 0,
+      "y": 2210,
+      "w": 480,
+      "text": "B1 — Prime time bleu et or — Le plateau télé en bleu roi et or, sol bordeaux, avec l'aubergine en présentatrice qui annonce les places libres et le record à battre affiché sous le code.",
+      "fill": "blue",
+      "page": "v5"
+    },
+    "n5V5Cabaret": {
+      "x": 1360,
+      "y": 2210,
+      "w": 480,
+      "text": "B2 — Cabaret violet et rose — Le plateau télé version cabaret : rideau violet, néons roses, sol turquoise. Plus « soirée », moins « émission du samedi ».",
+      "fill": "purple",
+      "page": "v5"
+    },
+    "t5": {
+      "x": 0,
+      "y": -300,
+      "text": "Déclinaisons : cartoon (A) et plateau télé (B)",
+      "kind": "title1",
+      "maxW": 2640,
+      "page": "v5"
+    },
+    "n6": {
+      "x": 0,
+      "y": 960,
+      "w": 520,
+      "text": "Marché v2 — participants à côté du mètre ruban, réglages en règles, gros bouton Tester le micro, résumé sur une ardoise. Logo AFK incrusté dans le store, au milieu des rayures.",
+      "fill": "green",
+      "page": "v6"
+    },
+    "t6": {
+      "x": 0,
+      "y": -300,
+      "text": "Les 2 DA retenues : le marché et le plateau télé",
+      "kind": "title1",
+      "maxW": 2640,
+      "page": "v6",
+      "w": 240
+    },
+    "n6p": {
+      "x": 1360,
+      "y": 960,
+      "w": 520,
+      "text": "Plateau télé v2 — le rouge de la v4 retravaillé : logo AFK en plaque dorée en haut du rideau, enseigne plus aérée, aubergine présentatrice, gros bouton Tester le micro, résumé de la partie sur un bandeau lumineux au centre du bas, podiums remontés pour ne plus être cachés.",
+      "fill": "red",
+      "page": "v6"
+    },
+    "n7": {
+      "x": 0,
+      "y": 2210,
+      "w": 520,
+      "text": "Marché minimaliste — même univers, moitié moins d'éléments : plus de numéros d'étapes, modes en simples pastilles, réglages et options dans une seule carte, résumé de la partie écrit sur l'ardoise sous le code, cagettes sans jauge (juste le nombre), et deux boutons en bas.",
+      "fill": "green",
+      "page": "v6"
+    },
+    "n7m": {
+      "x": 1360,
+      "y": 1770,
+      "w": 480,
+      "text": "Test du micro — quand on clique sur Tester le micro, l'aubergine parle : sa bouche bouge au rythme de la voix et chaque mot entendu sort de sa bouche dans une bulle qui s'envole. En vert, les mots que le jeu a bien reconnus.",
+      "fill": "purple",
+      "page": "v6"
+    },
+    "t7": {
+      "x": 0,
+      "y": -300,
+      "text": "Variantes du marché : mode de jeu, réglages et catégories",
+      "kind": "title1",
+      "maxW": 2640,
+      "page": "v7",
+      "w": 240
+    },
+    "n8a": {
+      "x": 0,
+      "y": 960,
+      "w": 520,
+      "text": "A · Les étiquettes : les modes sont des étiquettes en carton suspendues à une ficelle, celle choisie est tamponnée « Choisi ! ». Les réglages sont des petites ardoises plantées comme les prix du marché, avec ‹ › pour changer. Les catégories sont des cagettes : pleines de produits si le pack est coché, à moitié si une partie, vides sinon.",
+      "fill": "green",
+      "page": "v7"
+    },
+    "n8b": {
+      "x": 1360,
+      "y": 960,
+      "w": 520,
+      "text": "B · Le comptoir : les modes sont des planches clouées (l'aubergine pointe celle choisie). Tous les réglages tiennent sur un ticket de caisse, avec le total en bas = le résumé de la partie. Les catégories sont des sachets kraft avec une étiquette.",
+      "fill": "green",
+      "page": "v7"
+    },
+    "n8c": {
+      "x": 0,
+      "y": 2210,
+      "w": 520,
+      "text": "C · Les stickers : chaque mode a sa couleur, comme les autocollants sur les fruits. Les réglages sont des étiquettes « promo » en étoile, lisibles de loin. Les catégories sont des bacs de couleur avec leur petite carte et les produits dessus.",
+      "fill": "green",
+      "page": "v7"
+    },
+    "t8": {
+      "x": 0,
+      "y": -300,
+      "text": "Le comptoir validé : 3 façons de montrer les catégories",
+      "kind": "title1",
+      "maxW": 2640,
+      "page": "v8",
+      "w": 240
+    },
+    "n9a": {
+      "x": 0,
+      "y": 960,
+      "w": 520,
+      "text": "1 · Les cagettes : la version A que tu aimais, avec les produits rangés dans la cagette. Pleine si tout le pack est coché, un peu remplie si une partie, vide et grise sinon.",
+      "fill": "green",
+      "page": "v8"
+    },
+    "n9b": {
+      "x": 1360,
+      "y": 960,
+      "w": 520,
+      "text": "2 · Les bocaux : chaque pack est un bocal qui se remplit de sa couleur selon le nombre de catégories cochées. On voit d'un coup d'œil ce qui est pris, comme une jauge.",
+      "fill": "green",
+      "page": "v8"
+    },
+    "n9c": {
+      "x": 0,
+      "y": 2210,
+      "w": 520,
+      "text": "3 · Le rayon : deux étagères de magasin, chaque pack a son étiquette prix avec le compte. Un pack non pris est barré en rouge, comme une promo terminée.",
+      "fill": "green",
+      "page": "v8"
+    }
+  },
+  "designSystems": [],
+  "noteOrder": [
+    "t1",
+    "nMain",
+    "nPlateauTV",
+    "nPopSticker",
+    "nSoireeChic",
+    "t2",
+    "n20",
+    "n21",
+    "n22",
+    "n30",
+    "n31",
+    "n32",
+    "t3",
+    "n40",
+    "n41",
+    "n42",
+    "t4",
+    "n5V5Marche",
+    "n5V5Comice",
+    "n5V5PrimeTime",
+    "n5V5Cabaret",
+    "t5",
+    "n6",
+    "t6",
+    "n6p",
+    "n7",
+    "n7m",
+    "t7",
+    "n8a",
+    "n8b",
+    "n8c",
+    "t8",
+    "n9a",
+    "n9b",
+    "n9c"
+  ],
+  "attachments": {}
+}

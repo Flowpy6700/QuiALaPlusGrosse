@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Proposition B — Étapes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#14061f}
+a{color:#ffb627}a:hover{color:#ffd27a}
+.blk{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;padding:22px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.num{width:40px;height:40px;border-radius:50%;background:#ff3d8b;color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center}
+h2{margin:6px 0 14px;font-size:20px;color:#f6f0ff}
+.pill{padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#f6f0ff;font-size:14px;font-weight:600}
+.pill.on{border-color:#ff3d8b;background:rgba(255,61,139,.18)}
+.seg{display:inline-flex;border:1px solid rgba(255,255,255,.14);border-radius:10px;overflow:hidden}
+.seg button{padding:8px 14px;border:0;background:transparent;color:#b5a6cc;font-size:14px;font-weight:600}
+.seg button.on{background:#ff3d8b;color:#fff}
+.lbl{font-size:13px;color:#b5a6cc;margin-bottom:6px}
+</style>
+</helmet>
+<div style="width:100%;min-height:1000px;box-sizing:border-box;font-family:system-ui,'Segoe UI',Roboto,sans-serif;color:#f6f0ff;background:radial-gradient(circle at 20% 0%,#3a1160 0%,transparent 50%),#14061f;display:flex;flex-direction:column">
+  <div style="max-width:880px;width:100%;margin:0 auto;padding:24px 32px 0;box-sizing:border-box;flex:1">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+      <div style="font-size:20px;font-weight:800">Qui a la plus <span style="color:#ff3d8b">grosse</span> ?</div>
+      <div style="font-size:13px;color:#b5a6cc">Code <b style="color:#ffb627;font-size:18px;letter-spacing:.15em;margin-left:6px">H43WR</b></div>
+    </div>
+
+    <div class="blk">
+      <div class="num">1</div>
+      <div>
+        <h2>Choisis le mode</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button class="pill on">🍆 Classique</button><button class="pill">🎯 Solo</button><button class="pill">📅 Défi du jour</button>
+          <button class="pill">⚔️ Duo — enchères</button><button class="pill">🏁 Duo — en même temps</button><button class="pill">🤝 Coop</button>
+        </div>
+        <p style="margin:10px 0 0;font-size:13px;color:#b5a6cc">Enchères, un joueur relève le défi. Pas de limite de joueurs.</p>
+      </div>
+    </div>
+
+    <div class="blk">
+      <div class="num">2</div>
+      <div>
+        <h2>Fais venir les joueurs</h2>
+        <div style="display:flex;gap:20px;align-items:flex-start">
+          <div style="width:88px;height:88px;border-radius:10px;background:#fff;flex:none;display:flex;align-items:center;justify-content:center;color:#14061f;font-size:11px">QR code</div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <span style="padding:7px 12px;border-radius:999px;background:rgba(62,224,143,.15);border:1px solid rgba(62,224,143,.4);font-size:14px">📱 Rafy</span>
+              <span style="padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);font-size:14px">🖥️ Flowpy</span>
+            </div>
+            <div style="display:flex;gap:8px;max-width:420px">
+              <label style="flex:1"><span style="position:absolute;left:-9999px">Pseudo</span><input placeholder="Joueur sur cet écran" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.3);color:#f6f0ff;font-size:13px"></label>
+              <button style="padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#f6f0ff">Ajouter</button>
+            </div>
+            <div style="font-size:12px;color:#b5a6cc">Téléphones : scanner le QR code ou taper le code. <a href="#">Copier le lien</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="blk">
+      <div class="num">3</div>
+      <div>
+        <h2>Règle la partie</h2>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px">
+          <div><div class="lbl">Manches</div><div class="seg"><button>3</button><button class="on">5</button><button>8</button><button>10</button></div></div>
+          <div><div class="lbl">Durée du défi</div><div class="seg"><button>30 s</button><button class="on">60 s</button><button>90 s</button></div></div>
+          <div><div class="lbl">Temps pour surenchérir</div><div class="seg"><button>10 s</button><button class="on">20 s</button><button>∞</button></div></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">
+          <button class="pill on">✓ Annonces à la voix</button><button class="pill on">✓ Ambiance sonore</button><button class="pill">Jokers</button>
+        </div>
+        <p style="margin:8px 0 0;font-size:12px;color:#b5a6cc">Survole une option pour voir ce qu'elle fait. <a href="#">Tester le micro</a></p>
+      </div>
+    </div>
+
+    <div class="blk" style="border-bottom:0">
+      <div class="num">4</div>
+      <div>
+        <h2 style="display:flex;justify-content:space-between;align-items:baseline">Choisis les catégories <span style="font-size:13px;color:#b5a6cc;font-weight:500">195 / 219</span></h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <sc-for list="{{packs}}" as="p" hint-placeholder-count="18">
+            <button style="{{p.style}}">{{p.name}} <span style="color:#b5a6cc;font-weight:500;margin-left:4px">{{p.count}}</span></button>
+          </sc-for>
+        </div>
+        <p style="margin:10px 0 0;font-size:12px;color:#b5a6cc"><a href="#">Tout cocher</a> · <a href="#">Tout décocher</a> · <a href="#">Choisir catégorie par catégorie</a> · <a href="#">Créer une catégorie perso</a></p>
+      </div>
+    </div>
+  </div>
+
+  <div style="position:sticky;bottom:0;background:rgba(20,6,31,.92);border-top:1px solid rgba(255,255,255,.1)">
+    <div style="max-width:880px;margin:0 auto;padding:14px 32px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:16px">
+      <span style="font-size:14px;color:#b5a6cc">🍆 Classique · 2 joueurs · 5 manches · 60 s · 195 catégories</span>
+      <button style="padding:13px 30px;border-radius:14px;border:0;background:linear-gradient(90deg,#ff3d8b,#ff6a5c);color:#fff;font-size:17px;font-weight:800">Lancer la partie</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const P = [['🎮 Jeux vidéo','12'],['🎬 Films','12'],['📺 Séries & télé','9'],['🎌 Animés','6'],['🦸 Personnages','18'],['🪐 Univers','3'],['🎵 Musique','12'],['📱 Internet','5'],['🍔 Manger & boire','21'],['🌍 Géographie','13'],['🌿 Nature','8'],['🧠 Culture G','18'],['⚽ Sport','10'],['🛍️ Marques','10'],['🧸 Objets','18'],['🎲 Divers','10'],['🔤 Lettres & mots','10'],['🔞 Adulte','0/24']];
+    const packs = P.map(([name, count]) => { const off = count.includes('/');
+      return { name, count, style: 'padding:8px 14px;border-radius:999px;font-size:14px;font-weight:600;color:#f6f0ff;' + (off ? 'border:1px solid rgba(255,255,255,.12);background:transparent;opacity:.6' : 'border:1px solid rgba(255,61,139,.45);background:rgba(255,61,139,.12)') }; });
+    return { packs };
+  }
+}
+</script>
+</body>
+</html>

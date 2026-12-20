@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Piste v4 — Ultra simple et coloré</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@600;700;800&display=swap">
+<style>
+body{margin:0}
+button{cursor:pointer;font:inherit}
+
+.fl{position:relative;width:1280px;height:900px;overflow:hidden;display:grid;grid-template-columns:470px 1fr;font-family:Archivo,sans-serif;background:#f4f5fb;color:#1a1a4a}
+.lft{background:#ff4d5e;color:#fff;padding:34px 40px;display:flex;flex-direction:column}
+.lft .brand{display:flex;align-items:center;gap:12px;font:400 30px 'Archivo Black',sans-serif;line-height:1}
+.lft .lbl{margin-top:50px;font:700 18px Archivo;opacity:.9}
+.lft .code{font:400 104px 'Archivo Black',sans-serif;line-height:.95;letter-spacing:-.01em}
+.lft .row{display:flex;gap:18px;align-items:center;margin-top:18px}
+.lft .qr{width:130px;height:130px;background:#fff;border-radius:18px;display:flex;align-items:center;justify-content:center;color:#1a1a4a;font:700 12px Archivo;flex:none}
+.lft .hint{font:600 16px Archivo;line-height:1.35}
+.lft .pls{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.lft .pl{display:flex;align-items:center;gap:14px;background:#fff;color:#1a1a4a;border-radius:999px;padding:8px 22px 8px 8px;font:400 24px 'Archivo Black',sans-serif}
+.lft .pl b{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:400 22px 'Archivo Black'}
+.lft .pl.free{background:transparent;border:3px dashed rgba(255,255,255,.7);color:#fff;font:700 18px Archivo;padding:10px 22px}
+.rt{padding:34px 40px;display:flex;flex-direction:column;gap:26px;position:relative}
+.rt h2{margin:0 0 12px;font:400 22px 'Archivo Black',sans-serif}
+.mg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mg button{border:0;border-radius:20px;height:92px;color:#fff;font:400 20px 'Archivo Black',sans-serif;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:14px 16px;position:relative}
+.mg button small{font:600 13px Archivo;opacity:.9}
+.mg button.on{box-shadow:0 0 0 4px #f4f5fb,0 0 0 8px #1a1a4a}
+.mg button.on:after{content:"✓";position:absolute;top:10px;right:12px;width:28px;height:28px;border-radius:50%;background:#fff;color:#1a1a4a;font:800 16px Archivo;display:flex;align-items:center;justify-content:center}
+.stp{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stp .s{background:#fff;border-radius:20px;padding:14px 16px}
+.stp .s .lb{font:700 14px Archivo;color:#55557d}
+.stp .s .ctl{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.stp .s .ctl b{font:400 44px 'Archivo Black',sans-serif;line-height:1}
+.stp .s .ctl button{width:44px;height:44px;border-radius:50%;border:0;background:#e7e8f6;color:#1a1a4a;font:800 24px Archivo}
+.tgs{display:flex;gap:10px;margin-top:12px}
+.tgs button{border:0;border-radius:999px;padding:10px 18px;font:700 15px Archivo;background:#e7e8f6;color:#55557d}
+.tgs button.on{background:#18b36f;color:#fff}
+.ch{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ch button{border:0;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;font:700 16px Archivo;color:#1a1a4a;text-align:left}
+.ch button small{margin-left:auto;font:700 13px Archivo;opacity:.7}
+.go3{margin-top:auto;display:flex;gap:14px;align-items:center}
+.go3 .mic{border:0;border-radius:18px;background:#e7e8f6;color:#1a1a4a;padding:22px 20px;font:700 16px Archivo}
+.go3 .start{flex:1;border:0;border-radius:18px;background:#2f3be8;color:#fff;padding:22px;font:400 28px 'Archivo Black',sans-serif;box-shadow:0 6px 0 #1c24a8}
+
+</style>
+</helmet>
+<div class="fl">
+<div class="lft">
+ <div class="brand"><img src="/_blob/95c98e5be0ab210ac22f4da746adb4ab" alt="" style="width:58px;height:58px;object-fit:contain;transform:rotate(-12deg)">Qui a la plus grosse ?</div>
+ <div class="lbl">Rejoins la partie avec ce code</div>
+ <div class="code">3ZNDU</div>
+ <div class="row"><div class="qr">QR code</div><div class="hint">Scanne le QR code ou va sur le site du jeu depuis ton téléphone.</div></div>
+ <div class="pls"><div class="pl"><b style="background:#2f3be8">1</b>Rafy</div><div class="pl"><b style="background:#ff9f1a">2</b>Flowpy</div><div class="pl"><b style="background:#18b36f">3</b>Marzo</div><div class="pl free">+ en attente d'un joueur</div></div>
+</div>
+<div class="rt">
+ <img src="/_blob/17b206b21270ebba809834d552e8aacb" alt="AFK Games" style="position:absolute;right:40px;top:38px;height:28px;filter:invert(1) brightness(.25)">
+ <div><h2>Choisis un mode</h2><div class="mg"><button class="on" style="background:#2f3be8">Classique<small>sans limite</small></button><button class="" style="background:#ff9f1a">Solo<small>1 joueur</small></button><button class="" style="background:#18b36f">Défi du jour<small>solo</small></button><button class="" style="background:#8a4dff">Duo enchères<small>4 max</small></button><button class="" style="background:#00a3c7">Duo simultané<small>4 max</small></button><button class="" style="background:#ff4d9a">Coop<small>3 max</small></button></div></div>
+ <div><h2>Réglages</h2><div class="stp"><div class="s"><div class="lb">Manches</div><div class="ctl"><button aria-label="Moins">−</button><b>5</b><button aria-label="Plus">+</button></div></div><div class="s"><div class="lb">Durée du défi</div><div class="ctl"><button aria-label="Moins">−</button><b>60 s</b><button aria-label="Plus">+</button></div></div><div class="s"><div class="lb">Temps pour surenchérir</div><div class="ctl"><button aria-label="Moins">−</button><b>20 s</b><button aria-label="Plus">+</button></div></div></div><div class="tgs"><button class="on">✓ Annonces à la voix</button><button class="on">✓ Ambiance sonore</button><button class="">Jokers</button></div></div>
+ <div><h2>Catégories</h2><div class="ch"><button style="background:linear-gradient(90deg,#c9cdfa 100%,#ffffff 100%)">🎮 Jeux vidéo<small>12/12</small></button><button style="background:linear-gradient(90deg,#ffe0b0 100%,#ffffff 100%)">🎬 Films<small>12/12</small></button><button style="background:linear-gradient(90deg,#bdeed6 100%,#ffffff 100%)">📺 Séries & télé<small>9/9</small></button><button style="background:linear-gradient(90deg,#e0d0ff 100%,#ffffff 100%)">🎵 Musique<small>12/12</small></button><button style="background:linear-gradient(90deg,#b8ecf7 85%,#ffffff 85%)">🍔 Manger & boire<small>18/21</small></button><button style="background:linear-gradient(90deg,#ffd0e4 100%,#ffffff 100%)">🌍 Géographie<small>13/13</small></button><button style="background:linear-gradient(90deg,#c9cdfa 100%,#ffffff 100%)">⚽ Sport<small>10/10</small></button><button style="background:linear-gradient(90deg,#ffe0b0 100%,#ffffff 100%)">🧠 Culture G<small>18/18</small></button><button style="background:linear-gradient(90deg,#e7e8f6 0%,#ffffff 0%)">🔞 Adulte<small>0/24</small></button></div></div>
+ <div class="go3"><button class="mic">🎤 Tester le micro</button><button class="start">Ouvrir les enchères</button></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

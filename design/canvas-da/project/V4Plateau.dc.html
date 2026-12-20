@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Piste v4 — Jeu télé à paillettes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Archivo:wght@600;700;800&display=swap">
+<style>
+body{margin:0}
+button{cursor:pointer;font:inherit}
+
+.tv{position:relative;width:1280px;height:900px;overflow:hidden;font-family:'Archivo',sans-serif;color:#fff;
+ background:repeating-linear-gradient(90deg,#8e0c2a 0 22px,#b8173c 22px 40px,#d0234a 40px 48px,#b8173c 48px 62px,#8e0c2a 62px 80px)}
+.val{position:absolute;left:0;right:0;top:0;height:56px;background:#8e0c2a;border-bottom:6px solid #ffc83d}
+.val:after{content:"";position:absolute;left:0;right:0;bottom:-30px;height:30px;background:radial-gradient(circle at 40px 0,#8e0c2a 38px,transparent 39px) 0 0/80px 30px}
+.floor{position:absolute;left:-100px;right:-100px;bottom:-260px;height:520px;border-radius:50%;background:#1d2a8c;border-top:8px solid #ffc83d}
+.spot{position:absolute;top:-40px;width:420px;height:980px;background:linear-gradient(180deg,rgba(255,244,210,.34),rgba(255,244,210,0) 85%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);pointer-events:none}
+.marq{position:absolute;left:300px;top:72px;width:680px;height:250px;box-sizing:border-box;border-radius:28px;padding:16px;
+ background:radial-gradient(circle,#fff6c9 0 4px,#ffb800 5px 6px,transparent 7px) 0 0/26px 26px,#e8a300;box-shadow:0 10px 0 #7a5200}
+.marq .in{height:100%;border-radius:16px;background:#2a0f5e;display:flex;align-items:center;gap:22px;padding:0 26px;box-sizing:border-box;box-shadow:inset 0 0 0 4px #7a5200}
+.marq .ttl{font:400 34px 'Bungee',sans-serif;color:#ffd24a;line-height:1.05;text-shadow:0 0 18px rgba(255,210,74,.5)}
+.marq .lbl{font:700 14px Archivo;color:#cbb8ff;margin-top:8px}
+.marq .code{font:400 84px 'Bungee',sans-serif;color:#fff;letter-spacing:.04em;line-height:1;text-shadow:0 0 22px #ff5fa2,0 0 4px #fff}
+.marq .qr{width:130px;height:130px;flex:none;background:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#2a0f5e;font:700 12px Archivo;margin-left:auto}
+.desk{position:absolute;width:250px;box-sizing:border-box;background:#22145a;border:4px solid #ffc83d;border-radius:20px;padding:16px;box-shadow:0 8px 0 #5c3d00}
+.desk h2{margin:0 0 12px;font:400 19px 'Bungee',sans-serif;color:#ffd24a}
+.lit{display:flex;flex-direction:column;gap:8px}
+.lit button{display:flex;align-items:center;gap:10px;border:2px solid #4b3a99;background:#2f1f75;border-radius:12px;padding:9px 12px;color:#fff;font:700 15px Archivo;text-align:left}
+.lit button i{width:12px;height:12px;border-radius:50%;background:#4b3a99;flex:none}
+.lit button small{margin-left:auto;font:600 12px Archivo;color:#b9abef}
+.lit button.on{background:#ffc83d;border-color:#fff1b8;color:#2a0f5e;box-shadow:0 0 18px rgba(255,200,61,.6)}
+.lit button.on i{background:#ff3d6e;box-shadow:0 0 8px #ff3d6e}
+.lit button.on small{color:#5c3d00}
+.led{margin-bottom:12px}
+.led .lb{font:700 13px Archivo;color:#cbb8ff;margin-bottom:6px}
+.led .row{display:flex;gap:8px;align-items:flex-end}
+.led button{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;color:#b9abef;font:700 12px Archivo}
+.led button.sel{color:#fff}
+.led .seg{display:flex;flex-direction:column-reverse;gap:3px}
+.led .seg i{width:30px;height:7px;border-radius:2px;background:#3b2d80}
+.led .seg i.g{background:#3cf08a;box-shadow:0 0 6px #3cf08a}.led .seg i.y{background:#ffd24a;box-shadow:0 0 6px #ffd24a}.led .seg i.r{background:#ff4f6e;box-shadow:0 0 6px #ff4f6e}
+.led button.sel .val2{background:#ffc83d;color:#2a0f5e;border-radius:6px;padding:1px 6px}
+.sw2{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.sw2 label{display:flex;align-items:center;gap:10px;font:700 14px Archivo}
+.sw2 b{width:16px;height:16px;border-radius:50%;background:#3b2d80;border:2px solid #6a59c2}
+.sw2 b.on{background:#3cf08a;border-color:#b8ffd6;box-shadow:0 0 10px #3cf08a}
+.wall{position:absolute;left:300px;top:352px;width:680px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.wall .t{background:#22145a;border:3px solid #ffc83d;border-radius:14px;padding:9px 12px}
+.wall .t.none{border-color:#5a4a9e;opacity:.7}
+.wall .t .n{display:flex;align-items:center;gap:8px;font:800 15px Archivo}
+.wall .t .n button{margin-left:auto;border:0;background:#ffc83d;color:#2a0f5e;border-radius:6px;width:24px;height:24px;font:800 14px Archivo;padding:0}
+.bulbs{display:flex;gap:4px;margin-top:8px;align-items:center}
+.bulbs i{width:11px;height:11px;border-radius:50%;background:#3b2d80}
+.bulbs i.on{background:#fff2a8;box-shadow:0 0 6px #ffd24a}
+.bulbs small{margin-left:auto;font:700 12px Archivo;color:#cbb8ff}
+.pod{position:absolute;bottom:60px;display:flex;flex-direction:column;align-items:center}
+.pod .head{width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:400 30px 'Bungee';color:#2a0f5e;border:4px solid #fff;box-shadow:0 0 20px rgba(255,255,255,.4)}
+.pod .stick{width:10px;height:20px;background:#fff}
+.pod .box{width:130px;height:70px;background:linear-gradient(#3a4dd1,#2534a8);clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);display:flex;align-items:center;justify-content:center;font:800 18px Archivo;border-top:5px solid #ffc83d}
+.go2{position:absolute;right:40px;bottom:46px;border:0;border-radius:20px;background:#ffc83d;color:#2a0f5e;padding:18px 34px;font:400 24px 'Bungee',sans-serif;box-shadow:0 8px 0 #7a5200,0 0 30px rgba(255,200,61,.5)}
+.mic2{position:absolute;left:40px;bottom:56px;display:flex;flex-direction:column;gap:8px;font:600 13px Archivo;color:#d8ccff;max-width:240px}
+.mic2 button{align-self:flex-start;border:3px solid #ffc83d;border-radius:999px;background:#22145a;color:#fff;padding:9px 16px;font:800 15px Archivo}
+
+</style>
+</helmet>
+<div class="tv">
+<div class="floor"></div>
+<div class="spot" style="left:80px;transform:rotate(-14deg)"></div><div class="spot" style="right:80px;transform:rotate(14deg)"></div>
+<div class="val"></div>
+<img src="/_blob/17b206b21270ebba809834d552e8aacb" alt="AFK Games" style="position:absolute;right:28px;top:12px;height:30px">
+<div class="marq"><div class="in"><img src="/_blob/95c98e5be0ab210ac22f4da746adb4ab" alt="" style="width:86px;height:110px;object-fit:contain;transform:rotate(-12deg);flex:none"><div><div class="ttl">Qui a la plus<br>grosse ?</div><div class="lbl">Code de la partie</div><div class="code">3ZNDU</div></div><div class="qr">QR code</div></div></div>
+<div class="desk" style="left:30px;top:90px"><h2>Le jeu</h2><div class="lit"><button class="on"><i></i>Classique<small>sans limite</small></button><button class=""><i></i>Solo<small>1 joueur</small></button><button class=""><i></i>Défi du jour<small>solo</small></button><button class=""><i></i>Duo enchères<small>4 max</small></button><button class=""><i></i>Duo simultané<small>4 max</small></button><button class=""><i></i>Coop<small>3 max</small></button></div></div>
+<div class="desk" style="right:30px;top:90px"><h2>La régie</h2><div class="led"><div class="lb">Manches</div><div class="row"><button class=""><span class="seg"><i class="g"></i><i class="g"></i></span><span class="val2">3</span></button><button class="sel"><span class="seg"><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i></span><span class="val2">5</span></button><button class=""><span class="seg"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><span class="val2">8</span></button><button class=""><span class="seg"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><span class="val2">10</span></button></div></div><div class="led"><div class="lb">Durée du défi</div><div class="row"><button class=""><span class="seg"><i class="g"></i><i class="g"></i></span><span class="val2">30 s</span></button><button class="sel"><span class="seg"><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i></span><span class="val2">60 s</span></button><button class=""><span class="seg"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><span class="val2">90 s</span></button></div></div><div class="led"><div class="lb">Temps pour surenchérir</div><div class="row"><button class=""><span class="seg"><i class="g"></i><i class="g"></i></span><span class="val2">10 s</span></button><button class="sel"><span class="seg"><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i></span><span class="val2">20 s</span></button><button class=""><span class="seg"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><span class="val2">∞</span></button></div></div><div class="sw2"><label><b class="on"></b>Annonces à la voix</label><label><b class="on"></b>Ambiance sonore</label><label><b class=""></b>Jokers</label></div></div>
+<div class="wall"><div class="t "><div class="n">🎮 Jeux vidéo<button aria-label="Ouvrir Jeux vidéo">›</button></div><div class="bulbs"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><small>12/12</small></div></div><div class="t "><div class="n">🎬 Films<button aria-label="Ouvrir Films">›</button></div><div class="bulbs"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><small>12/12</small></div></div><div class="t "><div class="n">📺 Séries & télé<button aria-label="Ouvrir Séries & télé">›</button></div><div class="bulbs"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><small>9/9</small></div></div><div class="t "><div class="n">🎵 Musique<button aria-label="Ouvrir Musique">›</button></div><div class="bulbs"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><small>12/12</small></div></div><div class="t "><div class="n">🍔 Manger & boire<button aria-label="Ouvrir Manger & boire">›</button></div><div class="bulbs"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><small>18/21</small></div></div><div class="t "><div class="n">🌍 Géographie<button aria-label="Ouvrir Géographie">›</button></div><div class="bulbs"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><small>13/13</small></div></div><div class="t "><div class="n">⚽ Sport<button aria-label="Ouvrir Sport">›</button></div><div class="bulbs"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><small>10/10</small></div></div><div class="t "><div class="n">🧠 Culture G<button aria-label="Ouvrir Culture G">›</button></div><div class="bulbs"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><small>18/18</small></div></div><div class="t none"><div class="n">🔞 Adulte<button aria-label="Ouvrir Adulte">›</button></div><div class="bulbs"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><small>0/24</small></div></div></div>
+<div class="pod" style="left:330px"><div class="head" style="background:#ff5fa2">1</div><div class="stick"></div><div class="box">Rafy</div></div><div class="pod" style="left:470px"><div class="head" style="background:#3cf08a">2</div><div class="stick"></div><div class="box">Flowpy</div></div><div class="pod" style="left:610px"><div class="head" style="background:#4fd8ff">3</div><div class="stick"></div><div class="box">Marzo</div></div><div class="pod" style="left:750px;opacity:.6"><div class="head" style="background:transparent;border-style:dashed;color:#fff;box-shadow:none">+</div><div class="stick" style="opacity:.4"></div><div class="box" style="font-weight:600;font-size:15px">place libre</div></div>
+<div class="mic2"><button>🎤 Tester le micro</button>Classique, 3 joueurs, 5 manches de 60 s, 192 catégories</div>
+<button class="go2">Ouvrir les enchères</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

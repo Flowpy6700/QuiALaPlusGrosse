@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Proposition C — Onglets</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#14061f}
+a{color:#ffb627}a:hover{color:#ffd27a}
+.card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:16px;box-sizing:border-box}
+h2{margin:0 0 12px;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:#b5a6cc}
+.tab{padding:14px 18px;border:0;border-bottom:2px solid transparent;background:transparent;color:#b5a6cc;font-size:14px;font-weight:700}
+.tab.on{color:#f6f0ff;border-bottom-color:#ff3d8b}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03)}
+.box{width:22px;height:22px;border-radius:6px;background:#ff3d8b;color:#fff;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.box.off{background:transparent;border:2px solid rgba(255,255,255,.3)}
+.num input{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.3);color:#f6f0ff;font-size:18px;font-weight:700;text-align:center}
+</style>
+</helmet>
+<div style="width:100%;min-height:900px;box-sizing:border-box;padding:24px 32px;font-family:system-ui,'Segoe UI',Roboto,sans-serif;color:#f6f0ff;background:radial-gradient(circle at 20% 0%,#3a1160 0%,transparent 50%),#14061f;display:flex;flex-direction:column;gap:20px">
+  <div style="font-size:20px;font-weight:800">Qui a la plus <span style="color:#ff3d8b">grosse</span> ?</div>
+
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:20px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <section class="card" style="padding:20px">
+        <h2>Mode de jeu</h2>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+          <sc-for list="{{modes}}" as="m" hint-placeholder-count="6">
+            <button style="{{m.style}}"><span style="display:block;font-size:20px">{{m.emoji}}</span>{{m.name}}</button>
+          </sc-for>
+        </div>
+      </section>
+      <section class="card" style="padding:20px">
+        <h2>Joueurs</h2>
+        <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px">
+          <div style="width:84px;height:84px;border-radius:10px;background:#fff;flex:none;display:flex;align-items:center;justify-content:center;color:#14061f;font-size:11px">QR code</div>
+          <div><div style="font-size:12px;color:#b5a6cc">Code de la partie</div><div style="font-size:28px;font-weight:800;letter-spacing:.15em;color:#ffb627">H43WR</div></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div style="padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.06);font-size:14px">📱 Rafy</div>
+          <div style="padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.06);font-size:14px">🖥️ Flowpy</div>
+          <label><span style="position:absolute;left:-9999px">Pseudo</span><input placeholder="+ Ajouter un joueur sur cet écran" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1px dashed rgba(255,255,255,.2);background:transparent;color:#f6f0ff;font-size:13px"></label>
+        </div>
+      </section>
+      <button style="padding:16px;border-radius:14px;border:0;background:linear-gradient(90deg,#ff3d8b,#ff6a5c);color:#fff;font-size:18px;font-weight:800">Lancer la partie</button>
+    </div>
+
+    <section class="card">
+      <div style="display:flex;gap:4px;padding:0 12px;border-bottom:1px solid rgba(255,255,255,.1)">
+        <button class="tab on">Réglages</button><button class="tab">Catégories · 195</button><button class="tab">Catégorie perso</button><button class="tab">Micro</button>
+      </div>
+      <div style="padding:22px;display:flex;flex-direction:column;gap:22px">
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
+          <label class="num"><div style="font-size:13px;color:#b5a6cc;margin-bottom:6px">Manches</div><input value="5"></label>
+          <label class="num"><div style="font-size:13px;color:#b5a6cc;margin-bottom:6px">Durée du défi (s)</div><input value="60"></label>
+          <label class="num"><div style="font-size:13px;color:#b5a6cc;margin-bottom:6px">Surenchère (s, 0 = ∞)</div><input value="20"></label>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
+          <div class="opt"><div class="box">✓</div><div><div style="font-weight:700;font-size:14px">Annonces à la voix</div><div style="font-size:12px;color:#b5a6cc;margin-top:4px;line-height:1.4">Dire « 7 ! » ou « stop ! » pendant les enchères.</div></div></div>
+          <div class="opt"><div class="box">✓</div><div><div style="font-weight:700;font-size:14px">Ambiance sonore</div><div style="font-size:12px;color:#b5a6cc;margin-top:4px;line-height:1.4">Tambour, son record, tension des 10 dernières secondes.</div></div></div>
+          <div class="opt"><div class="box off"></div><div><div style="font-weight:700;font-size:14px">Jokers</div><div style="font-size:12px;color:#b5a6cc;margin-top:4px;line-height:1.4">Un par joueur, tiré au hasard en début de partie.</div></div></div>
+        </div>
+        <div style="border-top:1px solid rgba(255,255,255,.08);padding-top:18px">
+          <div style="font-size:13px;color:#b5a6cc;margin-bottom:10px">Aperçu de l'onglet Catégories</div>
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+            <sc-for list="{{packs}}" as="p" hint-placeholder-count="8">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,61,139,.4);background:rgba(255,61,139,.08);font-size:13px;font-weight:600">{{p.name}}<span style="color:#b5a6cc;font-weight:500">{{p.count}}</span></div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const base = 'padding:12px 6px;border-radius:12px;font-size:13px;font-weight:700;color:#f6f0ff;text-align:center;';
+    const modes = [['🍆','Classique',1],['🎯','Solo'],['📅','Défi du jour'],['⚔️','Duo enchères'],['🏁','Duo simultané'],['🤝','Coop']]
+      .map(([emoji, name, sel]) => ({ emoji, name, style: base + (sel ? 'border:1px solid #ff3d8b;background:rgba(255,61,139,.18)' : 'border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04)') }));
+    const packs = [['🎮 Jeux vidéo','12'],['🎬 Films','12'],['📺 Séries','9'],['🎌 Animés','6'],['🦸 Personnages','18'],['🎵 Musique','12'],['🍔 Manger','21'],['🌍 Géographie','13']].map(([name, count]) => ({ name, count }));
+    return { modes, packs };
+  }
+}
+</script>
+</body>
+</html>
