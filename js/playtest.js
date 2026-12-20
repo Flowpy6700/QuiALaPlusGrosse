@@ -45,7 +45,7 @@
   const TOTAL = GROUPS.reduce((n, g) => n + g.list.length, 0);
 
   /* ---------- Phases ---------- */
-  const today = new Date().toISOString().slice(0, 10);
+  const today = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();   // date locale (pas UTC)
   const PHASES = PT.phases;
   const fmtDay = (d) => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
   const phaseLabel = (p) => `${fmtDay(p.start)} → ${fmtDay(p.end)}`;
@@ -71,7 +71,7 @@
   ];
   const FUN = { genial: "🔥 Génial", sympa: "😀 Sympa", bof: "😐 Pas ouf", revoir: "👎 À revoir" };
   const DIFF = { facile: "Trop facile", equilibree: "Équilibrée", dure: "Trop dure" };
-  const MODES = { classique: "🍆 Classique", duo: "⚔️ Duo — enchères", race: "🏁 Duo — en même temps", coop: "🤝 Coop", daily: "📅 Défi du jour" };
+  const MODES = { classique: "🍆 Classique", solo: "🎯 Solo", daily: "📅 Défi du jour", duo: "⚔️ Duo — enchères", race: "🏁 Duo — en même temps", coop: "🤝 Coop" };
   const DEVICES = { pc: "💻 PC", android: "📱 Android", iphone: "🍏 iPhone / iPad", autre: "Autre" };
 
   /* ---------- Données ---------- */
@@ -93,6 +93,7 @@
   }
   const cellOf = (phase, catId) => latest.get(`${phase}|${catId}`) || [];
   const claimOf = (phase, catId) => claims.get(`${phase}|${catId}`) || null;
+  const fold = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const sameName = (a, b) => String(a || "").toLowerCase() === String(b || "").toLowerCase();
   async function loadClaims() {
     if (!CLAIM_API) return;
@@ -133,7 +134,7 @@
   }
 
   function render() {
-    const q = view.q.trim().toLowerCase();
+    const q = fold(view.q.trim());
     const head = PHASES.map(p => {
       const s = phaseStats(p.n);
       return `<th class="pt-ph ${p.n === currentPhase ? "now" : ""}"><b>Phase ${p.n}</b><small>${phaseLabel(p)}</small>
@@ -142,7 +143,7 @@
     }).join("");
     const body = GROUPS.filter(g => !view.pack || g.id === view.pack).map(g => {
       const list = g.list.filter(c => {
-        if (q && !c.name.toLowerCase().includes(q)) return false;
+        if (q && !fold(c.name).includes(q)) return false;
         if (view.only === "todo") return !cellOf(currentPhase, c.id).length && !claimOf(currentPhase, c.id);
         if (view.only === "mine") return PHASES.some(p => { const cl = claimOf(p.n, c.id); return (cl && sameName(cl.pseudo, me)) || cellOf(p.n, c.id).some(r => sameName(r.pseudo, me)); });
         if (view.only === "pb") return PHASES.some(p => { const w = worst(cellOf(p.n, c.id)); return w === "rouge" || w === "orange"; });
@@ -462,7 +463,11 @@
           catch (_) { throw new Error("shots"); }
         }
         const heard = form.heard.value.trim();
-        if (heard || urls.length) body.comment = [body.comment, heard ? "👂 Micro : " + heard : "", urls.join(" ")].filter(Boolean).join("\n").slice(0, 3000);
+        if (heard || urls.length) {
+          const links = urls.join(" "), room = 3000 - (links ? links.length + 1 : 0);   // les liens des captures ne doivent jamais être coupés
+          const txt = [body.comment, heard ? "👂 Micro : " + heard : ""].filter(Boolean).join("\n").slice(0, Math.max(0, room));
+          body.comment = [txt, links].filter(Boolean).join("\n");
+        }
         btn.textContent = "Envoi…";
         const res = await fetch(API, { method: "POST", headers: Object.assign(HEADERS(), { Prefer: "return=representation" }), body: JSON.stringify(body) });
         if (!res.ok) throw new Error(await res.text());
@@ -533,6 +538,25 @@
       catch (_) { copy.textContent = "Copie impossible"; }
     };
   }
+
+  // Rafraîchit les cases quand on revient sur la page, et toutes les minutes (sauf si une fenêtre est ouverte)
+  async function refresh() {
+    if (!API || document.hidden || document.querySelector("#ptModal .pt-overlay")) return;
+    try {
+      const res = await fetch(`${API}?select=*&order=created_at.asc&limit=10000`, { headers: HEADERS() });
+      if (!res.ok) return;
+      rows = await res.json(); index(); await loadClaims();
+      if (!document.querySelector("#ptModal .pt-overlay") && app.querySelector(".pt-table")) {
+        const y = window.scrollY, wrap = app.querySelector(".pt-table-wrap"), sx = wrap ? wrap.scrollLeft : 0, sy = wrap ? wrap.scrollTop : 0;
+        const focusQ = document.activeElement && document.activeElement.id === "ptQ";
+        render(); window.scrollTo(0, y);
+        const w2 = app.querySelector(".pt-table-wrap"); if (w2) { w2.scrollLeft = sx; w2.scrollTop = sy; }
+        if (focusQ) document.getElementById("ptQ").focus();
+      }
+    } catch (_) {}
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+  setInterval(refresh, 60000);
 
   load();
 })();

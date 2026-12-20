@@ -782,6 +782,7 @@ qui-a-la-plus-grosse/
 | 68 | Playtest : BaSaruu et Nuage ajoutés à la liste des pseudos |
 | 69 | Playtest : 5 cases réservées au maximum par personne et par phase (une case compte tant que le retour n'est pas donné) |
 | 70 | Playtest : la limite de 5 cases compte toutes les phases ; il faut donner un retour pour en débloquer une nouvelle |
+| 71 | Playtest : mode Solo dans le formulaire (modes dans l'ordre du jeu), recherche sans accents, liens des captures jamais coupés, page rafraîchie toute seule (retour sur l'onglet + chaque minute), bonne semaine même juste après minuit, pseudo et phase lisibles sur téléphone |
 
 ---
 
