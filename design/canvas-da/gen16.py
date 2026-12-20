@@ -92,6 +92,13 @@ boards=[("V11Etal.dc.html","Étal calme","1 · L'étal, en plus calme",cssA5,bod
         ("V11Etagere.dc.html","Une étagère à la fois","1 bis · Une étagère à la fois",cssB6,body5(shelf=shelf6,cls="k6")),
         ("V11BocalOuvert.dc.html","Bocal ouvert","2 · Quand on touche un bocal (validé)",cssO5,body5(OV2)),
         ("V11Micro.dc.html","Test du micro","3 · Tester le micro : l'aubergine parle",cssM,body5(OVM))]
+FIX='''
+.mm .slate{transform:none}
+.k4h .slate{transform:rotate(-2deg)}
+.bj .lid{left:-34px;top:-44px;transform:rotate(-20deg)}
+.pan .sub{left:334px;width:640px}
+'''
+boards=[(fn,t,tt,css+FIX,body) for fn,t,tt,css,body in boards]
 for fn,title,_,css,body in boards:
   open(os.path.join(R,'project',fn),'w',encoding='utf-8').write(page(title,FONTS_B,css,body))
 p=os.path.join(R,'project','canvas.json'); d=json.load(open(p,encoding='utf-8'))
