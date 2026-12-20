@@ -3,10 +3,13 @@
  *
  * testers : la liste des pseudos des testeurs (toujours affichée par ordre alphabétique).
  *           Tant qu'elle est vide, chacun tape son pseudo à la main.
+ * maxClaims : nombre de cases qu'une personne peut réserver en même temps dans une phase
+ *             (une case compte tant que son retour n'est pas donné).
  * phases  : les 5 semaines de test (du lundi au dimanche, dates au format AAAA-MM-JJ).
  */
 window.QALPG_PLAYTEST = {
   testers: ["BaSaruu", "Coco Mojoo", "Fawell", "Flowpy Cataplexie", "Justhoo", "Marzo", "Mustaflux", "Nogyrone", "Nuage", "Rafy", "Taiyô"],
+  maxClaims: 5,
   phases: [
     { n: 1, start: "2026-12-28", end: "2027-01-03" },
     { n: 2, start: "2027-01-04", end: "2027-01-10" },

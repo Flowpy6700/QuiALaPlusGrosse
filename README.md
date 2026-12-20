@@ -780,6 +780,7 @@ qui-a-la-plus-grosse/
 | 66 | Salon : l'adresse du jeu dans le bloc Joueurs passe à la ligne au lieu de dépasser du cadre |
 | 67 | Salon : bouton « 🎤 Tester le micro » déplacé dans la barre du bas, à côté du résumé de la partie |
 | 68 | Playtest : BaSaruu et Nuage ajoutés à la liste des pseudos |
+| 69 | Playtest : 5 cases réservées au maximum par personne et par phase (une case compte tant que le retour n'est pas donné) |
 
 ---
 
