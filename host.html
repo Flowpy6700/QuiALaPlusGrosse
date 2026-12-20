@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Qui a la plus grosse ? — Écran hôte</title>
-  <link rel="icon" type="image/png" href="img/aubergine.png?v=66">
-  <link rel="apple-touch-icon" href="img/aubergine.png?v=66">
-  <link rel="stylesheet" href="css/style.css?v=66">
+  <link rel="icon" type="image/png" href="img/aubergine.png?v=67">
+  <link rel="apple-touch-icon" href="img/aubergine.png?v=67">
+  <link rel="stylesheet" href="css/style.css?v=67">
 </head>
 <body class="host">
   <header class="topbar">
-    <a class="logo" href="index.html"><img class="afk-mini" src="img/afk-logo.png?v=66" alt="AFK Games"><img class="logo-img" src="img/aubergine.png?v=66" alt="">Qui a la plus <span>grosse</span> ?</a>
+    <a class="logo" href="index.html"><img class="afk-mini" src="img/afk-logo.png?v=67" alt="AFK Games"><img class="logo-img" src="img/aubergine.png?v=67" alt="">Qui a la plus <span>grosse</span> ?</a>
     <div class="topbar-right">
       <span id="roomBadge" class="badge hidden"></span>
       <span id="roundBadge" class="badge hidden"></span>
@@ -68,10 +68,6 @@
           <label class="opt"><input id="setAmbiance" type="checkbox" checked><span><b>🥁 Ambiance sonore</b><small>Tambour, son « record », tension de fin</small></span></label>
           <label class="opt" id="jokerRow"><input id="setJokers" type="checkbox" checked><span><b>🃏 Jokers</b><small>Un par joueur, tiré au hasard</small></span></label>
         </div>
-        <div class="mic-test">
-          <button id="btnMicTest" class="btn small ghost" type="button">🎤 Tester le micro de cet écran</button>
-          <span id="micTestOut" class="muted"></span>
-        </div>
       </section>
 
       <section class="card blk">
@@ -96,7 +92,13 @@
     </div>
 
     <div class="start-bar">
-      <span id="lobbyRecap" class="muted"></span>
+      <span class="start-left">
+        <span class="mic-test">
+          <button id="btnMicTest" class="btn" type="button">🎤 Tester le micro</button>
+          <span id="micTestOut" class="muted small"></span>
+        </span>
+        <span id="lobbyRecap" class="muted"></span>
+      </span>
       <span class="start-zone">
         <button id="btnResume" class="btn big hidden">▶️ Reprendre</button>
         <button id="btnStart" class="btn big primary">🚀 Lancer la partie</button>
@@ -110,15 +112,15 @@
     <aside id="scoreboard" class="scoreboard"></aside>
   </main>
 
-  <script src="vendor/peerjs.min.js?v=66"></script>
-  <script src="vendor/qrcode.js?v=66"></script>
-  <script src="js/categories.js?v=66"></script>
-  <script src="js/categories-prenoms.js?v=66"></script>
-  <script src="js/packs.js?v=66"></script>
-  <script src="js/jokers.js?v=66"></script>
-  <script src="js/matcher.js?v=66"></script>
-  <script src="js/daily-config.js?v=66"></script>
-  <script src="js/common.js?v=66"></script>
-  <script src="js/host.js?v=66"></script>
+  <script src="vendor/peerjs.min.js?v=67"></script>
+  <script src="vendor/qrcode.js?v=67"></script>
+  <script src="js/categories.js?v=67"></script>
+  <script src="js/categories-prenoms.js?v=67"></script>
+  <script src="js/packs.js?v=67"></script>
+  <script src="js/jokers.js?v=67"></script>
+  <script src="js/matcher.js?v=67"></script>
+  <script src="js/daily-config.js?v=67"></script>
+  <script src="js/common.js?v=67"></script>
+  <script src="js/host.js?v=67"></script>
 </body>
 </html>

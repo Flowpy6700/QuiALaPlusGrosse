@@ -778,6 +778,7 @@ qui-a-la-plus-grosse/
 | 64 | Ordre des modes dans le salon : Classique, Solo, Défi du jour / Duo — enchères, Duo — en même temps, Coop (grille de 3 colonnes) ; même ordre des filtres sur la page Records |
 | 65 | Salon réorganisé en 4 blocs numérotés : 1 Mode de jeu, 2 Joueurs (QR code + code), 3 Réglages (boutons 3/5/8/10, 30/60/90 s… + case « autre », options en cartes), 4 Catégories (packs en tuiles avec case à 3 états ; « › » ouvre le pack sous les tuiles pour cocher ses catégories une par une) ; barre fixe en bas avec le résumé de la partie et « Lancer la partie » |
 | 66 | Salon : l'adresse du jeu dans le bloc Joueurs passe à la ligne au lieu de dépasser du cadre |
+| 67 | Salon : bouton « 🎤 Tester le micro » déplacé dans la barre du bas, à côté du résumé de la partie |
 
 ---
 
