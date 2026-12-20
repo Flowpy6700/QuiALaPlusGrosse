@@ -7,9 +7,13 @@
   "title": "Qui a la plus grosse — pistes de DA",
   "launch": {
     "view": "canvas",
-    "page": "v8"
+    "page": "v9"
   },
   "pages": [
+    {
+      "id": "v9",
+      "name": "Comptoir : étal de bocaux"
+    },
     {
       "id": "v8",
       "name": "Comptoir : catégories"
@@ -286,6 +290,24 @@
       "title": "3 · Le rayon",
       "expand": "fill",
       "page": "v8"
+    },
+    "V10Bocaux.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "1 · L'étal de bocaux",
+      "expand": "fill",
+      "page": "v9"
+    },
+    "V10BocalOuvert.dc.html": {
+      "x": 1360,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "2 · Quand on touche un bocal",
+      "expand": "fill",
+      "page": "v9"
     }
   },
   "order": [
@@ -315,7 +337,9 @@
     "V8Stickers.dc.html",
     "V9Cagettes.dc.html",
     "V9Bocaux.dc.html",
-    "V9Rayon.dc.html"
+    "V9Rayon.dc.html",
+    "V10Bocaux.dc.html",
+    "V10BocalOuvert.dc.html"
   ],
   "notes": {
     "t1": {
@@ -603,6 +627,31 @@
       "text": "3 · Le rayon : deux étagères de magasin, chaque pack a son étiquette prix avec le compte. Un pack non pris est barré en rouge, comme une promo terminée.",
       "fill": "green",
       "page": "v8"
+    },
+    "t9": {
+      "x": 0,
+      "y": -300,
+      "text": "Le comptoir avec l'étal de bocaux",
+      "kind": "title1",
+      "maxW": 2640,
+      "page": "v9",
+      "w": 240
+    },
+    "n10a": {
+      "x": 0,
+      "y": 960,
+      "w": 560,
+      "text": "Retours appliqués : aubergine retirée derrière les modes ; planches plus claires avec ombre portée et texte plus contrasté ; ombre sur la phrase du mode ; flèches du ticket alignées. Les catégories deviennent un étal : les 18 vrais packs sur 2 étagères, chaque bocal se remplit de sa couleur selon ce qui est coché (Musique, Personnages et Manger sont à moitié, Adulte est vide). Le titre est une petite ardoise avec le compte.",
+      "fill": "green",
+      "page": "v9"
+    },
+    "n10b": {
+      "x": 1360,
+      "y": 960,
+      "w": 560,
+      "text": "Quand on touche un bocal, il s'ouvre au milieu de l'écran : le grand bocal à gauche, la liste de ses catégories à droite. Décocher une catégorie fait descendre le niveau (animation à l'ouverture de la planche) et un produit tombe du bocal. « Tout remettre », « Tout vider », puis « Refermer le bocal » pour revenir au salon.",
+      "fill": "green",
+      "page": "v9"
     }
   },
   "designSystems": [],
@@ -641,7 +690,10 @@
     "t8",
     "n9a",
     "n9b",
-    "n9c"
+    "n9c",
+    "t9",
+    "n10a",
+    "n10b"
   ],
   "attachments": {}
 }

@@ -705,7 +705,7 @@ qui-a-la-plus-grosse/
 - **Classements à valider** : Christine and the Queens rangé chez les chanteurs (l'artiste se présente comme un homme) ; Céline Dion dans les francophones.
 
 ### À faire (demandé, pas encore développé)
-- [ ] Nouvelle DA du salon : marché + comptoir validés (planches, phrase, ticket de la partie). Reste à choisir la présentation des catégories (cagettes, bocaux ou rayon), puis à l'appliquer au jeu, avec l'aubergine qui parle sur « Tester le micro ».
+- [ ] Nouvelle DA du salon (maquettes dans design/, page « Comptoir : étal de bocaux » du canvas). Validé : le marché minimaliste, les modes en planches clouées, la phrase du mode manuscrite, le **ticket de la partie** (flèches alignées) et les catégories en **étal de bocaux** (18 packs sur 2 étagères, chaque bocal se remplit selon ce qui est coché ; on touche un bocal pour l'ouvrir et cocher ses catégories, le niveau descend quand on en retire). Reste à : valider la vue « bocal ouvert », puis appliquer la DA au jeu, avec l'aubergine qui parle sur « Tester le micro ».
 - [ ] Micro iPhone : vérifier sur l'iPhone concerné si le correctif v28 suffit (relance après une pause, détection de l'icône écran d'accueil). Le secours « micro de l'écran principal » est en place.
 - [ ] Tester en conditions réelles (micro + téléphones) et ajouter les variantes mal reconnues (voir « 👂 Ce que le micro a entendu » en fin de manche).
 
@@ -786,6 +786,7 @@ qui-a-la-plus-grosse/
 | 69 | Playtest : 5 cases réservées au maximum par personne et par phase (une case compte tant que le retour n'est pas donné) |
 | 70 | Playtest : la limite de 5 cases compte toutes les phases ; il faut donner un retour pour en débloquer une nouvelle |
 | 71 | Playtest : mode Solo dans le formulaire (modes dans l'ordre du jeu), recherche sans accents, liens des captures jamais coupés, page rafraîchie toute seule (retour sur l'onglet + chaque minute), bonne semaine même juste après minuit, pseudo et phase lisibles sur téléphone |
+| 72 | Playtest : Kilico ajouté à la liste des testeurs |
 
 ---
 
