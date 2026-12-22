@@ -943,7 +943,7 @@ window.QALPG_CATEGORIES = [
       pape san, samuel étienne, thegreatreview, theguill84, trayton, tweekz, clément viktorovitch, blitzstream,
       horty/hortyunderscore/horty underscore, wankil/wankil studio, grimkujow, diablox9, maxenss,
       le monde à l'envers, deujna, little big whale,
-      natoo, fastgoodcuisine/fast good cuisine, aziatomik, ibratv/ibra tv, greg guillotin, hugoposay/hugo posay/hugopose, nisqyy/nisky, brawks/brooks`
+      fastgoodcuisine/fast good cuisine, aziatomik, ibratv/ibra tv, greg guillotin, hugoposay/hugo posay/hugopose, nisqyy/nisky, brawks/brooks`
   },
   {
     id: "streameuses", name: "Streameuses & youtubeuses", emoji: "🎙️",
@@ -5715,7 +5715,7 @@ gina valentina, whitney wright, ariana marie, lily labeau`
       mujdat, la mama, maeva martinez, kenza braiga, christophe mercy, marie garet, romain chavent, laurent maistret,
       jade leboeuf, jeremstar, vincent queijo, zarko popovic, ruby nikara, julie ricci, cloé cooper, inès benazzouz,
       poupette, vincent shogun,
-      capucine anav`  },
+      capucine anav, léa mary/léa marie, ad laurent/adrien laurent`  },
   {
     id: "seigneur-anneaux", name: "Personnages du Seigneur des Anneaux & du Hobbit", emoji: "💍",
     ignore: "personnage personnages seigneur anneaux hobbit",

@@ -353,7 +353,7 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🍔 Fast-foods | 191 | burgers, poulet, pizza, tacos, sandwichs, sushis, cafés à emporter ; chaînes françaises et du monde entier |
 | 🍷 Alcools | 258 | types, grandes marques et grandes appellations de vin ; **pas** les cocktails |
 | 🎧 Genres musicaux | 384 | genres et sous-genres du monde entier |
-| 🎥 Streamers & youtubeurs | 359 | **hommes uniquement** ; pseudo ou vrai nom ; francophones (tous les participants du ZEvent connus) et internationaux ; les membres d'un duo comptent, pas le nom du duo |
+| 🎥 Streamers & youtubeurs | 358 | **hommes uniquement** ; pseudo ou vrai nom ; francophones (tous les participants du ZEvent connus) et internationaux ; les membres d'un duo comptent, pas le nom du duo |
 | 🎙️ Streameuses & youtubeuses | 183 | **femmes uniquement** (Horty, Maghla, Ultia…) ; Twitch et YouTube, participantes du ZEvent, francophones et internationales, VTubeuses incluses ; pseudo ou vrai nom |
 | 💋 Actrices X | 225 | pack 🔞 ; noms de scène connus, France et international |
 | 🤬 Insultes | 167 | pack 🔞 ; insultes courantes + insultes « à l'ancienne » (Haddock : bachi-bouzouk, moule à gaufres…). Masculin/féminin = 1 réponse. « espèce de », « sale », « gros »… ignorés. **Pas** d'insultes visant une origine, une religion, une orientation ou un handicap |
@@ -490,7 +490,7 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🎬 Acteurs & actrices français | 188 | pack 🎬 Films & séries |
 | 🌟 Acteurs & actrices d'Hollywood | 238 | pack 🎬 Films & séries |
 | 📺 Émissions de télé réalité | 87 | pack 🎬 Films & séries |
-| 🌴 Candidats de télé réalité | 122 | pack 🎬 Films & séries |
+| 🌴 Candidats de télé réalité | 124 | pack 🎬 Films & séries |
 | 💍 Seigneur des Anneaux & Hobbit : personnages et lieux | 122 | pack 🦸 Personnages |
 | 🕵️ Films & personnages de James Bond | 92 | pack 🎬 Films & séries |
 | ⚔️ Personnages de Kaamelott | 51 | pack 🦸 Personnages |
@@ -788,7 +788,8 @@ qui-a-la-plus-grosse/
 | 71 | Playtest : mode Solo dans le formulaire (modes dans l'ordre du jeu), recherche sans accents, liens des captures jamais coupés, page rafraîchie toute seule (retour sur l'onglet + chaque minute), bonne semaine même juste après minuit, pseudo et phase lisibles sur téléphone |
 | 72 | Playtest : Kilico ajouté à la liste des testeurs |
 | 73 | Mots qui commencent par X : 57 → 115 réponses (XL, XS, X-Wing, X-Factor, X-Or, Xhaka, Xperia, Xsara, Xerneas, XXXTentacion, villes, prénoms…) ; « x box », « xbox one » et « xbox 360 » comptent pour Xbox |
-| 74 | Mots non reconnus des dernières parties ajoutés après vérification : Streamers (Natoo, FastGoodCuisine, Aziatomik, IbraTV, Greg Guillotin, HugoPosay, Nisqyy, Brawks), Applis du quotidien (Safari, Chrome, Firefox, App Store, Play Store, Calculatrice, Horloge, Photos, Appareil photo, Réglages), Animés (Shugo Chara, Kowloon Generic Romance, « docteur stone », « apothicaire »), Assassin's Creed III / Revelations / Rogue / Unity / Syndicate / Mirage, Capucine Anav, la Sorcière rouge, « bernois », « staff », « bouledogue », « middle part » ; correctif : un chiffre différent n'est plus toléré comme une faute (Assassin's Creed 3 ne compte plus pour le 2) |
+| 74 | Mots non reconnus des dernières parties ajoutés après vérification : Streamers (FastGoodCuisine, Aziatomik, IbraTV, Greg Guillotin, HugoPosay, Nisqyy, Brawks), Applis du quotidien (Safari, Chrome, Firefox, App Store, Play Store, Calculatrice, Horloge, Photos, Appareil photo, Réglages), Animés (Shugo Chara, Kowloon Generic Romance, « docteur stone », « apothicaire »), Assassin's Creed III / Revelations / Rogue / Unity / Syndicate / Mirage, Capucine Anav, la Sorcière rouge, « bernois », « staff », « bouledogue », « middle part » ; correctif : un chiffre différent n'est plus toléré comme une faute (Assassin's Creed 3 ne compte plus pour le 2) |
+| 75 | Natoo retirée des Streamers (elle est dans Streameuses & youtubeuses) ; Candidats de télé-réalité : Léa Mary et Ad Laurent |
 
 ---
 
