@@ -790,6 +790,7 @@ qui-a-la-plus-grosse/
 | 73 | Mots qui commencent par X : 57 → 115 réponses (XL, XS, X-Wing, X-Factor, X-Or, Xhaka, Xperia, Xsara, Xerneas, XXXTentacion, villes, prénoms…) ; « x box », « xbox one » et « xbox 360 » comptent pour Xbox |
 | 74 | Mots non reconnus des dernières parties ajoutés après vérification : Streamers (FastGoodCuisine, Aziatomik, IbraTV, Greg Guillotin, HugoPosay, Nisqyy, Brawks), Applis du quotidien (Safari, Chrome, Firefox, App Store, Play Store, Calculatrice, Horloge, Photos, Appareil photo, Réglages), Animés (Shugo Chara, Kowloon Generic Romance, « docteur stone », « apothicaire »), Assassin's Creed III / Revelations / Rogue / Unity / Syndicate / Mirage, Capucine Anav, la Sorcière rouge, « bernois », « staff », « bouledogue », « middle part » ; correctif : un chiffre différent n'est plus toléré comme une faute (Assassin's Creed 3 ne compte plus pour le 2) |
 | 75 | Natoo retirée des Streamers (elle est dans Streameuses & youtubeuses) ; Candidats de télé-réalité : Léa Mary et Ad Laurent |
+| 76 | Playtest : Gouzou ajoutée à la liste des testeurs |
 
 ---
 
