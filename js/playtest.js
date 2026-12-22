@@ -104,6 +104,39 @@
       claims = new Map((await res.json()).map(c => [`${c.phase}|${c.category_id}`, c]));
     } catch (_) {}
   }
+  /* Une case = une seule personne ; une personne = une seule fois chaque catégorie (toutes phases confondues).
+     Renvoie la raison du refus, ou "" si la personne peut prendre cette case. */
+  function blockReason(pseudo, phase, catId) {
+    if (!pseudo) return "";
+    const done = cellOf(phase, catId), cl = claimOf(phase, catId);
+    const other = done.find(r => !sameName(r.pseudo, pseudo));
+    if (other) return `Cette case a déjà été testée par <b>${esc(other.pseudo)}</b>.`;
+    if (cl && !sameName(cl.pseudo, pseudo)) return `Cette case est réservée par <b>${esc(cl.pseudo)}</b>.`;
+    for (const p of PHASES) {
+      if (p.n === phase) continue;
+      if (cellOf(p.n, catId).some(r => sameName(r.pseudo, pseudo))) return `Tu as déjà testé cette catégorie pendant la <b>phase ${p.n}</b>. Chaque catégorie ne se teste qu'une fois par personne : choisis-en une autre.`;
+      const c2 = claimOf(p.n, catId);
+      if (c2 && sameName(c2.pseudo, pseudo)) return `Tu as déjà réservé cette catégorie pour la <b>phase ${p.n}</b>. Chaque catégorie ne se teste qu'une fois par personne : choisis-en une autre.`;
+    }
+    return "";
+  }
+  /* Classement : nombre de catégories testées par personne, toutes phases confondues. */
+  function ranking() {
+    const done = new Map(), resa = new Map(), names = new Map();
+    const key = (n) => String(n || "").toLowerCase();
+    for (const t of TESTERS) names.set(key(t), t);
+    for (const list of latest.values()) for (const r of list) {
+      if (!names.has(key(r.pseudo))) names.set(key(r.pseudo), r.pseudo);
+      if (!done.has(key(r.pseudo))) done.set(key(r.pseudo), new Set());
+      done.get(key(r.pseudo)).add(r.category_id);
+    }
+    for (const c of claims.values()) if (!cellOf(c.phase, c.category_id).length) resa.set(key(c.pseudo), (resa.get(key(c.pseudo)) || 0) + 1);
+    const list = [...names.entries()].map(([k, name]) => ({ name, n: done.has(k) ? done.get(k).size : 0, resa: resa.get(k) || 0 }))
+      .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, "fr", { sensitivity: "base" }));
+    let rank = 0, prev = -1;
+    list.forEach((x, i) => { if (x.n !== prev) { rank = i + 1; prev = x.n; } x.rank = rank; });
+    return list;
+  }
   const worst = (list) => list.reduce((w, r) => (w === null || RANK[r.verdict] < RANK[w] ? r.verdict : w), null);
 
   async function load() {
@@ -170,7 +203,7 @@
           ${TESTERS.length ? `<select id="ptMe"><option value="">— Choisis ton pseudo —</option>${TESTERS.map(t => `<option ${t === me ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`
             : `<input id="ptMe" maxlength="40" placeholder="Ton pseudo" value="${esc(me)}">`}
         </label>
-        <p class="muted small">${me ? `Clique sur une case grise <b>＋</b> pour te la réserver (📌, ${PT.maxClaims || 5} max. en attente de retour). Re-clique sur ta case pour donner ton retour ou la libérer.` : `Choisis ton pseudo, puis clique sur les cases grises pour te les réserver.`}</p>
+        <p class="muted small">${me ? `Clique sur une case grise <b>＋</b> pour te la réserver (📌, ${PT.maxClaims || 5} max. en attente de retour). Une case = une seule personne, et chaque catégorie ne se teste qu'une fois par personne. Re-clique sur ta case pour donner ton retour ou la libérer.` : `Choisis ton pseudo, puis clique sur les cases grises pour te les réserver.`}</p>
       </div>
       <div class="card pt-now">
         <div><b>Phase ${currentPhase}</b> · ${p ? phaseLabel(p) : ""} <span class="muted">(${p ? phaseState(p) : ""})</span></div>
@@ -182,6 +215,9 @@
           <button class="btn" id="ptSum">📊 Synthèse de la phase</button>
         </div>
       </div>
+      ${(() => { const R = ranking(); const top = R.length ? R[0].n : 0; return `<div class="card pt-rank"><h2>🏆 Classement des testeurs <small class="muted">· catégories testées, toutes phases confondues</small></h2>
+        <ol>${R.map(x => `<li class="${x.n && x.rank <= 3 ? "podium r" + x.rank : ""} ${sameName(x.name, me) ? "me" : ""}"><span class="pt-rk">${x.n ? x.rank : "–"}</span><b>${esc(x.name)}</b>
+          <span class="pt-rbar"><i style="width:${top ? (x.n / top) * 100 : 0}%"></i></span><span class="pt-rn">${x.n} <small>catégorie${x.n > 1 ? "s" : ""}</small>${x.resa ? ` <small class="muted">· 📌 ${x.resa}</small>` : ""}</span></li>`).join("")}</ol></div>`; })()}
       <div class="pt-legend">${Object.values(VERDICTS).map(v => `<span>${v.emoji} <b>${v.label}</b> <small class="muted">${v.desc}</small></span>`).join("")}<span>📌 <b>Réservée</b> <small class="muted">quelqu'un s'en occupe</small></span><span>⬜ <b>Libre</b></span></div>
       <div class="pt-filters">
         <input id="ptQ" type="search" placeholder="🔎 Chercher une catégorie" value="${esc(view.q)}">
@@ -249,6 +285,8 @@
     if (cellOf(phase, catId).length) { openDetails(phase, catId); return; }
     if (!cl) {
       if (!me) { askPseudo(); return; }
+      const why = blockReason(me, phase, catId);
+      if (why) { modal(`<h2>${esc(c.emoji || "🎯")} ${esc(c.name)}</h2><p>${why}</p>`); return; }
       if (CLAIM_API && claimsOk) {
         const max = PT.maxClaims || 0;
         if (max) {
@@ -268,10 +306,10 @@
       <p class="muted">Phase ${phase} · ${phaseLabel(PHASES.find(p => p.n === phase))}</p>
       <p>${mine ? "📌 Cette case est <b>à toi</b>. Joue une partie avec cette catégorie, puis donne ton retour." : `📌 Réservée par <b>${esc(cl.pseudo)}</b>.`}</p>
       <div class="pt-actions">
-        ${mine ? `<button class="btn primary" id="ptGo">✍️ Donner mon retour</button><button class="btn" id="ptFree">❌ Libérer la case</button>`
-          : `<button class="btn" id="ptGo">✍️ Donner un retour quand même</button>`}
-      </div>`);
-    root.querySelector("#ptGo").onclick = () => { close(); openForm({ cat: catId, phase }); };
+        ${mine ? `<button class="btn primary" id="ptGo">✍️ Donner mon retour</button><button class="btn" id="ptFree">❌ Libérer la case</button>` : ""}
+      </div>${mine ? "" : `<p class="muted small">Une case ne peut être prise que par une seule personne.</p>`}`);
+    const go = root.querySelector("#ptGo");
+    if (go) go.onclick = () => { close(); openForm({ cat: catId, phase }); };
     const free = root.querySelector("#ptFree");
     if (free) free.onclick = () => { close(); unclaim(phase, catId); };
   }
@@ -445,6 +483,8 @@
       if (!f.difficulty) missing.push("la difficulté");
       if (!f.verdict) missing.push("le verdict");
       if (missing.length) { err.hidden = false; err.textContent = "Il manque : " + missing.join(", ") + "."; err.scrollIntoView({ block: "center" }); return; }
+      const why = blockReason(pseudo, +form.phase.value, cat);
+      if (why) { err.hidden = false; err.innerHTML = why; err.scrollIntoView({ block: "center" }); return; }
       err.hidden = true;
       const num = (v) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : null; };
       const body = {

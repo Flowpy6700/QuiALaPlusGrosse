@@ -343,6 +343,21 @@ body.player.playtest-page #app { max-width: 1200px; }
 .pt-bar i.vert { background: #2ecc71; } .pt-bar i.orange { background: #ff9f1a; } .pt-bar i.rouge { background: #e74c3c; }
 .pt-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .pt-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.9em; }
+.pt-rank { max-width: 760px; width: 100%; margin: 0 auto; }
+.pt-rank h2 { margin: 0 0 8px; font-size: 1.15em; }
+.pt-rank h2 small { font-size: 0.7em; font-weight: 600; }
+.pt-rank ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 4px 18px; }
+.pt-rank li { display: grid; grid-template-columns: 30px minmax(0, 1fr) 70px auto; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 10px; }
+.pt-rank li b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pt-rk { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 0.9em; background: rgba(255, 255, 255, 0.08); }
+.pt-rank li.r1 .pt-rk { background: #ffd23f; color: #2a1640; }
+.pt-rank li.r2 .pt-rk { background: #d6d9e0; color: #2a1640; }
+.pt-rank li.r3 .pt-rk { background: #e0915a; color: #2a1640; }
+.pt-rank li.me { background: rgba(255, 61, 139, 0.14); outline: 1px solid rgba(255, 61, 139, 0.45); }
+.pt-rbar { height: 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.pt-rbar i { display: block; height: 100%; background: var(--ok); }
+.pt-rn { font-weight: 800; white-space: nowrap; text-align: right; }
+.pt-rn small { font-weight: 600; }
 .pt-filters { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; }
 .pt-filters input, .pt-filters select { margin: 0; }
 @media (max-width: 700px) { .pt-filters { grid-template-columns: 1fr; } }

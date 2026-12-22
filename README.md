@@ -167,7 +167,7 @@ La page **playtest.html** (lien à partager aux testeurs, elle n'est pas affich�
 toutes les catégories en lignes, les 5 phases en colonnes. Chaque testeur choisit son pseudo et une catégorie encore grise, joue une partie,
 puis remplit le formulaire : notes de 1 à 5 (détection des mots, fluidité, liste de réponses), fun, difficulté, mots pas détectés,
 mots validés à tort, bugs, commentaire, et un verdict 🟢 Parfait / 🟠 Moyen / 🔴 Critique. La case prend la couleur du pire verdict.
-Si un testeur renvoie un retour pour la même case, seul son dernier compte. En haut de la page, chacun choisit son pseudo (« 👤 Je suis ») ; un clic sur une case grise la lui réserve (📌), un nouveau clic permet de donner son retour ou de **libérer** la case. Le bouton **📊 Synthèse** liste les catégories 🟠/🔴 d'une phase
+Si un testeur renvoie un retour pour la même case, seul son dernier compte. En haut de la page, chacun choisit son pseudo (« 👤 Je suis ») ; un clic sur une case grise la lui réserve (📌), un nouveau clic permet de donner son retour ou de **libérer** la case. **Une case = une seule personne** (réservée ou déjà testée, personne d'autre ne peut la prendre), et **chaque testeur ne teste une catégorie qu'une seule fois**, toutes phases confondues : s'il a fait Jeux Rockstar Games en phase 1, il ne peut plus la prendre en phase 2 à 5 (ni par la case, ni par le formulaire). Le bloc **🏆 Classement des testeurs** liste tout le monde, classé par nombre de catégories testées (toutes phases confondues), avec les cases réservées en attente (📌). Le bouton **📊 Synthèse** liste les catégories 🟠/🔴 d'une phase
 et copie tous les détails d'un clic.
 
 Réglages (pseudos des testeurs, dates des phases) : `js/playtest-config.js`. Table Supabase à créer une fois (SQL Editor) :
@@ -791,6 +791,7 @@ qui-a-la-plus-grosse/
 | 74 | Mots non reconnus des dernières parties ajoutés après vérification : Streamers (FastGoodCuisine, Aziatomik, IbraTV, Greg Guillotin, HugoPosay, Nisqyy, Brawks), Applis du quotidien (Safari, Chrome, Firefox, App Store, Play Store, Calculatrice, Horloge, Photos, Appareil photo, Réglages), Animés (Shugo Chara, Kowloon Generic Romance, « docteur stone », « apothicaire »), Assassin's Creed III / Revelations / Rogue / Unity / Syndicate / Mirage, Capucine Anav, la Sorcière rouge, « bernois », « staff », « bouledogue », « middle part » ; correctif : un chiffre différent n'est plus toléré comme une faute (Assassin's Creed 3 ne compte plus pour le 2) |
 | 75 | Natoo retirée des Streamers (elle est dans Streameuses & youtubeuses) ; Candidats de télé-réalité : Léa Mary et Ad Laurent |
 | 76 | Playtest : Gouzou ajoutée à la liste des testeurs |
+| 77 | Playtest : chaque testeur ne peut tester une catégorie qu'une fois (toutes phases), une case ne peut être prise que par une personne (plus de « retour quand même »), classement des testeurs par nombre de catégories testées |
 
 ---
 
