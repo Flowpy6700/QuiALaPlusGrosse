@@ -83,6 +83,8 @@
     return prev[b.length];
   }
 
+  // jamais de tolérance quand les chiffres diffèrent (« Assassin's Creed 3 » ≠ « Assassin's Creed 2 »)
+  const digitsOf = (s) => s.replace(/[^0-9]/g, "");
   function fuzzyMax(len) {
     if (len >= 9) return 2;
     if (len >= 5) return 1;
@@ -126,6 +128,7 @@
 
   /** Empreinte sonore d'une expression : mots collés, pluriels retirés (« Mister V » ≈ « mistervé »). */
   function phonPhrase(toks) {
+    if (toks.some((t) => /[0-9]/.test(t))) return "";   // un chiffre ne se compare pas au son (« 3 » ≠ « 2 »)
     const parts = toks.map((t) => phonetic(tokenKey(t), true));
     return parts.some((p) => !p) ? "" : parts.join("").replace(/([a-zA-Z])\1+/g, "$1");   // « louf fi » = Luffy   // un nombre (« 69 ») ne s'écrit pas en sons : pas d'empreinte
   }
@@ -229,7 +232,7 @@
         for (const k of idx.keys) {
           if (k.len !== toks.length) continue;
           const allowed = Math.min(max, fuzzyMax(k.key.replace(/ /g, "").length));
-          if (allowed <= 0) continue;
+          if (allowed <= 0 || digitsOf(key) !== digitsOf(k.key)) continue;
           const d = levenshtein(key, k.key, allowed);
           if (d <= allowed && d < bestD) { bestD = d; best = k.key; if (d === 1) break; }
         }
@@ -277,7 +280,7 @@
       for (const k of idx.compactKeys) {
         if (Math.abs(k.length - ck.length) > max) continue;
         const allowed = Math.min(max, fuzzyMax(k.length));
-        if (allowed <= 0) continue;
+        if (allowed <= 0 || digitsOf(ck) !== digitsOf(k)) continue;
         const d = levenshtein(ck, k, allowed);
         if (d > allowed) continue;
         const w = idx.compact.get(k);

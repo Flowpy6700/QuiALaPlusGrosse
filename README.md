@@ -353,7 +353,7 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🍔 Fast-foods | 191 | burgers, poulet, pizza, tacos, sandwichs, sushis, cafés à emporter ; chaînes françaises et du monde entier |
 | 🍷 Alcools | 258 | types, grandes marques et grandes appellations de vin ; **pas** les cocktails |
 | 🎧 Genres musicaux | 384 | genres et sous-genres du monde entier |
-| 🎥 Streamers & youtubeurs | 351 | **hommes uniquement** ; pseudo ou vrai nom ; francophones (tous les participants du ZEvent connus) et internationaux ; les membres d'un duo comptent, pas le nom du duo |
+| 🎥 Streamers & youtubeurs | 359 | **hommes uniquement** ; pseudo ou vrai nom ; francophones (tous les participants du ZEvent connus) et internationaux ; les membres d'un duo comptent, pas le nom du duo |
 | 🎙️ Streameuses & youtubeuses | 183 | **femmes uniquement** (Horty, Maghla, Ultia…) ; Twitch et YouTube, participantes du ZEvent, francophones et internationales, VTubeuses incluses ; pseudo ou vrai nom |
 | 💋 Actrices X | 225 | pack 🔞 ; noms de scène connus, France et international |
 | 🤬 Insultes | 167 | pack 🔞 ; insultes courantes + insultes « à l'ancienne » (Haddock : bachi-bouzouk, moule à gaufres…). Masculin/féminin = 1 réponse. « espèce de », « sale », « gros »… ignorés. **Pas** d'insultes visant une origine, une religion, une orientation ou un handicap |
@@ -378,7 +378,7 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🗺️ Pays du monde | 197 | 193 pays de l'ONU + Vatican, Palestine, Kosovo, Taïwan ; Angleterre/Écosse/Pays de Galles = Royaume-Uni (1 réponse) |
 | 🏛️ Capitales du monde | 196 | noms français (Pékin = Beijing) ; Bolivie : Sucre **et** La Paz comptent |
 | 📜 Personnages historiques | 254 | de l'Antiquité au XXᵉ siècle, plus quelques icônes (Elvis, Coco Chanel) ; Louis XIV = Louis 14 = Louis quatorze |
-| 🎌 Animés | 374 | séries et films japonais (Ghibli inclus) ; titre français, japonais ou anglais |
+| 🎌 Animés | 376 | séries et films japonais (Ghibli inclus) ; titre français, japonais ou anglais |
 | 📚 Mangas | 435 | mangas (y compris ceux sans animé : Vagabond, Berserk, 20th Century Boys…) et grands manhwas (Solo Leveling, Tower of God) ; titre français, japonais ou anglais |
 | 🕹️ Jeux vidéo | 1 452 | tous éditeurs et toutes époques ; **chaque épisode compte** (GTA 3, Vice City, San Andreas, GTA 4, 5, 6…), comme pour les films |
 | 🏴‍☠️ Personnages de One Piece | 235 | noms courts acceptés (Luffy = Monkey D. Luffy) ; Baggy = Buggy |
@@ -386,7 +386,7 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🐉 Personnages de Dragon Ball | 139 | toute la saga (DB, Z, GT, Super, films) ; Sangoku = Goku = Kakarot |
 | 🐾 Animaux | 327 | mammifères, oiseaux, poissons, reptiles, insectes… ; mâle/femelle/petit comptent à part (vache, taureau, veau) |
 | 📚 Matières scolaires | 109 | collège, lycée (spécialités), études sup., langues |
-| 😈 Méchants | 230 | films, séries, dessins animés, jeux vidéo, mangas, contes |
+| 😈 Méchants | 357 | films, séries, dessins animés, jeux vidéo, mangas, contes |
 | 🎉 Fêtes | 113 | fêtes de calendrier, religieuses (toutes religions), familiales (anniversaire, mariage…) et soirées |
 | 👕 Vêtements | 190 | chaussures et couvre-chefs inclus ; pas les bijoux ni les sacs |
 | 🦠 Maladies | 172 | infections, maladies chroniques, maladies mentales reconnues ; pas les blessures (entorse) |
@@ -409,7 +409,7 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🌿 Épices & herbes | 137 | épices, herbes aromatiques, mélanges (ras el hanout, herbes de Provence) |
 | 🇫🇷 Régions françaises | 78 | régions actuelles, anciennes régions (avant 2016), provinces historiques et outre-mer ; « PACA » accepté |
 | 🗺️ Départements français | 101 | par le **nom** ; « 93 » / « neuf trois » accepté pour la Seine-Saint-Denis |
-| 🐕 Races de chiens | 184 | « berger belge malinois » = « malinois » |
+| 🐕 Races de chiens | 205 | « berger belge malinois » = « malinois » |
 | 🗣️ Langues du monde | 184 | langues vivantes, anciennes, régionales et inventées (klingon, elfique) |
 | ⚡ Dieux & créatures mythologiques | 319 | grecs, romains, nordiques, égyptiens, hindous, japonais…, héros et créatures |
 | ⚽ Footballeurs | 382 | nom seul ou nom complet = 1 réponse ; joueurs et joueuses, actuels et légendes |
@@ -465,7 +465,7 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🐂 Red Bull & boissons énergisantes | 82 | pack 🍔 Manger & boire |
 | 🚸 Panneaux de signalisation | 108 | pack 🎲 Divers |
 | 💞 Shōjo (mangas & animés) | 83 | pack 🎌 Animés |
-| 💇 Coupes de cheveux & coiffures | 105 | pack 🎲 Divers |
+| 💇 Coupes de cheveux & coiffures | 160 | pack 🎲 Divers |
 | 💰 Monnaies du monde | 122 | pack 🧠 Culture générale |
 | 🗽 États des États-Unis | 55 | pack 🌍 Géographie |
 | 🍿 Genres de films | 109 | pack 🎬 Films & séries |
@@ -490,13 +490,13 @@ Les packs sont définis dans `js/packs.js` (une catégorie sans pack atterrit da
 | 🎬 Acteurs & actrices français | 188 | pack 🎬 Films & séries |
 | 🌟 Acteurs & actrices d'Hollywood | 238 | pack 🎬 Films & séries |
 | 📺 Émissions de télé réalité | 87 | pack 🎬 Films & séries |
-| 🌴 Candidats de télé réalité | 98 | pack 🎬 Films & séries |
+| 🌴 Candidats de télé réalité | 122 | pack 🎬 Films & séries |
 | 💍 Seigneur des Anneaux & Hobbit : personnages et lieux | 122 | pack 🦸 Personnages |
 | 🕵️ Films & personnages de James Bond | 92 | pack 🎬 Films & séries |
 | ⚔️ Personnages de Kaamelott | 51 | pack 🦸 Personnages |
 | 🎤 Tubes des années 2000 & 2010 | 180 | pack 🎵 Musique |
 | 🎸 Groupes de rock | 247 | pack 🎵 Musique |
-| 🌐 Sites internet & applis du quotidien | 210 | pack 📱 Internet & créateurs |
+| 🌐 Sites internet & applis du quotidien | 305 | pack 📱 Internet & créateurs |
 | 🏛️ Monuments du monde | 177 | pack 🌍 Géographie |
 | 🏝️ Îles du monde | 203 | pack 🌍 Géographie |
 | 🐠 Animaux marins & poissons | 177 | pack 🧠 Culture générale |
@@ -788,6 +788,7 @@ qui-a-la-plus-grosse/
 | 71 | Playtest : mode Solo dans le formulaire (modes dans l'ordre du jeu), recherche sans accents, liens des captures jamais coupés, page rafraîchie toute seule (retour sur l'onglet + chaque minute), bonne semaine même juste après minuit, pseudo et phase lisibles sur téléphone |
 | 72 | Playtest : Kilico ajouté à la liste des testeurs |
 | 73 | Mots qui commencent par X : 57 → 115 réponses (XL, XS, X-Wing, X-Factor, X-Or, Xhaka, Xperia, Xsara, Xerneas, XXXTentacion, villes, prénoms…) ; « x box », « xbox one » et « xbox 360 » comptent pour Xbox |
+| 74 | Mots non reconnus des dernières parties ajoutés après vérification : Streamers (Natoo, FastGoodCuisine, Aziatomik, IbraTV, Greg Guillotin, HugoPosay, Nisqyy, Brawks), Applis du quotidien (Safari, Chrome, Firefox, App Store, Play Store, Calculatrice, Horloge, Photos, Appareil photo, Réglages), Animés (Shugo Chara, Kowloon Generic Romance, « docteur stone », « apothicaire »), Assassin's Creed III / Revelations / Rogue / Unity / Syndicate / Mirage, Capucine Anav, la Sorcière rouge, « bernois », « staff », « bouledogue », « middle part » ; correctif : un chiffre différent n'est plus toléré comme une faute (Assassin's Creed 3 ne compte plus pour le 2) |
 
 ---
 

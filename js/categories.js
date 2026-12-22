@@ -942,7 +942,8 @@ window.QALPG_CATEGORIES = [
       jimmyboyyy/jimmy boy, jlamaru, jlfake, jltomy, ken bogard, kenny, lapi, master snakou, nbk, nico_la/nicola,
       pape san, samuel étienne, thegreatreview, theguill84, trayton, tweekz, clément viktorovitch, blitzstream,
       horty/hortyunderscore/horty underscore, wankil/wankil studio, grimkujow, diablox9, maxenss,
-      le monde à l'envers, deujna, little big whale`
+      le monde à l'envers, deujna, little big whale,
+      natoo, fastgoodcuisine/fast good cuisine, aziatomik, ibratv/ibra tv, greg guillotin, hugoposay/hugo posay/hugopose, nisqyy/nisky, brawks/brooks`
   },
   {
     id: "streameuses", name: "Streameuses & youtubeuses", emoji: "🎙️",
@@ -1176,7 +1177,7 @@ gina valentina, whitney wright, ariana marie, lily labeau`
       ken le survivant/hokuto no ken, nicky larson/city hunter, sailor moon, pokémon, digimon, yu-gi-oh, beyblade,
       inazuma eleven, détective conan/conan, signé cat's eyes/cat's eye, goldorak, albator, candy, lady oscar,
       les mystérieuses cités d'or, ulysse 31, jeanne et serge, princesse sarah, rémi sans famille, heidi, gundam,
-      macross, akira, ghost in the shell, mob psycho 100/mob psycho, vinland saga, dr stone,
+      macross, akira, ghost in the shell, mob psycho 100/mob psycho, vinland saga, dr stone/docteur stone,
       the promised neverland/yakusoku no neverland, fire force, blue lock, solo leveling, frieren, oshi no ko,
       mashle, dandadan, kaiju n°8/kaiju no 8/kaiju numéro 8/kaiju 8/kaijou 8, hell's paradise/jigokuraku,
       tokyo revengers, re:zero, konosuba, overlord, mushoku tensei, moi quand je me réincarne en slime/tensura,
@@ -1198,7 +1199,7 @@ gina valentina, whitney wright, ariana marie, lily labeau`
       march comes in like a lion, chihayafuru, hyouka, spice and wolf, kenichi, kaiji, gachiakuta, sakamoto days,
       wind breaker, undead unluck, zom 100, ranking of kings, yo-kai watch, cardcaptor sakura, tokyo mew mew,
       pretty cure, hikaru no go, baki, kengan ashura, great pretender, odd taxi, bakuman, grand blue, hinamatsuri,
-      aggretsuko, les carnets de l'apothicaire/apothecary diaries, gloutons et dragons/delicious in dungeon,
+      aggretsuko, les carnets de l'apothicaire/apothecary diaries/l'apothicaire/apothicaire, gloutons et dragons/delicious in dungeon,
       lycoris recoil, edens zero, tower of god, the god of high school, fate zero, fate stay night,
       black butler/kuroshitsuji, vampire knight, dororo, claymore, highschool of the dead, deadman wonderland, gantz,
       platinum end, kakegurui, classroom of the elite, ajin, le voyage de chihiro/chihiro, mon voisin totoro/totoro,
@@ -1234,7 +1235,8 @@ gina valentina, whitney wright, ariana marie, lily labeau`
       the melancholy of haruhi-chan suzumiya, baki-dou, bonjour sweet love patisserie, magical play,
       petit eva: evangelion@school/petit eva, psychic academy, penguin musume heart, hetalia: the beautiful world,
       kyō no asuka show,
-      cobra`
+      cobra,
+      shugo chara/shugo chara!, kowloon generic romance/kowloon`
   },
   {
     id: "one-piece", name: "Personnages de One Piece", lang: "ja", emoji: "🏴‍☠️",
@@ -1428,7 +1430,8 @@ gina valentina, whitney wright, ariana marie, lily labeau`
       le capitaine gantu, prince hans, le roi des neiges, la fée carabosse, carabosse, le joueur de flûte, javert,
       thénardier, milady de winter, richelieu, iago, uriah heep, fagin, bill sikes, dexter morgan, tuco,
       joffrey baratheon, littlefinger, tywin lannister, euron greyjoy, le flagelleur mental, kilgrave, ozymandias,
-      le comte olaf, monsieur burns, scarface, darth plagueis`
+      le comte olaf, monsieur burns, scarface, darth plagueis,
+      la sorcière rouge/sorcière rouge/scarlet witch/wanda maximoff/wanda`
   },
   {
     id: "fetes", name: "Fêtes", emoji: "🎉",
@@ -2452,14 +2455,14 @@ gina valentina, whitney wright, ariana marie, lily labeau`
     id: "chiens", name: "Races de chiens", emoji: "🐕",
     ignore: "chien chiens race races",
     words: `labrador, golden retriever/golden, berger allemand, berger belge malinois/malinois, berger belge,
-      berger australien, border collie, bouledogue français, bulldog anglais, caniche, chihuahua,
+      berger australien, border collie, bouledogue français, bulldog anglais/bouledogue anglais/bulldog/bouledogue, caniche, chihuahua,
       yorkshire/yorkshire terrier, jack russell, beagle, teckel, cocker, cocker anglais, cocker américain,
       épagneul breton, cavalier king charles, shih tzu, bichon maltais, bichon frisé, lhassa apso, carlin, boxer,
       rottweiler, doberman, dogue allemand, dogue de bordeaux, cane corso, mastiff, bullmastiff, saint-bernard,
-      terre-neuve, bouvier bernois, montagne des pyrénées/patou, léonberg, husky/husky sibérien, malamute, samoyède,
+      terre-neuve, bouvier bernois/bernois, montagne des pyrénées/patou, léonberg, husky/husky sibérien, malamute, samoyède,
       akita inu/akita, shiba inu/shiba, chow-chow, shar-pei, pékinois, spitz,
       spitz nain/loulou de poméranie/poméranien, schnauzer, pinscher, westie/west highland white terrier,
-      scottish terrier, cairn terrier, fox terrier, bull terrier, staffordshire/staffie/staffordshire bull terrier,
+      scottish terrier, cairn terrier, fox terrier, bull terrier, staffordshire/staffie/staffordshire bull terrier/staff,
       american staffordshire/amstaff, pitbull, american bully, airedale, bedlington, whippet, lévrier,
       lévrier afghan, greyhound, barzoï, saluki, galgo, braque, braque allemand, braque de weimar, setter,
       setter irlandais, setter anglais, pointer, springer, épagneul, griffon, basset, basset hound,
@@ -4936,7 +4939,8 @@ gina valentina, whitney wright, ariana marie, lily labeau`
       yu-gi-oh! duel monsters 4: battle of great duelists/battle of great duelists/yu-gi-oh! duel monsters 4 battle of great duelists/yu-gi-oh! duel monsters 4,
       yu-gi-oh! duel des ténèbres, yu-gi-oh! forbidden memories,
       yu-gi-oh! worldwide edition: stairway to the destined duel/stairway to the destined duel/yu-gi-oh! worldwide edition stairway to the destined duel,
-      zaxxon, zelda ii: the adventure of link/the adventure of link/zelda ii the adventure of link/zelda ii, zork`
+      zaxxon, zelda ii: the adventure of link/the adventure of link/zelda ii the adventure of link/zelda ii, zork,
+      assassin's creed iii/assassin's creed 3/assassin's creed trois, assassin's creed revelations/assassin's creed revelation, assassin's creed rogue, assassin's creed unity, assassin's creed syndicate, assassin's creed mirage`
   },
   {
     id: "dinosaures", name: "Dinosaures & préhistoire", emoji: "🦖",
@@ -5710,7 +5714,8 @@ gina valentina, whitney wright, ariana marie, lily labeau`
       christophe willem, élodie frégé, priscilla betti, illan, mélanie dedigama, stéphanie durant, giuseppa, kellyn,
       mujdat, la mama, maeva martinez, kenza braiga, christophe mercy, marie garet, romain chavent, laurent maistret,
       jade leboeuf, jeremstar, vincent queijo, zarko popovic, ruby nikara, julie ricci, cloé cooper, inès benazzouz,
-      poupette, vincent shogun`  },
+      poupette, vincent shogun,
+      capucine anav`  },
   {
     id: "seigneur-anneaux", name: "Personnages du Seigneur des Anneaux & du Hobbit", emoji: "💍",
     ignore: "personnage personnages seigneur anneaux hobbit",
@@ -5961,7 +5966,8 @@ gina valentina, whitney wright, ariana marie, lily labeau`
       bien'ici, doctissimo, passeport santé, vidal, service-public.fr, legifrance, antai, ants, france connect,
       la banque postale, crédit agricole, bnp paribas, société générale, lcl, caisse d'épargne, crédit mutuel, ovh,
       godaddy, vestiaire collective, depop, wallapop, ticketmaster, fnac spectacles, see tickets, shotgun,
-      billetreduc, ugc, pathé, cgr, mk2, letterboxd, goodreads, mangadex, kisskiskbankbank, change.org`  },
+      billetreduc, ugc, pathé, cgr, mk2, letterboxd, goodreads, mangadex, kisskiskbankbank, change.org,
+      safari, google chrome/chrome, firefox/mozilla firefox, app store/apple store, play store/google play, calculatrice/calculette, horloge, photos/galerie, appareil photo/caméra, réglages/paramètres`  },
   {
     id: "monuments", name: "Monuments du monde", emoji: "🏛️",
     ignore: "monument monuments",
@@ -7588,7 +7594,7 @@ gina valentina, whitney wright, ariana marie, lily labeau`
       lissage brésilien, wavy, ondulé, tie and dye, balayage, mèches, ombré hair, décoloration, coloration, perruque,
       tissage, extensions, lace wig, coupe à la garçonne, coupe longue, cheveux longs, cheveux courts,
       coupe dégradée, coupe effilée, coupe asymétrique, side cut, coupe wolf/wolf cut, shag,
-      coupe papillon/butterfly cut, coupe en v, coupe en u, coupe droite, raie au milieu, raie sur le côté, man bun,
+      coupe papillon/butterfly cut, coupe en v, coupe en u, coupe droite, raie au milieu/middle part, raie sur le côté, man bun,
       chignon samouraï, top knot, demi-queue, half bun, space buns, macarons, nattes plaquées,
       coupe à la Louise Brooks, coupe Jeanne d'Arc, coiffure gomina, plaqué en arrière/slick back, coupe en brosse,
       coupe crew cut, flat top, caesar, coupe César, coupe Beatles, coupe Justin Bieber, coupe Playmobil,
