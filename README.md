@@ -787,6 +787,7 @@ qui-a-la-plus-grosse/
 | 70 | Playtest : la limite de 5 cases compte toutes les phases ; il faut donner un retour pour en débloquer une nouvelle |
 | 71 | Playtest : mode Solo dans le formulaire (modes dans l'ordre du jeu), recherche sans accents, liens des captures jamais coupés, page rafraîchie toute seule (retour sur l'onglet + chaque minute), bonne semaine même juste après minuit, pseudo et phase lisibles sur téléphone |
 | 72 | Playtest : Kilico ajouté à la liste des testeurs |
+| 73 | Mots qui commencent par X : 57 → 115 réponses (XL, XS, X-Wing, X-Factor, X-Or, Xhaka, Xperia, Xsara, Xerneas, XXXTentacion, villes, prénoms…) ; « x box », « xbox one » et « xbox 360 » comptent pour Xbox |
 
 ---
 
