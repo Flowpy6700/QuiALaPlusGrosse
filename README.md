@@ -799,6 +799,7 @@ qui-a-la-plus-grosse/
 | 75 | Natoo retirée des Streamers (elle est dans Streameuses & youtubeuses) ; Candidats de télé-réalité : Léa Mary et Ad Laurent |
 | 76 | Playtest : Gouzou ajoutée à la liste des testeurs |
 | 77 | Playtest : chaque testeur ne peut tester une catégorie qu'une fois (toutes phases), une case ne peut être prise que par une personne (plus de « retour quand même »), classement des testeurs par nombre de catégories testées |
+| 78 | Playtest : bouton « ▶️ Jouer » qui ouvre le jeu (mode Solo) dans un nouvel onglet ; robot Discord Robergine (point du matin, accueil) |
 
 ---
 

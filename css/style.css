@@ -499,3 +499,4 @@ body.player.records-page #app { max-width: 900px; }
 .join-card .hint, .join-card .join-grid { overflow-wrap: anywhere; }
 .start-left { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; min-width: 0; }
 .start-bar .mic-test { margin: 0; }
+a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }

@@ -210,6 +210,7 @@
         <div class="pt-bar"><i class="vert" style="width:${(s.vert / TOTAL) * 100}%"></i><i class="orange" style="width:${(s.orange / TOTAL) * 100}%"></i><i class="rouge" style="width:${(s.rouge / TOTAL) * 100}%"></i></div>
         <div class="muted small">${s.tested} catégorie(s) testée(s) sur ${TOTAL} · 🟢 ${s.vert} · 🟠 ${s.orange} · 🔴 ${s.rouge} · 📌 ${s.reserved} réservée(s) · ${TOTAL - s.tested - s.reserved} libre(s)</div>
         <div class="pt-actions">
+          <a class="btn primary big" href="host.html?mode=solo" target="_blank" rel="noopener" title="Ouvre le jeu dans un nouvel onglet">▶️ Jouer</a>
           <button class="btn primary big" id="ptNew">✍️ Donner un retour</button>
           <button class="btn" id="ptHow">📖 Comment tester ?</button>
           <button class="btn" id="ptSum">📊 Synthèse de la phase</button>
