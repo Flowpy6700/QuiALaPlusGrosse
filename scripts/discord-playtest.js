@@ -130,7 +130,7 @@ Merci à tous ! Bip boup… Robergine se met en veille 🤖🍆\n${PAGE}`;
       `Bilan de la phase ${cur.n - 1} : **${prev.tested}** catégories testées sur ${TOTAL} (🟢 ${prev.count.vert} · 🟠 ${prev.count.orange} · 🔴 ${prev.count.rouge}).`,
       `À vous de jouer !`);
   } else if (day === 1) {
-    parts.push(`🚀 **La phase 1 commence aujourd'hui !** (du ${fmtDate(cur.start)} au ${fmtDate(cur.end)})`);
+    parts.push(`🚀 **C'est parti pour la phase 1 !** (du ${fmtDate(cur.start)} au ${fmtDate(cur.end)})`);
   } else {
     parts.push(`☀️ **Phase ${cur.n}, jour ${day} sur ${len}**${day === len ? " : dernier jour !" : ""}`);
   }
