@@ -79,7 +79,7 @@ function podium(feedback) {
 function welcome() {
   const p = PT.phases;
   return `${MENTION}
-🍆 **Playtest de « Qui a la plus grosse ? »**
+Bip boup ! Moi, c'est **Robergine** 🤖🍆, le robot du playtest de « Qui a la plus grosse ? ».
 Du ${fmtDate(p[0].start)} au ${fmtDate(p[p.length - 1].end)}, ${p.length} semaines pour tester les ${TOTAL} catégories du jeu. Chaque semaine = une phase.
 
 **Comment faire**
@@ -92,7 +92,7 @@ Du ${fmtDate(p[0].start)} au ${fmtDate(p[p.length - 1].end)}, ${p.length} semain
 - Une case = une seule personne.
 - Une même catégorie, tu ne la testes qu'une fois sur les ${p.length} semaines.
 
-Un point chaque matin ici, et un classement des testeurs sur la page 🏆`;
+Je passe chaque matin à 10 h pour faire le point, et le classement des testeurs est sur la page 🏆\n— Robergine`;
 }
 
 async function daily() {
@@ -111,19 +111,19 @@ async function daily() {
   if (isFinal) {
     const all = new Set(feedback.map(r => r.category_id)).size;
     return `${MENTION}
-🏁 **Le playtest est terminé !**
+Bip boup ! 🏁 **Le playtest est terminé !**
 ${plural(feedback.length, "retour")} au total, ${all} catégories testées au moins une fois sur ${TOTAL}.
 Bilan de la phase ${last.n} : ${statLine(phaseStats(last.n, feedback, claims)).replace(/\n.*/, "")}
 
 ${podium(feedback)}
 
-Merci à tous ! 🍆 ${PAGE}`;
+Merci à tous ! Bip boup… Robergine se met en veille 🤖🍆\n${PAGE}`;
   }
 
   const day = dayDiff(cur.start, today) + 1;
   const len = dayDiff(cur.start, cur.end) + 1;
   const s = phaseStats(cur.n, feedback, claims);
-  const parts = [MENTION];
+  const parts = [`${MENTION} Bip boup !`];
   if (day === 1 && cur.n > 1) {
     const prev = phaseStats(cur.n - 1, feedback, claims);
     parts.push(`🚀 **La phase ${cur.n} commence !** (du ${fmtDate(cur.start)} au ${fmtDate(cur.end)})`,
@@ -135,7 +135,7 @@ Merci à tous ! 🍆 ${PAGE}`;
     parts.push(`☀️ **Phase ${cur.n}, jour ${day} sur ${len}**${day === len ? " : dernier jour !" : ""}`);
   }
   if (!(day === 1 && cur.n > 1)) parts.push(statLine(s));
-  parts.push("", podium(feedback), "", `👉 ${PAGE}`);
+  parts.push("", podium(feedback), "", `👉 ${PAGE}`, "— Robergine 🤖🍆");
   return parts.join("\n");
 }
 
@@ -157,7 +157,7 @@ async function send(content) {
 (async () => {
   let content;
   if (mode === "accueil") content = welcome();
-  else if (mode === "test") content = `🧪 Message de test du bot du playtest. S'il s'affiche, tout marche ! Le point quotidien arrive chaque matin à 10 h. (mention : ${ROLE ? "rôle Playtester" : "@everyone"}, sans notification)`;
+  else if (mode === "test") content = `Bip boup ! 🧪 Robergine au rapport : ceci est un message de test. S'il s'affiche, tout marche ! Le point quotidien arrive chaque matin à 10 h. (mention : ${ROLE ? "rôle Playtester" : "@everyone"}, sans notification)`;
   else content = await daily();
   if (mode === "test") {
     if (!WEBHOOK) { console.log(content); return; }
