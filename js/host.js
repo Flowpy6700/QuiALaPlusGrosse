@@ -458,8 +458,15 @@
   function startGame(resume) {
     readSettings();
     if (!enabledCats().length) { alert("Coche au moins une catégorie (ou un pack) pour lancer la partie."); return; }
-    const ready = S.players.filter(isActive);
+    let ready = S.players.filter(isActive);
     S.mode = MODES[settings.mode] ? settings.mode : "classic";
+    // Solo sans joueur : on joue directement sur cet écran (pseudo du playtest s'il est connu)
+    if (S.mode === "solo" && !ready.length) {
+      let name = "";
+      try { name = localStorage.getItem("qalpg-playtest-pseudo") || ""; } catch (e) {}
+      addLocal(name || "Joueur");
+      ready = S.players.filter(isActive);
+    }
     if (isCoop()) {
       if (!ready.length) { alert("Ajoute au moins un joueur pour lancer la partie."); return; }
     } else if (ready.length < 2) { alert("Il faut au moins 2 joueurs (locaux ou connectés) pour lancer la partie."); return; }
