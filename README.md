@@ -223,6 +223,13 @@ create policy "playtest : deposer une capture" on storage.objects
   for insert to anon with check (bucket_id = 'playtest');
 ```
 
+**Messages Discord du playtest.** Un robot poste dans le salon des testeurs (fichiers `.github/workflows/playtest-discord.yml` et `scripts/discord-playtest.js`) :
+- chaque matin à 10 h (heure de Paris), pendant les phases : jour X sur 7, catégories testées 🟢🟠🔴, réservées, libres, et le top 3 ;
+- le lundi, le début de la nouvelle phase avec le bilan de la précédente ; le 1er février, le bilan final ;
+- à la main (GitHub → Actions → « Playtest Discord » → Run workflow) : `test` (message sans notification), `accueil` (consignes, à lancer une fois) ou `quotidien`.
+
+Secrets du dépôt (Settings → Secrets and variables → Actions) : `DISCORD_WEBHOOK` (l'adresse du webhook du salon, à ne jamais mettre dans le code) et, au choix, `DISCORD_ROLE_ID` (l'identifiant du rôle Playtester ; sans lui, le robot mentionne @everyone). Pour que la mention du rôle sonne, le rôle doit avoir l'option « Permettre à tout le monde de mentionner ce rôle ».
+
 ### 8. Records 🏆
 
 La page **records.html** (bouton « 🏆 Records » sur l'accueil) montre les meilleurs scores de chaque catégorie dans **tous les modes** :

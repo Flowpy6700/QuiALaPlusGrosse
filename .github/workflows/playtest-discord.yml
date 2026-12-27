@@ -1,0 +1,27 @@
+name: Playtest Discord
+
+on:
+  schedule:
+    # 9 h UTC = 10 h à Paris en hiver (le playtest dure du 28 déc. au 31 janv.)
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+    inputs:
+      message:
+        description: "Quel message envoyer ?"
+        type: choice
+        options: [test, accueil, quotidien]
+        default: test
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Envoyer le message
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          DISCORD_ROLE_ID: ${{ secrets.DISCORD_ROLE_ID }}
+        run: node scripts/discord-playtest.js "${{ github.event.inputs.message || 'quotidien' }}"
